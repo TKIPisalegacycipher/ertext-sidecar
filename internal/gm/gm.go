@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"runtime/debug"
+	"time"
 
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/exhttp"
@@ -51,6 +52,7 @@ type Client interface {
 	// GetContactRCSGroupStatus is ActionType 26, sent through libgm's internals (rcs.go).
 	GetContactRCSGroupStatus(ctx context.Context, req *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error)
 	DownloadMedia(ctx context.Context, mediaID string, key []byte) (io.ReadCloser, error)
+	UploadMedia(ctx context.Context, data []byte, fileName, mime string) (*gmproto.MediaContent, error)
 	GetFullSizeImage(ctx context.Context, messageID, actionMessageID string) (*gmproto.GetFullSizeImageResponse, error)
 	GetParticipantThumbnail(ctx context.Context, participantIDs ...string) (*gmproto.GetThumbnailResponse, error)
 	GetContactThumbnail(ctx context.Context, contactIDs ...string) (*gmproto.GetThumbnailResponse, error)
@@ -62,13 +64,27 @@ type Factory func(session []byte) (Client, error)
 
 type libgmClient struct {
 	*libgm.Client
-	dl *http.Client // media downloads
+	dl *http.Client  // media downloads
+	up *libgm.Client // media uploads only (see uploadSettings); shares Client's AuthData
 }
 
 // DownloadMedia shadows libgm's so a non-2xx response is reported as one (see fetchMedia). libgm
 // builds its own HTTP client from the same settings, with no cookies or other state.
 func (c *libgmClient) DownloadMedia(ctx context.Context, mediaID string, key []byte) (io.ReadCloser, error) {
 	return fetchMedia(ctx, c.dl, util.UploadMediaURL, c.AuthData, mediaID, key)
+}
+
+// uploadSettings are the HTTP settings for media uploads. libgm's client gives a whole request 5
+// minutes and the reply 10 seconds once the body is sent, which a large video on a slow line can
+// exceed. Here the caller's context is the limit instead.
+func uploadSettings() exhttp.ClientSettings {
+	return exhttp.SensibleClientSettings.WithGlobalTimeout(0).WithResponseHeaderTimeout(2 * time.Minute)
+}
+
+// UploadMedia shadows libgm's to run it on the client with uploadSettings. libgm's UploadMedia uses
+// nothing of the client but its AuthData and HTTP client.
+func (c *libgmClient) UploadMedia(ctx context.Context, data []byte, fileName, mime string) (*gmproto.MediaContent, error) {
+	return c.up.UploadMedia(ctx, data, fileName, mime)
 }
 
 func (c *libgmClient) SetPairCallback(fn func(*gmproto.PairedData)) { c.PairCallback.Store(&fn) }
@@ -110,6 +126,7 @@ func NewFactory(log zerolog.Logger) Factory {
 		return &libgmClient{
 			Client: libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
 			dl:     exhttp.SensibleClientSettings.Compile(),
+			up:     libgm.NewClient(ad, nil, libLog, uploadSettings()),
 		}, nil
 	}
 }

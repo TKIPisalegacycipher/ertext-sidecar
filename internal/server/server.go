@@ -23,6 +23,7 @@ const ProtocolVersion = 1
 const (
 	requestTimeout  = 2 * time.Minute
 	downloadTimeout = 10 * time.Minute
+	uploadTimeout   = 10 * time.Minute
 )
 
 type Server struct {

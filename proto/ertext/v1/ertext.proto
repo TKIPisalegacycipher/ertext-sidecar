@@ -42,6 +42,7 @@ message Request {
     ListContacts list_contacts = 29;
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
+    UploadMedia upload_media = 32;
   }
 }
 
@@ -87,9 +88,19 @@ message SendMessage {
   string conversation_id = 1;
   string outgoing_participant_id = 2;
   Sim sim = 3;
-  string text = 4;
+  string text = 4; // exactly one of text and media_content
   string reply_to_id = 5; // empty = not a reply; only meaningful for RCS targets
   string tmp_id = 6; // required; echoed back on MessageUpserted
+  bytes media_content = 7; // what MediaUploaded gave: sends that file, without a caption
+}
+
+// Uploads a file (at most 100 MiB) for a later SendMessage. Nothing reaches the conversation until
+// that SendMessage, so an upload that failed or went unanswered is safe to repeat. Answers
+// MediaUploaded, or BAD_REQUEST when the file is missing, empty or too large. May take minutes.
+message UploadMedia {
+  string path = 1; // absolute
+  string name = 2; // the file name the recipient sees
+  string mime = 3;
 }
 
 enum ReactionAction {
@@ -183,6 +194,7 @@ message Response {
     ConversationCreated conversation_created = 15;
     Contacts contacts = 16;
     RcsStatus rcs_status = 17;
+    MediaUploaded media_uploaded = 18;
   }
 }
 
@@ -253,6 +265,12 @@ message RcsCapability {
 
 message RcsStatus {
   repeated RcsCapability results = 1; // one per CheckRcs number, in order
+}
+
+message MediaUploaded {
+  // Opaque: hand it back as SendMessage.media_content. It holds the file's decryption key, so
+  // never log it.
+  bytes media_content = 1;
 }
 
 // ---------- domain types ----------

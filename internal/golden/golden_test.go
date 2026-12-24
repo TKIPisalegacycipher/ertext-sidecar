@@ -40,6 +40,15 @@ func golden() map[string]*pb.Envelope {
 				Reactions: []*pb.Reaction{{Emoji: "👍", ParticipantIds: []string{"p2"}}},
 			},
 		}}}}},
+		"upload_media": {Kind: &pb.Envelope_Request{Request: &pb.Request{Id: 10, Body: &pb.Request_UploadMedia{UploadMedia: &pb.UploadMedia{
+			Path: `C:\outbox\pic.jpg`, Name: "pic.jpg", Mime: "image/jpeg",
+		}}}}},
+		"media_uploaded": {Kind: &pb.Envelope_Response{Response: &pb.Response{Id: 10, Result: &pb.Response_MediaUploaded{MediaUploaded: &pb.MediaUploaded{
+			MediaContent: []byte{1, 2, 3},
+		}}}}},
+		"send_media": {Kind: &pb.Envelope_Request{Request: &pb.Request{Id: 11, Body: &pb.Request_SendMessage{SendMessage: &pb.SendMessage{
+			ConversationId: "c1", OutgoingParticipantId: "p-me", TmpId: "tmp_2", MediaContent: []byte{1, 2, 3},
+		}}}}},
 		"error_response": {Kind: &pb.Envelope_Response{Response: &pb.Response{Id: 9, Result: &pb.Response_Error{Error: &pb.RpcError{
 			Code: pb.ErrorCode_ERROR_CODE_UNAUTHORIZED, Message: "session invalid",
 		}}}}},

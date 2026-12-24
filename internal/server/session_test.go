@@ -50,6 +50,8 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_CheckRcs{CheckRcs: b}
 	case *pb.DownloadMedia:
 		r.Body = &pb.Request_DownloadMedia{DownloadMedia: b}
+	case *pb.UploadMedia:
+		r.Body = &pb.Request_UploadMedia{UploadMedia: b}
 	case *pb.RequestFullMedia:
 		r.Body = &pb.Request_RequestFullMedia{RequestFullMedia: b}
 	case *pb.GetThumbnails:

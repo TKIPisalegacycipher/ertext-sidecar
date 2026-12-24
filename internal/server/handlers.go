@@ -61,6 +61,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.checkRcs(b.CheckRcs)
 	case *pb.Request_DownloadMedia:
 		return s.downloadMedia(b.DownloadMedia)
+	case *pb.Request_UploadMedia:
+		return s.uploadMedia(b.UploadMedia)
 	case *pb.Request_RequestFullMedia:
 		return s.requestFullMedia(b.RequestFullMedia)
 	case *pb.Request_GetThumbnails:

@@ -40,3 +40,13 @@ func TestLibgmLevelCappedAtError(t *testing.T) {
 	require.Equal(t, zerolog.FatalLevel, libgmLevel(zerolog.FatalLevel))
 	require.Equal(t, zerolog.Disabled, libgmLevel(zerolog.Disabled))
 }
+
+// Uploads run on their own client, which must keep using the session's tokens as they refresh, and
+// must leave the time limit to the caller.
+func TestUploadClient(t *testing.T) {
+	c, err := NewFactory(zerolog.Nop())(nil)
+	require.NoError(t, err)
+	lc := c.(*libgmClient)
+	require.Same(t, lc.AuthData, lc.up.AuthData)
+	require.Zero(t, uploadSettings().Compile().Timeout)
+}

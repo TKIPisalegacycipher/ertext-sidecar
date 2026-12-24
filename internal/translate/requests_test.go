@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/translate"
@@ -33,11 +34,35 @@ func TestSendMessageRequest(t *testing.T) {
 	require.Nil(t, noReply.SIMPayload)
 }
 
+func mediaContent(t *testing.T, id string) []byte {
+	t.Helper()
+	b, err := proto.Marshal(&gmproto.MediaContent{MediaID: id, MediaName: "pic.jpg", DecryptionKey: []byte{1, 2}})
+	require.NoError(t, err)
+	return b
+}
+
+func TestSendMessageRequestMedia(t *testing.T) {
+	got, err := translate.SendMessageRequest(&pb.SendMessage{
+		ConversationId: "c1", TmpId: "tmp_1", ReplyToId: "m0", MediaContent: mediaContent(t, "md1"),
+	})
+	require.NoError(t, err)
+	require.Len(t, got.MessagePayload.MessageInfo, 1)
+	media := got.MessagePayload.MessageInfo[0].GetMediaContent()
+	require.Equal(t, "md1", media.GetMediaID())
+	require.Equal(t, "pic.jpg", media.GetMediaName())
+	require.Equal(t, []byte{1, 2}, media.GetDecryptionKey())
+	require.Equal(t, "tmp_1", got.TmpID)
+	require.Equal(t, "m0", got.Reply.GetMessageID())
+}
+
 func TestSendMessageRequestValidation(t *testing.T) {
 	for _, bad := range []*pb.SendMessage{
 		{TmpId: "t", Text: "x"},            // no conversation
 		{ConversationId: "c1", Text: "x"},  // no tmp id
-		{ConversationId: "c1", TmpId: "t"}, // no text
+		{ConversationId: "c1", TmpId: "t"}, // neither text nor media
+		{ConversationId: "c1", TmpId: "t", Text: "x", MediaContent: mediaContent(t, "md1")}, // both
+		{ConversationId: "c1", TmpId: "t", MediaContent: []byte{0xff}},                      // not a MediaContent
+		{ConversationId: "c1", TmpId: "t", MediaContent: mediaContent(t, "")},               // no media id
 	} {
 		_, err := translate.SendMessageRequest(bad)
 		require.ErrorIs(t, err, translate.ErrBadRequest)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
@@ -38,15 +39,25 @@ func simPayload(s *pb.Sim) *gmproto.SIMPayload {
 	return &gmproto.SIMPayload{Two: s.GetPayloadKind(), SIMNumber: s.GetSimNumber()}
 }
 
-// SendMessageRequest mirrors how mautrix-gmessages builds a text send (handlematrix.go).
+// SendMessageRequest mirrors how mautrix-gmessages builds a text or media send (handlematrix.go).
 func SendMessageRequest(m *pb.SendMessage) (*gmproto.SendMessageRequest, error) {
 	switch {
 	case m.GetConversationId() == "":
 		return nil, badRequest("conversation_id required")
 	case m.GetTmpId() == "":
 		return nil, badRequest("tmp_id required")
-	case m.GetText() == "":
-		return nil, badRequest("text required")
+	case (m.GetText() == "") == (len(m.GetMediaContent()) == 0):
+		return nil, badRequest("exactly one of text and media_content required")
+	}
+	info := &gmproto.MessageInfo{
+		Data: &gmproto.MessageInfo_MessageContent{MessageContent: &gmproto.MessageContent{Content: m.GetText()}},
+	}
+	if len(m.GetMediaContent()) > 0 {
+		var media gmproto.MediaContent
+		if err := proto.Unmarshal(m.GetMediaContent(), &media); err != nil || media.GetMediaID() == "" {
+			return nil, badRequest("media_content isn't from UploadMedia")
+		}
+		info = &gmproto.MessageInfo{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &media}}
 	}
 	req := &gmproto.SendMessageRequest{
 		ConversationID: m.GetConversationId(),
@@ -55,9 +66,7 @@ func SendMessageRequest(m *pb.SendMessage) (*gmproto.SendMessageRequest, error) 
 			ConversationID: m.GetConversationId(),
 			ParticipantID:  m.GetOutgoingParticipantId(),
 			TmpID2:         m.GetTmpId(),
-			MessageInfo: []*gmproto.MessageInfo{{
-				Data: &gmproto.MessageInfo_MessageContent{MessageContent: &gmproto.MessageContent{Content: m.GetText()}},
-			}},
+			MessageInfo:    []*gmproto.MessageInfo{info},
 		},
 		SIMPayload: simPayload(m.GetSim()),
 		TmpID:      m.GetTmpId(),

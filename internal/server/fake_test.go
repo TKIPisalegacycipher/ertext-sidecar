@@ -56,6 +56,8 @@ type fakeClient struct {
 	deleteArgs [2]string
 	fullArgs   [2]string
 	media      []byte
+	upload     *gmproto.MediaContent
+	uploadArgs []string // data, name, mime
 	thumbIDs   []string
 	thumbs     *gmproto.GetThumbnailResponse
 	cthumbIDs  []string
@@ -326,6 +328,13 @@ func (f *fakeClient) DownloadMedia(context.Context, string, []byte) (io.ReadClos
 	media := f.media
 	f.mu.Unlock()
 	return io.NopCloser(bytes.NewReader(media)), f.record("download")
+}
+func (f *fakeClient) UploadMedia(_ context.Context, data []byte, name, mime string) (*gmproto.MediaContent, error) {
+	f.mu.Lock()
+	f.uploadArgs = []string{string(data), name, mime}
+	resp := f.upload
+	f.mu.Unlock()
+	return resp, f.record("upload")
 }
 func (f *fakeClient) GetParticipantThumbnail(_ context.Context, ids ...string) (*gmproto.GetThumbnailResponse, error) {
 	f.mu.Lock()

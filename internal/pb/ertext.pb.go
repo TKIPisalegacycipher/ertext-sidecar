@@ -5107,7 +5107,8 @@ func (x *PhoneAlert) GetKind() PhoneAlertKind {
 }
 
 // The phone's RCS settings in Google Messages, sent with SimsUpdated whenever the phone's settings
-// event has them. Read-only: they can only be changed on the phone.
+// event has both them and SIM cards (without SIMs the event is partial). Read-only: they can only
+// be changed on the phone.
 type RcsSettings struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	Enabled              bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"` // RCS chats are on

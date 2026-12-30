@@ -25,12 +25,25 @@ func IsCredentialError(err error) bool {
 		httpErr.Resp != nil && httpErr.Resp.StatusCode == http.StatusUnauthorized
 }
 
-// NeedsRelink reports libgm's errors for a link that keeps failing in a way only a new pairing
-// fixes: Google refuses request after request (403), or data from the phone keeps failing to
-// decrypt. mautrix-gmessages asks the user to re-link for both. They are kept apart from
-// IsCredentialError because they are inferred from repeated failures (see the server's relinkState).
-func NeedsRelink(err error) bool {
-	return errors.Is(err, libgm.ErrPairingPermissionDenied) || errors.Is(err, libgm.ErrPairingKeysRejected)
+// LinkRefused is what the user is told while Google answers 403.
+const LinkRefused = "Google keeps refusing the link to your phone. If this continues, remove this account in Settings and add it again."
+
+// relinkDetail is what the user is told for libgm's errors about a link that keeps failing, "" for
+// any other error: Google refuses request after request, or the long poll (403), or data from the
+// phone keeps failing to decrypt. mautrix-gmessages asks the user to re-link for repeated failures.
+// They must never be UNPAIRED: libgm raises them within seconds, which a short outage at Google
+// could cause too, and UNPAIRED makes Rust delete the session and every stored message.
+func relinkDetail(err error) string {
+	var httpErr events.HTTPError
+	refused := errors.As(err, &httpErr) && httpErr.Resp != nil &&
+		httpErr.Resp.StatusCode == http.StatusForbidden && !IsCredentialError(err)
+	switch {
+	case errors.Is(err, libgm.ErrPairingPermissionDenied), refused:
+		return LinkRefused
+	case errors.Is(err, libgm.ErrPairingKeysRejected):
+		return "Messages from your phone can't be decrypted. If this continues, remove this account in Settings and add it again."
+	}
+	return ""
 }
 
 // errText is err.Error(), or "" for a nil error (libgm events can carry one).
@@ -70,12 +83,9 @@ func resyncNeeded() []*pb.Event {
 	return []*pb.Event{{Body: &pb.Event_ResyncNeeded{ResyncNeeded: &pb.ResyncNeeded{}}}}
 }
 
-// State is a ConnectionState event.
-func State(s pb.ConnState, detail string) *pb.Event {
-	return &pb.Event{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}
+func state(s pb.ConnState, detail string) []*pb.Event {
+	return []*pb.Event{{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}}
 }
-
-func state(s pb.ConnState, detail string) []*pb.Event { return []*pb.Event{State(s, detail)} }
 
 func phoneAlert(k pb.PhoneAlertKind) []*pb.Event {
 	return []*pb.Event{{Body: &pb.Event_PhoneAlert{PhoneAlert: &pb.PhoneAlert{Kind: k}}}}
@@ -110,16 +120,18 @@ func Event(evt any) []*pb.Event {
 			Message: Message(e.Message), IsOld: e.IsOld,
 		}}}}
 	case *gmproto.TypingData:
-		if e.GetConversationID() == "" {
+		id := typingConversationID(e)
+		if id == "" {
 			return nil
 		}
 		return []*pb.Event{{Body: &pb.Event_Typing{Typing: &pb.Typing{
-			ConversationId: e.GetConversationID(), Number: e.GetUser().GetNumber(),
+			ConversationId: id, Number: e.GetUser().GetNumber(),
 			Typing: e.GetType() == gmproto.TypingTypes_STARTED_TYPING,
 		}}}}
 	case *gmproto.Settings:
 		out := []*pb.Event{{Body: &pb.Event_SimsUpdated{SimsUpdated: Sims(e)}}}
-		if r := e.GetRCSSettings(); r != nil {
+		// Without SIM cards the event is partial, and a missing field would read as off.
+		if r := e.GetRCSSettings(); r != nil && len(e.GetSIMCards()) > 0 {
 			out = append(out, &pb.Event{Body: &pb.Event_RcsSettings{RcsSettings: RcsSettings(r)}})
 		}
 		return out
@@ -156,6 +168,9 @@ func Event(evt any) []*pb.Event {
 	case *events.ListenRecovered:
 		return state(pb.ConnState_CONN_STATE_CONNECTED, "")
 	case *events.ListenFatalError:
+		if detail := relinkDetail(e.Error); detail != "" {
+			return state(pb.ConnState_CONN_STATE_ERROR, detail)
+		}
 		if IsCredentialError(e.Error) {
 			return state(pb.ConnState_CONN_STATE_UNPAIRED, errText(e.Error))
 		}

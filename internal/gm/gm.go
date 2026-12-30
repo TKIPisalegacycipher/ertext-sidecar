@@ -46,6 +46,7 @@ type Client interface {
 	MarkRead(ctx context.Context, conversationID, messageID string) error
 	UpdateConversation(ctx context.Context, req *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error)
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
+	DeleteMessage(ctx context.Context, messageID string) (*gmproto.DeleteMessageResponse, error)
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
 	ListContacts(ctx context.Context) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)

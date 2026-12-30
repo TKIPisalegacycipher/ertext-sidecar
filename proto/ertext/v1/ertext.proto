@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    DeleteMessage delete_message = 35;
   }
 }
 
@@ -145,6 +146,12 @@ message ArchiveConversation {
 // Deletes a conversation (and its messages) on the phone. Acks once the phone accepted it.
 message DeleteConversation {
   string conversation_id = 1;
+}
+
+// Deletes one message on the phone: the user's own copy, not anyone else's. Acks once the phone
+// accepted it; a refusal is SEND_FAILED.
+message DeleteMessage {
+  string message_id = 1;
 }
 
 // Finds or creates the conversation with these numbers on the phone: one number is a 1:1, more

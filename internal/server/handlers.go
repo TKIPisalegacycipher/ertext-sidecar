@@ -53,6 +53,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_DeleteConversation:
 		return s.deleteConversation(b.DeleteConversation)
+	case *pb.Request_DeleteMessage:
+		return s.deleteMessage(b.DeleteMessage)
 	case *pb.Request_GetOrCreateConversation:
 		return s.getOrCreateConversation(b.GetOrCreateConversation)
 	case *pb.Request_ListContacts:
@@ -430,6 +432,24 @@ func (s *Server) deleteConversation(r *pb.DeleteConversation) *pb.Response {
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		return ackOr(c.DeleteConversation(ctx, r.GetConversationId(), ""))
+	})
+}
+
+// deleteMessage deletes one message on the phone. The phone answers with a success flag; a refusal
+// is SEND_FAILED.
+func (s *Server) deleteMessage(r *pb.DeleteMessage) *pb.Response {
+	if r.GetMessageId() == "" {
+		return errResp(badRequest("message_id required"))
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		resp, err := c.DeleteMessage(ctx, r.GetMessageId())
+		if err != nil {
+			return errResp(err)
+		}
+		if !resp.GetSuccess() {
+			return errResp(fmt.Errorf("%w: delete rejected", errSendFailed))
+		}
+		return ack()
 	})
 }
 

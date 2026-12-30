@@ -233,6 +233,8 @@ enum ErrorCode {
 message RpcError {
   ErrorCode code = 1;
   string message = 2;
+  // Why the phone refused a SendMessage, when it said (code SEND_FAILED only).
+  MessageFailure failure = 3;
 }
 
 message Ack {}
@@ -360,6 +362,36 @@ enum MessageStatus {
   MESSAGE_STATUS_DELETED = 8;
 }
 
+// Why a message wasn't sent, or why an incoming one couldn't be fetched or read. A client words it
+// itself: the phone's own text for it is in the phone's language and can hold names or numbers, so
+// it is never passed on.
+enum MessageFailure {
+  MESSAGE_FAILURE_UNSPECIFIED = 0; // didn't fail, or the phone gave no reason we know
+  // Outgoing (MESSAGE_STATUS_FAILED, or RpcError.failure).
+  MESSAGE_FAILURE_TOO_LARGE = 1;
+  // An MMS failed with no reason, and holds a file larger than carriers usually take.
+  MESSAGE_FAILURE_MMS_PROBABLY_TOO_LARGE = 2;
+  MESSAGE_FAILURE_EMERGENCY_NUMBER = 3;
+  MESSAGE_FAILURE_RECIPIENT_LOST_RCS = 4;
+  MESSAGE_FAILURE_RECIPIENT_LOST_ENCRYPTION = 5;
+  MESSAGE_FAILURE_RECIPIENT_COULD_NOT_DECRYPT = 6;
+  MESSAGE_FAILURE_COULD_NOT_ENCRYPT = 7;
+  MESSAGE_FAILURE_RESTRICTED = 8;
+  MESSAGE_FAILURE_CANCELED = 9;
+  MESSAGE_FAILURE_NOT_DELIVERED = 10; // sent, but reported back as undeliverable
+  MESSAGE_FAILURE_NOT_DEFAULT_SMS_APP = 11; // Google Messages isn't the phone's SMS app
+  MESSAGE_FAILURE_NO_SIM = 12;
+  MESSAGE_FAILURE_TEMPORARY = 13; // the phone couldn't take it just now
+  // Incoming (MESSAGE_STATUS_INCOMING).
+  MESSAGE_FAILURE_DOWNLOAD_FAILED = 20;
+  MESSAGE_FAILURE_DOWNLOAD_EXPIRED = 21; // expired, or no longer available
+  MESSAGE_FAILURE_DOWNLOAD_CANCELED = 22;
+  MESSAGE_FAILURE_DOWNLOAD_TOO_LARGE = 23;
+  MESSAGE_FAILURE_DOWNLOAD_NO_MOBILE_DATA = 24; // the SIM has no data
+  MESSAGE_FAILURE_DOWNLOAD_RESTRICTED = 25;
+  MESSAGE_FAILURE_COULD_NOT_DECRYPT = 26;
+}
+
 message Reaction {
   string emoji = 1;
   repeated string participant_ids = 2;
@@ -395,6 +427,7 @@ message Message {
   repeated Media media = 12;
   repeated Reaction reactions = 13;
   bool from_me = 14;
+  MessageFailure failure = 15;
 }
 
 message SimCard {

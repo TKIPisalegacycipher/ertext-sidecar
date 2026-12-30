@@ -157,8 +157,15 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 		}
 		if wm, ok := evt.(*libgm.WrappedMessage); ok && wm != nil && wm.Message != nil {
 			s.logMedia(wm.Message)
+			s.logFailure(wm.Message)
+		}
+		if settings, ok := evt.(*gmproto.Settings); ok && settings != nil {
+			s.updatePhone(c, settings)
 		}
 		for _, e := range translate.Event(evt) {
+			if up := e.GetMessageUpserted(); up != nil && !up.GetIsOld() {
+				s.phoneState().Explain(up.GetMessage())
+			}
 			s.emit(e)
 		}
 	}
@@ -384,6 +391,19 @@ func (s *Server) logMedia(msgs ...*gmproto.Message) {
 	}
 }
 
+// logFailure writes a line for a message that failed: its status, libgm's unexplained codes, and
+// whether the phone sent a text for it. Never the texts: they can hold names and numbers.
+func (s *Server) logFailure(m *gmproto.Message) {
+	st := m.GetMessageStatus()
+	if !translate.IsFailure(st.GetStatus()) {
+		return
+	}
+	s.log.Info().Str("message_id", m.GetMessageID()).Stringer("status", st.GetStatus()).
+		Int64("sub_code", st.GetSubCode()).Int64("third_code", st.GetThirdCode()).
+		Bool("has_err_msg", st.GetErrMsg() != "").Bool("has_status_text", st.GetStatusText() != "").
+		Msg("message failed")
+}
+
 func (s *Server) sendMessage(r *pb.SendMessage) *pb.Response {
 	gmReq, err := translate.SendMessageRequest(r)
 	if err != nil {
@@ -395,7 +415,11 @@ func (s *Server) sendMessage(r *pb.SendMessage) *pb.Response {
 			return errResp(err)
 		}
 		if resp.GetStatus() != gmproto.SendMessageResponse_SUCCESS {
-			return errResp(fmt.Errorf("%w: %s", errSendFailed, resp.GetStatus()))
+			s.log.Warn().Str("tmp_id", gmReq.GetTmpID()).Stringer("status", resp.GetStatus()).
+				Bool("account_switch", resp.GetGoogleAccountSwitch() != nil).Msg("phone refused a message")
+			res := errResp(fmt.Errorf("%w: %s", errSendFailed, resp.GetStatus()))
+			res.GetError().Failure = s.phoneState().Refusal(resp.GetStatus())
+			return res
 		}
 		return ack()
 	})

@@ -120,7 +120,8 @@ func Event(evt any) []*pb.Event {
 		}}}}
 	case *gmproto.Settings:
 		out := []*pb.Event{{Body: &pb.Event_SimsUpdated{SimsUpdated: Sims(e)}}}
-		if r := e.GetRCSSettings(); r != nil {
+		// Without SIM cards the event is partial, and a missing field would read as off.
+		if r := e.GetRCSSettings(); r != nil && len(e.GetSIMCards()) > 0 {
 			out = append(out, &pb.Event{Body: &pb.Event_RcsSettings{RcsSettings: RcsSettings(r)}})
 		}
 		return out

@@ -497,7 +497,8 @@ enum PhoneAlertKind {
 }
 
 // The phone's RCS settings in Google Messages, sent with SimsUpdated whenever the phone's settings
-// event has them. Read-only: they can only be changed on the phone.
+// event has both them and SIM cards (without SIMs the event is partial). Read-only: they can only
+// be changed on the phone.
 message RcsSettings {
   bool enabled = 1; // RCS chats are on
   bool send_read_receipts = 2;

@@ -129,13 +129,21 @@ func TestEventRcsSettings(t *testing.T) {
 	require.False(t, got.GetDefaultSmsApp())
 
 	// Not said is not "no".
-	evts = translate.Event(&gmproto.Settings{RCSSettings: &gmproto.RCSSettings{SendReadReceipts: true}})
+	evts = translate.Event(&gmproto.Settings{
+		SIMCards:    []*gmproto.SIMCard{{}},
+		RCSSettings: &gmproto.RCSSettings{SendReadReceipts: true},
+	})
 	require.Len(t, evts, 2)
 	require.Nil(t, evts[1].GetRcsSettings().DefaultSmsApp)
 	require.True(t, evts[1].GetRcsSettings().GetSendReadReceipts())
 
 	// A settings event without RCS settings says nothing about them.
 	require.Len(t, translate.Event(&gmproto.Settings{}), 1)
+
+	// Without SIM cards the event is partial: a missing field would read as off.
+	evts = translate.Event(&gmproto.Settings{RCSSettings: &gmproto.RCSSettings{IsEnabled: true}})
+	require.Len(t, evts, 1)
+	require.NotNil(t, evts[0].GetSimsUpdated())
 }
 
 func TestTyping(t *testing.T) {

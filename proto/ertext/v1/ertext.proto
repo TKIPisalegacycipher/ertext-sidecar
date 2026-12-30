@@ -117,6 +117,7 @@ message SendReaction {
   Sim sim = 4;
 }
 
+// Acks once Google accepted it for the phone, not when the phone has acted on it.
 message MarkRead {
   string conversation_id = 1;
   string message_id = 2;
@@ -156,8 +157,8 @@ message GetOrCreateConversation {
   bool allow_rcs_group = 2;
 }
 
-// The phone's contacts: all of them (libgm asks for up to 350) or, with top, its few
-// most-contacted. Answers Contacts.
+// The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
+// top, its few most-contacted. Answers Contacts.
 message ListContacts {
   bool top = 1;
 }

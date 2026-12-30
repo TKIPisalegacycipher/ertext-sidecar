@@ -139,3 +139,17 @@ func ids(ms []*pb.Message) []string {
 	}
 	return out
 }
+
+func TestMessageSkipsBotJSONThatIsNeverUploaded(t *testing.T) {
+	const mime = "application/vnd.gsma.botmessage.v1.0+json"
+	in := gmMsg("m1", 1, gmproto.MessageStatusType_INCOMING_COMPLETE)
+	in.MessageInfo = []*gmproto.MessageInfo{
+		{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &gmproto.MediaContent{MimeType: mime}}},
+		{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &gmproto.MediaContent{MimeType: mime, MediaID: "up"}}},
+		{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &gmproto.MediaContent{MimeType: "image/jpeg"}}},
+	}
+	got := translate.Message(in).Media
+	require.Len(t, got, 2)
+	require.Equal(t, "up", got[0].MediaId)
+	require.Equal(t, "image/jpeg", got[1].Mime)
+}

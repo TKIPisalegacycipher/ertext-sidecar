@@ -55,6 +55,7 @@ type fakeClient struct {
 	updateResp *gmproto.UpdateConversationResponse
 	deleteArgs [2]string
 	fullArgs   [2]string
+	fullResp   *gmproto.Message
 	media      []byte
 	upload     *gmproto.MediaContent
 	uploadArgs []string // data, name, mime
@@ -66,6 +67,8 @@ type fakeClient struct {
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
 	contacts    *gmproto.ListContactsResponse
+	pages       func(token string) (*gmproto.ListContactsResponse, error) // when set, instead of contacts
+	pageTokens  []string                                                  // the tokens asked for
 	topContacts *gmproto.ListTopContactsResponse
 
 	rcsReqs []*gmext.GetContactRcsGroupStatusRequest
@@ -239,10 +242,14 @@ func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOr
 	f.mu.Unlock()
 	return resp, f.record("create")
 }
-func (f *fakeClient) ListContacts(context.Context) (*gmproto.ListContactsResponse, error) {
+func (f *fakeClient) ListContacts(_ context.Context, token string) (*gmproto.ListContactsResponse, error) {
 	f.mu.Lock()
-	resp := f.contacts
+	resp, pages := f.contacts, f.pages
+	f.pageTokens = append(f.pageTokens, token)
 	f.mu.Unlock()
+	if pages != nil {
+		return pages(token)
+	}
 	return resp, f.record("contacts")
 }
 func (f *fakeClient) ListTopContacts(context.Context) (*gmproto.ListTopContactsResponse, error) {
@@ -317,11 +324,12 @@ func (f *fakeClient) gotDelete() [2]string {
 	defer f.mu.Unlock()
 	return f.deleteArgs
 }
-func (f *fakeClient) GetFullSizeImage(_ context.Context, m, a string) (*gmproto.GetFullSizeImageResponse, error) {
+func (f *fakeClient) GetFullSizeImage(_ context.Context, m, a string) (*gmproto.Message, error) {
 	f.mu.Lock()
 	f.fullArgs = [2]string{m, a}
+	resp := f.fullResp
 	f.mu.Unlock()
-	return &gmproto.GetFullSizeImageResponse{}, f.record("fullsize")
+	return resp, f.record("fullsize")
 }
 func (f *fakeClient) DownloadMedia(context.Context, string, []byte) (io.ReadCloser, error) {
 	f.mu.Lock()

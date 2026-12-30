@@ -1726,6 +1726,7 @@ func (x *SendReaction) GetSim() *Sim {
 	return nil
 }
 
+// Acks once Google accepted it for the phone, not when the phone has acted on it.
 type MarkRead struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
@@ -2047,8 +2048,8 @@ func (x *GetOrCreateConversation) GetAllowRcsGroup() bool {
 	return false
 }
 
-// The phone's contacts: all of them (libgm asks for up to 350) or, with top, its few
-// most-contacted. Answers Contacts.
+// The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
+// top, its few most-contacted. Answers Contacts.
 type ListContacts struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Top           bool                   `protobuf:"varint,1,opt,name=top,proto3" json:"top,omitempty"`

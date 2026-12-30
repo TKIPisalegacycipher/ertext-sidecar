@@ -158,3 +158,11 @@ func TestMobileDBSyncPredicates(t *testing.T) {
 	require.NotNil(t, done[0].GetResyncNeeded())
 	require.Nil(t, translate.Event(alert(gmproto.AlertType_MOBILE_DATABASE_SYNC_STARTED)))
 }
+
+func TestEventPushThrottleEndedResyncs(t *testing.T) {
+	alert := func(a gmproto.AlertType) any { return &gmproto.UserAlertEvent{AlertType: a} }
+	ended := translate.Event(alert(gmproto.AlertType_PUSH_THROTTLE_ENDED))
+	require.Len(t, ended, 1)
+	require.NotNil(t, ended[0].GetResyncNeeded())
+	require.Nil(t, translate.Event(alert(gmproto.AlertType_PUSH_THROTTLE_STARTED)))
+}

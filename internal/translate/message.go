@@ -32,7 +32,9 @@ func Message(m *gmproto.Message) *pb.Message {
 				texts = append(texts, t)
 			}
 		case *gmproto.MessageInfo_MediaContent:
-			out.Media = append(out.Media, media(d.MediaContent, info.GetActionMessageID()))
+			if !isBotJSON(d.MediaContent) {
+				out.Media = append(out.Media, media(d.MediaContent, info.GetActionMessageID()))
+			}
 		case *gmproto.MessageInfo_LocationContent:
 			if t := d.LocationContent.GetMessageContent().GetContent(); t != "" {
 				texts = append(texts, t)
@@ -50,6 +52,32 @@ func Message(m *gmproto.Message) *pb.Message {
 		})
 	}
 	return out
+}
+
+// isBotJSON reports the JSON of a business chat's card or suggested reply, which the phone lists as
+// media but never uploads. As an attachment it would wait for its file forever.
+func isBotJSON(c *gmproto.MediaContent) bool {
+	if c.GetMediaID() != "" || c.GetThumbnailMediaID() != "" {
+		return false
+	}
+	switch c.GetMimeType() {
+	case "application/vnd.gsma.botmessage.v1.0+json", "application/vnd.gsma.botsuggestion.response.v1.0+json":
+		return true
+	}
+	return false
+}
+
+// HasOriginal reports whether m is the message id with the original of its media part actionID.
+func HasOriginal(m *gmproto.Message, id, actionID string) bool {
+	if m == nil || messageID(m) != id || messageConversationID(m) == "" || IsDeleted(m.GetMessageStatus().GetStatus()) {
+		return false
+	}
+	for _, info := range m.GetMessageInfo() {
+		if info.GetActionMessageID() == actionID && info.GetMediaContent().GetMediaID() != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func media(c *gmproto.MediaContent, actionID string) *pb.Media {

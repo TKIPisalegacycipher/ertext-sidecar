@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -108,12 +109,15 @@ func (s *Server) abandon(c gm.Client) {
 	c.Disconnect()
 }
 
-// handlerFor forwards c's libgm events while c is the current client. AuthTokenRefreshed becomes
-// SessionUpdated, so Rust always holds the latest blob. Like mautrix-gmessages, MESSAGE_DELETED is
+// handlerFor forwards c's libgm events while c is the current client. AuthTokenRefreshed and
+// CookiesUpdated become SessionUpdated, so Rust always holds the latest blob. Like mautrix-gmessages, MESSAGE_DELETED is
 // ignored while the phone's database syncs (the flag is per client); when the sync completes,
 // translate emits ResyncNeeded. A panic is logged (value type only) and the event dropped.
 func (s *Server) handlerFor(c gm.Client) func(evt any) {
 	var dbSyncing atomic.Bool
+	// libgm fires events from several goroutines. Held from taking the blob to queueing it, so an
+	// older blob never follows a newer one.
+	var sessionMu sync.Mutex
 	return func(evt any) {
 		defer func() {
 			if p := recover(); p != nil {
@@ -130,7 +134,10 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 			s.log.Debug().Msg("ignoring MESSAGE_DELETED during mobile database sync")
 			return
 		}
-		if _, ok := evt.(*events.AuthTokenRefreshed); ok {
+		switch e := evt.(type) {
+		case *events.AuthTokenRefreshed, *events.CookiesUpdated:
+			sessionMu.Lock()
+			defer sessionMu.Unlock()
 			blob, err := c.SessionBlob()
 			if err != nil {
 				s.log.Error().Err(err).Msg("marshal refreshed session")
@@ -138,6 +145,11 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 			}
 			s.emit(&pb.Event{Body: &pb.Event_SessionUpdated{SessionUpdated: &pb.SessionUpdated{SessionBlob: blob}}})
 			return
+		case *events.ListenFatalError:
+			if translate.NeedsRelink(e.Error) {
+				s.emit(translate.State(s.relinkState(c), e.Error.Error()))
+				return
+			}
 		}
 		if wm, ok := evt.(*libgm.WrappedMessage); ok && wm != nil && wm.Message != nil {
 			s.logMedia(wm.Message)
@@ -146,6 +158,29 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 			s.emit(e)
 		}
 	}
+}
+
+// relinkState is the state for libgm's "ask to re-link" errors (translate.NeedsRelink). UNPAIRED
+// makes Rust delete the session and every stored message, and libgm raises these after a few
+// refusals within seconds, which a short Google outage could cause too. So the first is an ERROR,
+// after which Rust connects again, and only a second client in a row that hits it, with no
+// answer from the phone in between (linkWorks), is UNPAIRED.
+func (s *Server) relinkState(c gm.Client) pb.ConnState {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.relinkAsked != nil && s.relinkAsked != c {
+		s.relinkAsked = nil
+		return pb.ConnState_CONN_STATE_UNPAIRED
+	}
+	s.relinkAsked = c
+	return pb.ConnState_CONN_STATE_ERROR
+}
+
+// linkWorks notes that the phone answered a request: Google took it and the keys still decrypt.
+func (s *Server) linkWorks() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.relinkAsked = nil
 }
 
 func pairQr(url string) *pb.Event {
@@ -301,6 +336,7 @@ func (s *Server) listConversations(r *pb.ListConversations) *pb.Response {
 		if err != nil {
 			return errResp(err)
 		}
+		s.linkWorks()
 		return &pb.Response{Result: &pb.Response_ConversationPage{ConversationPage: translate.ConversationPage(resp)}}
 	})
 }
@@ -319,6 +355,7 @@ func (s *Server) fetchMessages(r *pb.FetchMessages) *pb.Response {
 		if err != nil {
 			return errResp(err)
 		}
+		s.linkWorks()
 		s.logMedia(resp.GetMessages()...)
 		return &pb.Response{Result: &pb.Response_MessagePage{MessagePage: translate.MessagePage(resp, cur)}}
 	})
@@ -433,15 +470,23 @@ func (s *Server) deleteConversation(r *pb.DeleteConversation) *pb.Response {
 	})
 }
 
-// requestFullMedia asks the phone to upload the original; it answers later with a message update
-// whose media has a media_id, so this only acks that the request was made.
+// requestFullMedia asks the phone to upload the original and acks that it was asked. The phone
+// follows with a message update whose media has a media_id. When its answer already holds that
+// message, it is sent on as the update, marked old: it's a message the user already has.
 func (s *Server) requestFullMedia(r *pb.RequestFullMedia) *pb.Response {
 	if r.GetMessageId() == "" || r.GetActionMessageId() == "" {
 		return errResp(badRequest("message_id and action_message_id required"))
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
-		_, err := c.GetFullSizeImage(ctx, r.GetMessageId(), r.GetActionMessageId())
-		s.log.Info().Str("message_id", r.GetMessageId()).Bool("ok", err == nil).Msg("requested full-size media")
+		msg, err := c.GetFullSizeImage(ctx, r.GetMessageId(), r.GetActionMessageId())
+		answered := err == nil && translate.HasOriginal(msg, r.GetMessageId(), r.GetActionMessageId())
+		s.log.Info().Str("message_id", r.GetMessageId()).Bool("ok", err == nil).Bool("answered", answered).
+			Msg("requested full-size media")
+		if answered && s.current() == c {
+			for _, e := range translate.Event(&libgm.WrappedMessage{Message: msg, IsOld: true}) {
+				s.emit(e)
+			}
+		}
 		return ackOr(err)
 	})
 }

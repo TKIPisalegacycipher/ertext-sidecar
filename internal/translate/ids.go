@@ -3,9 +3,10 @@ package translate
 import "go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
 
 // Since about 2026-11-12 Google sends some conversations and messages with the top-level ids
-// empty and the ids only in nested fields. libgm fills them in for the responses it decrypts
-// (mautrix-gmessages b580a1a, #166); these helpers do the same for anything that reaches
-// translate without them, so no conversation or message leaves the sidecar without an id.
+// empty and the ids only in nested fields. libgm fills them in for most responses it
+// decrypts (fillMissingIDs), but not for the message in a GET_FULL_SIZE_IMAGE answer, and an action
+// added to the sidecar is easily missed there too. These helpers do the same for everything that
+// reaches translate, so no conversation or message leaves the sidecar without an id.
 
 func conversationID(c *gmproto.Conversation) string {
 	if id := c.GetConversationID(); id != "" {

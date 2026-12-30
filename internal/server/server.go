@@ -44,6 +44,9 @@ type Server struct {
 
 	mu  sync.Mutex
 	cli gm.Client
+	// relinkAsked is the client that last reported a link needing a new pairing (see relinkState);
+	// nil once the phone has answered a request since. Guarded by mu.
+	relinkAsked gm.Client
 
 	handlerMu sync.Mutex // guards stopping and handlers.Add, so no handler starts after Wait
 	stopping  bool

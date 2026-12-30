@@ -25,6 +25,14 @@ func IsCredentialError(err error) bool {
 		httpErr.Resp != nil && httpErr.Resp.StatusCode == http.StatusUnauthorized
 }
 
+// NeedsRelink reports libgm's errors for a link that keeps failing in a way only a new pairing
+// fixes: Google refuses request after request (403), or data from the phone keeps failing to
+// decrypt. mautrix-gmessages asks the user to re-link for both. They are kept apart from
+// IsCredentialError because they are inferred from repeated failures (see the server's relinkState).
+func NeedsRelink(err error) bool {
+	return errors.Is(err, libgm.ErrPairingPermissionDenied) || errors.Is(err, libgm.ErrPairingKeysRejected)
+}
+
 // errText is err.Error(), or "" for a nil error (libgm events can carry one).
 func errText(err error) string {
 	if err == nil {
@@ -62,9 +70,12 @@ func resyncNeeded() []*pb.Event {
 	return []*pb.Event{{Body: &pb.Event_ResyncNeeded{ResyncNeeded: &pb.ResyncNeeded{}}}}
 }
 
-func state(s pb.ConnState, detail string) []*pb.Event {
-	return []*pb.Event{{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}}
+// State is a ConnectionState event.
+func State(s pb.ConnState, detail string) *pb.Event {
+	return &pb.Event{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}
 }
+
+func state(s pb.ConnState, detail string) []*pb.Event { return []*pb.Event{State(s, detail)} }
 
 func convUpserted(c *gmproto.Conversation) *pb.Event {
 	return &pb.Event{Body: &pb.Event_ConversationUpserted{ConversationUpserted: &pb.ConversationUpserted{Conversation: Conversation(c)}}}
@@ -106,6 +117,8 @@ func Event(evt any) []*pb.Event {
 			return state(pb.ConnState_CONN_STATE_TAKEN_ELSEWHERE, e.GetAlertType().String())
 		case gmproto.AlertType_MOBILE_DATABASE_SYNC_COMPLETE:
 			return resyncNeeded() // mautrix-gmessages runs a minimal conversation sync here
+		case gmproto.AlertType_PUSH_THROTTLE_ENDED:
+			return resyncNeeded() // events may have been held back; mautrix-gmessages syncs what it missed
 		}
 		return nil
 	case *events.PhoneNotResponding:

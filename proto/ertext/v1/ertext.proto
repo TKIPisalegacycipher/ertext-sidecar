@@ -46,6 +46,8 @@ message Request {
     MarkUnread mark_unread = 34;
     DeleteMessage delete_message = 35;
     SetTyping set_typing = 36;
+    ListStickerPacks list_sticker_packs = 42;
+    DownloadSticker download_sticker = 43;
   }
 }
 
@@ -205,6 +207,15 @@ message GetContactThumbnails {
   repeated string contact_ids = 1;
 }
 
+// Google Messages' sticker packs. Asked of Google, not of the phone.
+message ListStickerPacks {}
+
+// Downloads a sticker's picture. Google's sticker service, not the phone, answers.
+message DownloadSticker {
+  string url = 1; // https, as StickerPacks gave it
+  string dest_path = 2; // absolute; written via dest_path + ".part" then renamed
+}
+
 // ---------- responses (sidecar -> Ertext) ----------
 
 message Response {
@@ -220,6 +231,7 @@ message Response {
     Contacts contacts = 16;
     RcsStatus rcs_status = 17;
     MediaUploaded media_uploaded = 18;
+    StickerPacks sticker_packs = 20;
   }
 }
 
@@ -298,6 +310,25 @@ message MediaUploaded {
   // Opaque: hand it back as SendMessage.media_content. It holds the file's decryption key, so
   // never log it.
   bytes media_content = 1;
+}
+
+message Sticker {
+  string id = 1;
+  string url = 2;
+  int32 width = 3;
+  int32 height = 4;
+  string description = 5;
+}
+
+message StickerPack {
+  string id = 1;
+  string title = 2;
+  string artist = 3;
+  repeated Sticker stickers = 4;
+}
+
+message StickerPacks {
+  repeated StickerPack packs = 1;
 }
 
 // ---------- domain types ----------

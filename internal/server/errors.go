@@ -21,6 +21,9 @@ var errSendFailed = errors.New("send failed")
 // errInternal is what a request gets when its handler panicked.
 var errInternal = errors.New("internal error")
 
+// errTooLarge is what a request gets when no frame can hold its answer.
+var errTooLarge = errors.New("the answer is too large to send")
+
 // errAuthRejected marks an error from Connect whose HTTP status says Google rejected the pairing.
 var errAuthRejected = errors.New("session rejected")
 

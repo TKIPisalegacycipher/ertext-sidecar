@@ -61,6 +61,9 @@ type fakeClient struct {
 	media      []byte
 	upload     *gmproto.MediaContent
 	uploadArgs []string // data, name, mime
+	packs      []*gmproto.StickerPack
+	sticker    []byte
+	stickerURL string
 	thumbIDs   []string
 	thumbs     *gmproto.GetThumbnailResponse
 	cthumbIDs  []string
@@ -377,6 +380,19 @@ func (f *fakeClient) UploadMedia(_ context.Context, data []byte, name, mime stri
 	resp := f.upload
 	f.mu.Unlock()
 	return resp, f.record("upload")
+}
+func (f *fakeClient) ListStickerPacks(context.Context) ([]*gmproto.StickerPack, error) {
+	f.mu.Lock()
+	packs := f.packs
+	f.mu.Unlock()
+	return packs, f.record("stickers")
+}
+func (f *fakeClient) DownloadSticker(_ context.Context, url string) ([]byte, error) {
+	f.mu.Lock()
+	f.stickerURL = url
+	data := f.sticker
+	f.mu.Unlock()
+	return data, f.record("sticker")
 }
 func (f *fakeClient) GetParticipantThumbnail(_ context.Context, ids ...string) (*gmproto.GetThumbnailResponse, error) {
 	f.mu.Lock()

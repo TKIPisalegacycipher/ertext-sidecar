@@ -29,7 +29,7 @@ func TestLinknamesReachLibgm(t *testing.T) {
 
 // The libgm version rcs.go's linkname signatures were checked against. TestLinknamesReachLibgm
 // proves the symbols exist, not that their signatures still match.
-const linknameLibgmVersion = "v0.2610.1-0.20261112154829-b580a1a14f58"
+const linknameLibgmVersion = "v0.2612.1-0.20261222153721-9c9295b99c3d"
 
 func TestLibgmIsTheVersionTheLinknamesWereCheckedAgainst(t *testing.T) {
 	info, ok := debug.ReadBuildInfo()

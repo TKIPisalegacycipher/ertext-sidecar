@@ -1,0 +1,39 @@
+{
+  "request_crypto": {
+    "aes_key": "ijj3CqRDnIy9P4TZn2Nc0yZJRqcxCnkZXMCkChfJc+s=",
+    "hmac_key": "FBqn68lXjXW/+ISiLFVgppVBeKGRTgE1BeIV42zpDNI="
+  },
+  "refresh_key": {
+    "kty": "EC",
+    "crv": "P-256",
+    "d": "HuvEGZnYE6HTtjiGok1gB_X8y4J_yNDhItLJBAnqy9Q",
+    "x": "SsBYSZhffLJaLmRmXpLDzxED_ZPqh4D-q8cAegDkpo4",
+    "y": "XmID2CC_t9xTLVDV18SaDcNOb2DtJQQe2j76SYdYX7E"
+  },
+  "browser": {
+    "userID": 1,
+    "sourceID": "browser",
+    "network": "GDitto"
+  },
+  "mobile": {
+    "userID": 2,
+    "sourceID": "someone@example.com",
+    "network": "GDitto"
+  },
+  "tachyon_token": "ZmFrZSB0b2tlbg==",
+  "tachyon_expiry": "2026-12-01T00:00:00Z",
+  "tachyon_ttl": 86400000000,
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "dest_reg_id": "00000000-0000-4000-8000-000000000002",
+  "dest_phone_id": 1700000000000,
+  "pairing_id": "00000000-0000-4000-8000-000000000003",
+  "cookies": {
+    "APISID": "e",
+    "HSID": "b",
+    "OSID": "d",
+    "SAPISID": "f",
+    "SID": "a",
+    "SIDCC": "g",
+    "SSID": "c"
+  }
+}

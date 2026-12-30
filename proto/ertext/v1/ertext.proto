@@ -43,6 +43,9 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    MarkUnread mark_unread = 34;
+    DeleteMessage delete_message = 35;
+    SetTyping set_typing = 36;
     ListBlockedContacts list_blocked_contacts = 44;
     ResendMessage resend_message = 45;
   }
@@ -127,9 +130,16 @@ message SendReaction {
   Sim sim = 4;
 }
 
+// Acks once Google accepted it for the phone, not when the phone has acted on it.
 message MarkRead {
   string conversation_id = 1;
   string message_id = 2;
+}
+
+// Marks a conversation unread on the phone, as Google Messages' "Mark as unread" does. Acks once
+// the phone accepted it; the phone then reports it with marked_unread_ts_us. MarkRead clears the mark.
+message MarkUnread {
+  string conversation_id = 1;
 }
 
 message DownloadMedia {
@@ -152,9 +162,24 @@ message ArchiveConversation {
   bool archived = 2;
 }
 
+// Tells the conversation that we started (typing = true) or stopped typing. RCS only: the caller
+// decides whether to ask. Acks once Google took it; the phone never answers, so an Ack says nothing
+// about the link to it.
+message SetTyping {
+  string conversation_id = 1;
+  bool typing = 2;
+  Sim sim = 3;
+}
+
 // Deletes a conversation (and its messages) on the phone. Acks once the phone accepted it.
 message DeleteConversation {
   string conversation_id = 1;
+}
+
+// Deletes one message on the phone: the user's own copy, not anyone else's. Acks once the phone
+// accepted it; a refusal is SEND_FAILED.
+message DeleteMessage {
+  string message_id = 1;
 }
 
 // Finds or creates the conversation with these numbers on the phone: one number is a 1:1, more
@@ -166,8 +191,8 @@ message GetOrCreateConversation {
   bool allow_rcs_group = 2;
 }
 
-// The phone's contacts: all of them (libgm asks for up to 350) or, with top, its few
-// most-contacted. Answers Contacts.
+// The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
+// top, its few most-contacted. Answers Contacts.
 message ListContacts {
   bool top = 1;
 }
@@ -348,6 +373,9 @@ message Conversation {
   string snippet_sender = 15;
   string avatar_hex_color = 16;
   string group_avatar_url = 17;
+  // When it was marked unread by hand, with no newer message since (unread is then true too);
+  // 0: not marked. The same value again is the same mark.
+  int64 marked_unread_ts_us = 18;
 }
 
 enum MessageKind {
@@ -436,6 +464,17 @@ message Message {
   repeated Reaction reactions = 13;
   bool from_me = 14;
   MessageFailure failure = 15;
+  LinkPreview link_preview = 17; // absent when Google sent none; may come in a later update
+}
+
+// The preview Google Messages sends with a text that has a link. Untrusted: whoever wrote the
+// text may have chosen any of it, the URLs included.
+message LinkPreview {
+  string url = 1; // the link previewed
+  string title = 2;
+  string description = 3;
+  string image_url = 4;
+  string domain = 5;
 }
 
 message SimCard {
@@ -461,6 +500,9 @@ message Event {
     SimsUpdated sims_updated = 9;
     ResyncNeeded resync_needed = 10;
     PairEmoji pair_emoji = 11;
+    Typing typing = 12;
+    PhoneAlert phone_alert = 13;
+    RcsSettings rcs_settings = 14;
   }
 }
 
@@ -512,11 +554,46 @@ message MessageDeleted {
   string message_id = 2;
 }
 
+// Someone started (typing = true) or stopped typing. The phone names them by number, not by
+// participant id. "Stopped" may never come, so let it expire. Never log the number.
+message Typing {
+  string conversation_id = 1;
+  string number = 2;
+  bool typing = 3;
+}
+
 message SimsUpdated {
   repeated SimCard sims = 1;
 }
 
 message ResyncNeeded {}
+
+// The phone said something about itself changed. These are events, not state: the phone can't be
+// asked, so until one arrives (and after a gap in the connection) the value is unknown.
+message PhoneAlert {
+  PhoneAlertKind kind = 1;
+}
+
+enum PhoneAlertKind {
+  PHONE_ALERT_KIND_UNSPECIFIED = 0;
+  PHONE_ALERT_KIND_BATTERY_LOW = 1;
+  PHONE_ALERT_KIND_BATTERY_RESTORED = 2; // charged enough not to be low any more
+  PHONE_ALERT_KIND_WIFI = 3; // the phone is now on Wi-Fi
+  PHONE_ALERT_KIND_MOBILE_DATA = 4; // the phone is now on mobile data
+  PHONE_ALERT_KIND_RCS_CONNECTED = 5; // RCS connected; the phone never says when it disconnects
+}
+
+// The phone's RCS settings in Google Messages, sent with SimsUpdated whenever the phone's settings
+// event has both them and SIM cards (without SIMs the event is partial). Read-only: they can only
+// be changed on the phone.
+message RcsSettings {
+  bool enabled = 1; // RCS chats are on
+  bool send_read_receipts = 2;
+  bool show_typing_indicators = 3;
+  // Google Messages is the phone's default SMS app. The phone leaves this out of some events:
+  // absent means not said, never false, so keep the last value.
+  optional bool default_sms_app = 4;
+}
 
 // Google-account ("gaia") pairing. Cookies come from a signed-in messages.google.com session:
 // SID, HSID, SSID, APISID, SAPISID, OSID are required; __Secure-1PSIDTS is optional.

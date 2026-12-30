@@ -47,6 +47,8 @@ type Server struct {
 	mu    sync.Mutex
 	cli   gm.Client
 	phone translate.PhoneState // what cli's phone last said of itself
+	// saver sends cli's session changes to Rust; nil while pairing. Guarded by mu.
+	saver *sessionSaver
 
 	handlerMu sync.Mutex // guards stopping and handlers.Add, so no handler starts after Wait
 	stopping  bool
@@ -216,10 +218,21 @@ func (s *Server) current() gm.Client {
 }
 
 // replace makes c the current client and disconnects the previous one.
-func (s *Server) replace(c gm.Client) {
+func (s *Server) replace(c gm.Client) { s.replaceWith(c, nil) }
+
+// replaceWith is replace for a client whose session changes saver sends. Without a new client
+// (Disconnect, shutdown), the old one's waiting cookie save is made first. With one it is dropped:
+// Rust has already chosen the session it connects with.
+func (s *Server) replaceWith(c gm.Client, saver *sessionSaver) {
+	s.mu.Lock()
+	last := s.saver
+	s.mu.Unlock()
+	if c == nil && last != nil {
+		last.flush()
+	}
 	s.mu.Lock()
 	old := s.cli
-	s.cli = c
+	s.cli, s.saver = c, saver
 	s.phone = translate.PhoneState{}
 	s.mu.Unlock()
 	if old != nil && old != c {
@@ -250,7 +263,7 @@ func (s *Server) dropIf(c gm.Client) bool {
 	if s.cli != c {
 		return false
 	}
-	s.cli = nil
+	s.cli, s.saver = nil, nil
 	return true
 }
 

@@ -52,6 +52,25 @@ func TestMessageFull(t *testing.T) {
 	}, got)
 }
 
+func TestMessageLinkPreview(t *testing.T) {
+	m := gmMsg("a", 1, gmproto.MessageStatusType_INCOMING_COMPLETE)
+	require.Nil(t, translate.Message(m).LinkPreview)
+	m.LinkPreview = &gmproto.LinkPreview{
+		URL: "https://example.com/a", Title: "A page", Description: "About it",
+		ImageURL: "https://img.example.com/a.png", Domain: "example.com",
+	}
+	require.Equal(t, &pb.LinkPreview{
+		Url: "https://example.com/a", Title: "A page", Description: "About it",
+		ImageUrl: "https://img.example.com/a.png", Domain: "example.com",
+	}, translate.Message(m).LinkPreview)
+	m.LinkPreview = &gmproto.LinkPreview{URL: "https://example.com/a", Description: "About it"}
+	require.NotNil(t, translate.Message(m).LinkPreview)
+	m.LinkPreview = &gmproto.LinkPreview{URL: "https://example.com/a", Domain: "example.com"}
+	require.Nil(t, translate.Message(m).LinkPreview, "nothing to show")
+	m.LinkPreview = &gmproto.LinkPreview{Title: "A page"}
+	require.Nil(t, translate.Message(m).LinkPreview, "no link")
+}
+
 func TestMessageKind(t *testing.T) {
 	sms := gmMsg("a", 1, gmproto.MessageStatusType_INCOMING_COMPLETE)
 	sms.Type = 1
@@ -138,4 +157,18 @@ func ids(ms []*pb.Message) []string {
 		out = append(out, m.Id)
 	}
 	return out
+}
+
+func TestMessageSkipsBotJSONThatIsNeverUploaded(t *testing.T) {
+	const mime = "application/vnd.gsma.botmessage.v1.0+json"
+	in := gmMsg("m1", 1, gmproto.MessageStatusType_INCOMING_COMPLETE)
+	in.MessageInfo = []*gmproto.MessageInfo{
+		{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &gmproto.MediaContent{MimeType: mime}}},
+		{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &gmproto.MediaContent{MimeType: mime, MediaID: "up"}}},
+		{Data: &gmproto.MessageInfo_MediaContent{MediaContent: &gmproto.MediaContent{MimeType: "image/jpeg"}}},
+	}
+	got := translate.Message(in).Media
+	require.Len(t, got, 2)
+	require.Equal(t, "up", got[0].MediaId)
+	require.Equal(t, "image/jpeg", got[1].Mime)
 }

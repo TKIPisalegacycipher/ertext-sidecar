@@ -80,6 +80,38 @@ func (s *Server) getOrCreateConversation(r *pb.GetOrCreateConversation) *pb.Resp
 	})
 }
 
+// maxContactPages bounds the contact list, as in mautrix-gmessages. A page holds up to 350.
+const maxContactPages = 50
+
+// allContacts pages through the phone's contact list; ctx bounds all the pages together. It stops
+// at a page token it has already used, which would repeat the same pages forever. A failure after
+// the first page keeps the contacts so far: part of the list beats none.
+func (s *Server) allContacts(ctx context.Context, c gm.Client) ([]*gmproto.Contact, error) {
+	var contacts []*gmproto.Contact
+	token := ""
+	used := map[string]bool{}
+	for page := 1; ; page++ {
+		resp, err := c.ListContacts(ctx, token)
+		if err != nil {
+			if page == 1 {
+				return nil, err
+			}
+			s.log.Warn().Stringer("code", codeFor(err)).Int("pages", page-1).Msg("contact list cut short")
+			return contacts, nil
+		}
+		contacts = append(contacts, resp.GetContacts()...)
+		used[token] = true
+		token = resp.GetNextPageToken()
+		if token == "" {
+			return contacts, nil
+		}
+		if used[token] || page == maxContactPages {
+			s.log.Warn().Bool("repeated_token", used[token]).Int("pages", page).Msg("stopped paging the contact list")
+			return contacts, nil
+		}
+	}
+}
+
 // listContacts lists the phone's contacts (or its top ones). Logs the count only.
 func (s *Server) listContacts(r *pb.ListContacts) *pb.Response {
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
@@ -91,11 +123,10 @@ func (s *Server) listContacts(r *pb.ListContacts) *pb.Response {
 			}
 			contacts = resp.GetContacts()
 		} else {
-			resp, err := c.ListContacts(ctx)
-			if err != nil {
+			var err error
+			if contacts, err = s.allContacts(ctx, c); err != nil {
 				return errResp(err)
 			}
-			contacts = resp.GetContacts()
 		}
 		out := translate.Contacts(contacts)
 		s.log.Info().Bool("top", r.GetTop()).Int("contacts", len(out.GetContacts())).Msg("listed contacts")

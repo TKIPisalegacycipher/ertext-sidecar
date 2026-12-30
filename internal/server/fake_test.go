@@ -30,6 +30,7 @@ type fakeClient struct {
 	pairCB    func(*gmproto.PairedData)
 	session   []byte
 	blob      []byte
+	blobGate  chan struct{} // if set, the next SessionBlob takes its blob, then blocks until it is closed
 	qr        string
 	refreshQR string
 	err       map[string]error
@@ -128,9 +129,14 @@ func (f *fakeClient) SetPairCallback(cb func(*gmproto.PairedData)) {
 }
 func (f *fakeClient) SessionBlob() ([]byte, error) {
 	f.mu.Lock()
-	b := f.blob
+	b, gate := f.blob, f.blobGate
+	f.blobGate = nil
 	f.mu.Unlock()
-	return b, f.record("blob")
+	err := f.record("blob")
+	if gate != nil {
+		<-gate
+	}
+	return b, err
 }
 func (f *fakeClient) FetchConfig(context.Context) error { return f.record("config") }
 func (f *fakeClient) SetCookies(c map[string]string) {

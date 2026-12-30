@@ -99,6 +99,17 @@ func (c *libgmClient) SetCookies(cookies map[string]string) { c.AuthData.SetCook
 // It sends no BotGuard token: only a browser can make one. When Google insists on one, pairing
 // fails with events.ErrAttestationRequired.
 func (c *libgmClient) DoGaiaPairing(ctx context.Context, emojiCallback func(string)) error {
+	return pairGaia(ctx, c.Client, emojiCallback)
+}
+
+// gaiaPairer is the part of libgm's client that pairGaia uses.
+type gaiaPairer interface {
+	StartGaiaPairing(ctx, bgCtx context.Context, token *libgm.BotGuardToken) (string, *libgm.PairingSession, error)
+	FinishGaiaPairing(ctx context.Context, ps *libgm.PairingSession) (string, error)
+	CancelGaiaPairing(ctx context.Context, ps *libgm.PairingSession) error
+}
+
+func pairGaia(ctx context.Context, c gaiaPairer, emojiCallback func(string)) error {
 	emoji, ps, err := c.StartGaiaPairing(ctx, ctx, nil)
 	if err != nil {
 		return err

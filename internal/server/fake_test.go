@@ -66,6 +66,9 @@ type fakeClient struct {
 	cthumbIDs  []string
 	cthumbs    *gmproto.GetThumbnailResponse
 
+	deleteMessageID   string
+	deleteMessageResp *gmproto.DeleteMessageResponse
+
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
 	contacts    *gmproto.ListContactsResponse
@@ -80,7 +83,8 @@ type fakeClient struct {
 func newFake() *fakeClient {
 	return &fakeClient{blob: []byte(`{"fake":true}`), qr: "https://qr/1", refreshQR: "https://qr/2",
 		err: map[string]error{}, panicOn: map[string]bool{},
-		updateResp: &gmproto.UpdateConversationResponse{Success: true}}
+		updateResp:        &gmproto.UpdateConversationResponse{Success: true},
+		deleteMessageResp: &gmproto.DeleteMessageResponse{Success: true}}
 }
 
 func (f *fakeClient) factory() gm.Factory {
@@ -321,6 +325,23 @@ func (f *fakeClient) DeleteConversation(_ context.Context, c, phone string) erro
 	f.deleteArgs = [2]string{c, phone}
 	f.mu.Unlock()
 	return f.record("delete")
+}
+func (f *fakeClient) DeleteMessage(_ context.Context, id string) (*gmproto.DeleteMessageResponse, error) {
+	f.mu.Lock()
+	f.deleteMessageID = id
+	resp := f.deleteMessageResp
+	f.mu.Unlock()
+	return resp, f.record("delete message")
+}
+func (f *fakeClient) setDeleteMessage(r *gmproto.DeleteMessageResponse) {
+	f.mu.Lock()
+	f.deleteMessageResp = r
+	f.mu.Unlock()
+}
+func (f *fakeClient) gotDeleteMessage() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.deleteMessageID
 }
 func (f *fakeClient) setUpdate(r *gmproto.UpdateConversationResponse) {
 	f.mu.Lock()

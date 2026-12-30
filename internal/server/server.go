@@ -11,11 +11,13 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
+	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/frame"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gm"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
+	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/translate"
 )
 
 const ProtocolVersion = 1
@@ -42,8 +44,9 @@ type Server struct {
 	outMu      sync.RWMutex  // guards outClosed and closing out
 	outClosed  bool
 
-	mu  sync.Mutex
-	cli gm.Client
+	mu    sync.Mutex
+	cli   gm.Client
+	phone translate.PhoneState // what cli's phone last said of itself
 	// saver sends cli's session changes to Rust; nil while pairing. Guarded by mu.
 	saver *sessionSaver
 
@@ -230,9 +233,26 @@ func (s *Server) replaceWith(c gm.Client, saver *sessionSaver) {
 	s.mu.Lock()
 	old := s.cli
 	s.cli, s.saver = c, saver
+	s.phone = translate.PhoneState{}
 	s.mu.Unlock()
 	if old != nil && old != c {
 		old.Disconnect()
+	}
+}
+
+// phoneState is what the current client's phone last said of itself.
+func (s *Server) phoneState() translate.PhoneState {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.phone
+}
+
+// updatePhone takes a settings event of c's, unless c was superseded.
+func (s *Server) updatePhone(c gm.Client, settings *gmproto.Settings) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cli == c {
+		s.phone = s.phone.Update(settings)
 	}
 }
 

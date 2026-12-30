@@ -24,17 +24,24 @@ var errInternal = errors.New("internal error")
 // errAuthRejected marks an error from Connect whose HTTP status says Google rejected the pairing.
 var errAuthRejected = errors.New("session rejected")
 
-// authRejected mirrors the HTTP cases of libgm's isFatalRefreshError: Connect's token refresh
-// fails with an HTTPError carrying 401/403/404 when Google rejects the pairing. It applies only
-// to Connect's error: on other RPCs a 403/404 can be transient and must not look like unpairing.
+// errLinkRefused is what the user is told when Connect's token refresh gets a 403.
+var errLinkRefused = errors.New(translate.LinkRefused)
+
+// authRejected marks Connect's error when its token refresh says that Google rejected the pairing:
+// an HTTPError with 401 or 404. libgm's isFatalRefreshError counts 403 too, but a passing refusal
+// gives one as well, and UNAUTHORIZED here makes Rust delete the session and every stored message.
+// So a 403 becomes errLinkRefused, an ordinary error. This applies only to Connect's error: on
+// other RPCs a 404 can be transient too.
 func authRejected(err error) error {
 	var httpErr events.HTTPError
 	if !errors.As(err, &httpErr) || httpErr.Resp == nil {
 		return err
 	}
 	switch httpErr.Resp.StatusCode {
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusUnauthorized, http.StatusNotFound:
 		return fmt.Errorf("%w: %w", errAuthRejected, err)
+	case http.StatusForbidden:
+		return errLinkRefused
 	}
 	return err
 }

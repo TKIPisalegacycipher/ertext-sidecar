@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -94,7 +95,11 @@ func (s *Server) connect(r *pb.Connect) *pb.Response {
 	}
 	if err := c.Connect(s.ctx); err != nil { // long polling lives on the server context
 		s.abandon(c)
-		return errResp(authRejected(err))
+		rejected := authRejected(err)
+		if rejected == errLinkRefused {
+			s.log.Warn().Int("status", http.StatusForbidden).Msg("google refused the token refresh on connect")
+		}
+		return errResp(rejected)
 	}
 	if s.current() != c { // a later Connect/StartPairing replaced c while it was connecting
 		c.Disconnect()

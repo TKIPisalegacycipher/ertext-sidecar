@@ -26,19 +26,22 @@ func IsCredentialError(err error) bool {
 }
 
 // LinkRefused is what the user is told while Google answers 403.
-const LinkRefused = "Google keeps refusing the link to your phone. If this continues, unpair and sign in again."
+const LinkRefused = "Google keeps refusing the link to your phone. If this continues, remove this account in Settings and add it again."
 
 // relinkDetail is what the user is told for libgm's errors about a link that keeps failing, "" for
-// any other error: Google refuses request after request (403), or data from the phone keeps failing
-// to decrypt. mautrix-gmessages asks the user to re-link for both. They must never be UNPAIRED:
-// libgm raises them after a few failures within seconds, which a short outage at Google could cause
-// too, and UNPAIRED makes Rust delete the session and every stored message.
+// any other error: Google refuses request after request, or the long poll (403), or data from the
+// phone keeps failing to decrypt. mautrix-gmessages asks the user to re-link for repeated failures.
+// They must never be UNPAIRED: libgm raises them within seconds, which a short outage at Google
+// could cause too, and UNPAIRED makes Rust delete the session and every stored message.
 func relinkDetail(err error) string {
+	var httpErr events.HTTPError
+	refused := errors.As(err, &httpErr) && httpErr.Resp != nil &&
+		httpErr.Resp.StatusCode == http.StatusForbidden && !IsCredentialError(err)
 	switch {
-	case errors.Is(err, libgm.ErrPairingPermissionDenied):
+	case errors.Is(err, libgm.ErrPairingPermissionDenied), refused:
 		return LinkRefused
 	case errors.Is(err, libgm.ErrPairingKeysRejected):
-		return "Messages from your phone can't be decrypted. If this continues, unpair and sign in again."
+		return "Messages from your phone can't be decrypted. If this continues, remove this account in Settings and add it again."
 	}
 	return ""
 }

@@ -94,6 +94,7 @@ func (s *Server) connect(r *pb.Connect) *pb.Response {
 		s.log.Warn().Err(err).Msg("fetch config failed; connecting anyway") // as mautrix-gmessages does
 	}
 	if err := c.Connect(s.ctx); err != nil { // long polling lives on the server context
+		saver.flush() // before c goes: Rust connects again with the session it has saved
 		s.abandon(c)
 		rejected := authRejected(err)
 		if rejected == errLinkRefused {

@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -118,6 +119,23 @@ func TestWaitingCookiesAreSavedBeforeTheClientGoes(t *testing.T) {
 	}
 }
 
+func TestWaitingCookiesAreSavedWhenConnectIsRefused(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		f := newFake()
+		f.connectGate = make(chan struct{})
+		f.err["connect"] = httpErr("", http.StatusForbidden)
+		h := start(t, f.factory())
+		h.send(req(1, &pb.Connect{SessionBlob: []byte("sess")}))
+		synctest.Wait()
+		changeCookies(f, "1", "2") // while Google decides
+		require.Equal(t, []string{"1"}, h.saves())
+		close(f.connectGate)
+		require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, h.response(1).GetError().GetCode())
+		require.Equal(t, []string{"1", "2"}, h.saves())
+		require.NoError(t, h.close())
+	})
+}
+
 // An older session must not be queued after a newer one.
 func TestSessionsAreSentInTheOrderTheyWereTaken(t *testing.T) {
 	h, f := connected(t)
@@ -174,7 +192,7 @@ func TestALinkThatKeepsFailingIsNeverUnpaired(t *testing.T) {
 					f.fire(&events.ListenFatalError{Error: cause})
 					st := h.event(func(e *pb.Event) bool { return e.GetConnectionState() != nil }).GetConnectionState()
 					require.Equal(t, pb.ConnState_CONN_STATE_ERROR, st.GetState())
-					require.Contains(t, st.GetDetail(), "unpair and sign in again")
+					require.Contains(t, st.GetDetail(), "remove this account in Settings and add it again")
 				}
 			}
 			require.NoError(t, h.close())

@@ -181,6 +181,18 @@ func TestIsCredentialErrorPolling401(t *testing.T) {
 	require.False(t, translate.IsCredentialError(events.HTTPError{Action: "polling"})) // nil Resp
 }
 
+func TestARefusedLongPollSaysWhatToDo(t *testing.T) {
+	fatal := func(err error) *pb.ConnectionState {
+		return translate.Event(&events.ListenFatalError{Error: err})[0].GetConnectionState()
+	}
+	got := fatal(fmt.Errorf("poll: %w", httpErr("polling", 403)))
+	require.Equal(t, pb.ConnState_CONN_STATE_ERROR, got.GetState())
+	require.Equal(t, translate.LinkRefused, got.GetDetail())
+	// Only a 403 is a refusal, and an error without a response has no status.
+	require.NotEqual(t, translate.LinkRefused, fatal(httpErr("polling", 500)).GetDetail())
+	require.NotPanics(t, func() { fatal(fmt.Errorf("x: %w", events.HTTPError{Action: "polling"})) })
+}
+
 func TestEventNilErrorsDoNotPanic(t *testing.T) {
 	require.Equal(t, pb.ConnState_CONN_STATE_NETWORK_DOWN, connState(t, translate.Event(&events.ListenTemporaryError{})))
 	fatal := translate.Event(&events.ListenFatalError{})

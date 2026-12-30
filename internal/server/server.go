@@ -36,6 +36,9 @@ type Server struct {
 	// the pairing first (mautrix-gmessages waits 2 s for the same reason).
 	PairSettle time.Duration
 
+	// FieldReport logs the fields libgm doesn't know in each conversation (see reportFields).
+	FieldReport bool
+
 	ctx        context.Context // work context: canceled at shutdown; libgm long-poll lives on it
 	out        chan *pb.Envelope
 	writerDone chan struct{} // closed when the writer exits

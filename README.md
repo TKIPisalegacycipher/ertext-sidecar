@@ -22,6 +22,8 @@ the protocol and this program keep the Ertext name. The process wraps
     go tool buf lint
     go tool buf generate   # after editing the .proto; commit the regenerated internal/pb
 
+Set `ERTEXT_SIDECAR_FIELD_REPORT=1` to log, for each conversation, the fields libgm doesn't name (numbers and booleans only).
+
 ## Protocol
 
 Frames: a u32 little-endian length, then a protobuf `ertext.v1.Envelope`, with a 16 MiB maximum.

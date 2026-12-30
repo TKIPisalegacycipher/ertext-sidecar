@@ -41,6 +41,7 @@ func Conversation(c *gmproto.Conversation) *pb.Conversation {
 		SnippetSender:     c.GetLatestMessage().GetDisplayName(),
 		AvatarHexColor:    c.GetAvatarHexColor(),
 		GroupAvatarUrl:    c.GetGroupAvatarURL(),
+		Muted:             muted(c),
 	}
 	for _, p := range c.GetParticipants() {
 		out.Participants = append(out.Participants, Participant(p))

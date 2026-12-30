@@ -30,6 +30,7 @@ func main() {
 	defer stop()
 
 	srv := server.New(gm.NewFactory(log), log, version, gm.LibgmVersion())
+	srv.FieldReport = os.Getenv("ERTEXT_SIDECAR_FIELD_REPORT") == "1"
 	if err := srv.Run(ctx, os.Stdin, frames); err != nil {
 		log.Error().Err(err).Msg("sidecar stopped")
 		os.Exit(1)

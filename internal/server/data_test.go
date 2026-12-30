@@ -1,13 +1,18 @@
 package server
 
 import (
+	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
+	"go.mau.fi/mautrix-gmessages/pkg/libgm/events"
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
+	"google.golang.org/protobuf/encoding/protowire"
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
@@ -115,6 +120,71 @@ func TestArchiveConversation(t *testing.T) {
 	h.send(req(5, &pb.ArchiveConversation{ConversationId: "c1", Archived: true}))
 	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(5).GetError().GetCode())
 	require.NoError(t, h.close())
+}
+
+func TestSetConversationMuted(t *testing.T) {
+	h, f := connected(t)
+	h.send(req(2, &pb.SetConversationMuted{ConversationId: "c1", Muted: true}))
+	require.NotNil(t, h.response(2).GetAck())
+	got := f.gotUpdate()
+	require.Equal(t, "c1", got.GetConversationID())
+	require.Equal(t, gmproto.ConversationActionStatus(5), got.GetAction())
+	require.Equal(t, "c1", got.GetDeleteData().GetConversationID())
+	require.Nil(t, got.GetUpdateData())
+
+	h.send(req(3, &pb.SetConversationMuted{ConversationId: "c1", Muted: false}))
+	require.NotNil(t, h.response(3).GetAck())
+	got = f.gotUpdate()
+	require.Equal(t, gmproto.ConversationActionStatus(6), got.GetAction())
+	require.Equal(t, "c1", got.GetConversationID())
+	require.Equal(t, "c1", got.GetDeleteData().GetConversationID())
+	require.Nil(t, got.GetUpdateData())
+
+	h.send(req(4, &pb.SetConversationMuted{Muted: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(4).GetError().GetCode())
+
+	f.setUpdate(&gmproto.UpdateConversationResponse{Success: false})
+	h.send(req(5, &pb.SetConversationMuted{ConversationId: "c1", Muted: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(5).GetError().GetCode())
+	require.NoError(t, h.close())
+}
+
+func TestFieldReport(t *testing.T) {
+	conv := func(id string) *gmproto.Conversation {
+		c := &gmproto.Conversation{ConversationID: id}
+		c.ProtoReflect().SetUnknown(protowire.AppendVarint(protowire.AppendTag(nil, 7, protowire.VarintType), 1))
+		return c
+	}
+	for _, on := range []bool{true, false} {
+		var logs bytes.Buffer
+		f := newFake()
+		srv := New(f.factory(), zerolog.New(zerolog.SyncWriter(&logs)), "test", "libgm-test")
+		srv.FieldReport = on
+		h := serve(t, srv)
+		h.send(req(1, &pb.Connect{SessionBlob: []byte("sess")}))
+		require.NotNil(t, h.response(1).GetAck())
+		f.setList(&gmproto.ListConversationsResponse{Conversations: []*gmproto.Conversation{conv("listed")}})
+		h.send(req(2, &pb.ListConversations{}))
+		h.response(2)
+		f.fire(conv("updated"))
+		f.fire(&events.ClientReady{Conversations: []*gmproto.Conversation{conv("ready")}})
+		require.NoError(t, h.close())
+
+		var got []string
+		for _, line := range strings.Split(logs.String(), "\n") {
+			if strings.Contains(line, "field report") {
+				got = append(got, line)
+			}
+		}
+		if !on {
+			require.Empty(t, got)
+			continue
+		}
+		require.Len(t, got, 3)
+		for i, id := range []string{"listed", "updated", "ready"} {
+			require.JSONEq(t, `{"level":"info","conversation_id":"`+id+`","fields":"7=true","message":"field report"}`, got[i])
+		}
+	}
 }
 
 func TestDeleteConversation(t *testing.T) {

@@ -51,6 +51,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.markRead(b.MarkRead)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
+	case *pb.Request_SetConversationMuted:
+		return s.setConversationMuted(b.SetConversationMuted)
 	case *pb.Request_DeleteConversation:
 		return s.deleteConversation(b.DeleteConversation)
 	case *pb.Request_GetOrCreateConversation:
@@ -141,6 +143,14 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 		}
 		if wm, ok := evt.(*libgm.WrappedMessage); ok && wm != nil && wm.Message != nil {
 			s.logMedia(wm.Message)
+		}
+		switch e := evt.(type) { // the shapes translate.Event takes conversations in
+		case *events.ClientReady:
+			for _, conv := range e.Conversations {
+				s.reportFields(conv)
+			}
+		case *gmproto.Conversation:
+			s.reportFields(e)
 		}
 		for _, e := range translate.Event(evt) {
 			s.emit(e)
@@ -301,6 +311,9 @@ func (s *Server) listConversations(r *pb.ListConversations) *pb.Response {
 		if err != nil {
 			return errResp(err)
 		}
+		for _, conv := range resp.GetConversations() {
+			s.reportFields(conv)
+		}
 		return &pb.Response{Result: &pb.Response_ConversationPage{ConversationPage: translate.ConversationPage(resp)}}
 	})
 }
@@ -322,6 +335,14 @@ func (s *Server) fetchMessages(r *pb.FetchMessages) *pb.Response {
 		s.logMedia(resp.GetMessages()...)
 		return &pb.Response{Result: &pb.Response_MessagePage{MessagePage: translate.MessagePage(resp, cur)}}
 	})
+}
+
+// reportFields logs which fields libgm doesn't know a conversation carries (numbers and booleans
+// only), for a check by hand. Off unless ERTEXT_SIDECAR_FIELD_REPORT=1.
+func (s *Server) reportFields(c *gmproto.Conversation) {
+	if s.FieldReport {
+		s.log.Info().Str("conversation_id", c.GetConversationID()).Str("fields", translate.FieldReport(c)).Msg("field report")
+	}
 }
 
 // logMedia writes a debug line for each message that carries media or a location: how many
@@ -387,36 +408,53 @@ func (s *Server) markRead(r *pb.MarkRead) *pb.Response {
 }
 
 // libgm doesn't name these ConversationActionStatus values; they come from Messages for Web's
-// archive and unarchive actions.
+// archive, unarchive, mute and unmute actions.
 const (
 	actionUnarchive gmproto.ConversationActionStatus = 3
 	actionArchive   gmproto.ConversationActionStatus = 4
+	actionMute      gmproto.ConversationActionStatus = 5
+	actionUnmute    gmproto.ConversationActionStatus = 6
 )
 
-// archiveConversation moves a conversation between the phone's Inbox and Archive folders, the way
-// Messages for Web does: an archive/unarchive Action plus the conversation reference in field 6
-// (libgm's misnamed DeleteData). A rejected update comes back as SEND_FAILED.
+// archiveConversation moves a conversation between the phone's Inbox and Archive folders.
 func (s *Server) archiveConversation(r *pb.ArchiveConversation) *pb.Response {
-	if r.GetConversationId() == "" {
-		return errResp(badRequest("conversation_id required"))
-	}
 	action := actionArchive
 	if !r.GetArchived() {
 		action = actionUnarchive
 	}
+	return s.updateConversationState(r.GetConversationId(), action, "archive")
+}
+
+// setConversationMuted mutes or unmutes a conversation on the phone, the way Messages for Web does:
+// the action plus the conversation reference, as archiveConversation.
+func (s *Server) setConversationMuted(r *pb.SetConversationMuted) *pb.Response {
+	action := actionUnmute
+	if r.GetMuted() {
+		action = actionMute
+	}
+	return s.updateConversationState(r.GetConversationId(), action, "mute")
+}
+
+// updateConversationState sends an action the way Messages for Web does: the Action plus the
+// conversation reference in field 6 (libgm's misnamed DeleteData). A rejected update comes back as
+// SEND_FAILED; what names it in that error.
+func (s *Server) updateConversationState(id string, action gmproto.ConversationActionStatus, what string) *pb.Response {
+	if id == "" {
+		return errResp(badRequest("conversation_id required"))
+	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		resp, err := c.UpdateConversation(ctx, &gmproto.UpdateConversationRequest{
 			Action:         action,
-			ConversationID: r.GetConversationId(),
+			ConversationID: id,
 			Data: &gmproto.UpdateConversationRequest_DeleteData{DeleteData: &gmproto.DeleteConversationData{
-				ConversationID: r.GetConversationId(),
+				ConversationID: id,
 			}},
 		})
 		if err != nil {
 			return errResp(err)
 		}
 		if !resp.GetSuccess() {
-			return errResp(fmt.Errorf("%w: archive rejected", errSendFailed))
+			return errResp(fmt.Errorf("%w: %s rejected", errSendFailed, what))
 		}
 		return ack()
 	})

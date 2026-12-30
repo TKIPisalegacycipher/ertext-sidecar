@@ -371,9 +371,14 @@ type harness struct {
 
 func start(t *testing.T, f gm.Factory) *harness {
 	t.Helper()
+	return serve(t, New(f, zerolog.Nop(), "test", "libgm-test"))
+}
+
+// serve runs srv behind a harness.
+func serve(t *testing.T, srv *Server) *harness {
+	t.Helper()
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
-	srv := New(f, zerolog.Nop(), "test", "libgm-test")
 	srv.PairSettle = 0
 	h := &harness{t: t, in: inW, envs: make(chan *pb.Envelope, 64), done: make(chan error, 1)}
 	go func() {

@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    SetConversationMuted set_conversation_muted = 41;
   }
 }
 
@@ -140,6 +141,13 @@ message RequestFullMedia {
 message ArchiveConversation {
   string conversation_id = 1;
   bool archived = 2;
+}
+
+// Mutes (muted = true) or unmutes a conversation on the phone. Acks once the phone accepted it.
+// Mirrors Messages for Web's mute action.
+message SetConversationMuted {
+  string conversation_id = 1;
+  bool muted = 2;
 }
 
 // Deletes a conversation (and its messages) on the phone. Acks once the phone accepted it.
@@ -320,6 +328,8 @@ message Conversation {
   string snippet_sender = 15;
   string avatar_hex_color = 16;
   string group_avatar_url = 17;
+  // The phone doesn't notify for it. False when the phone doesn't say.
+  bool muted = 19;
 }
 
 enum MessageKind {

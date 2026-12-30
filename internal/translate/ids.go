@@ -35,3 +35,10 @@ func messageConversationID(m *gmproto.Message) string {
 	}
 	return m.GetSomeKindOfGroupID().GetConversationID()
 }
+
+func typingConversationID(t *gmproto.TypingData) string {
+	if id := t.GetConversationID(); id != "" {
+		return id
+	}
+	return t.GetSomeKindOfGroupID().GetConversationID()
+}

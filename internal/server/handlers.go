@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -50,10 +50,16 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.sendReaction(b.SendReaction)
 	case *pb.Request_MarkRead:
 		return s.markRead(b.MarkRead)
+	case *pb.Request_SetTyping:
+		return s.setTyping(b.SetTyping)
+	case *pb.Request_MarkUnread:
+		return s.markUnread(b.MarkUnread)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_DeleteConversation:
 		return s.deleteConversation(b.DeleteConversation)
+	case *pb.Request_DeleteMessage:
+		return s.deleteMessage(b.DeleteMessage)
 	case *pb.Request_GetOrCreateConversation:
 		return s.getOrCreateConversation(b.GetOrCreateConversation)
 	case *pb.Request_RenameGroup:
@@ -91,16 +97,22 @@ func (s *Server) connect(r *pb.Connect) *pb.Response {
 	if err != nil {
 		return errResp(err)
 	}
-	c.SetEventHandler(s.handlerFor(c))
-	s.replace(c)
+	saver := &sessionSaver{s: s, c: c, last: r.GetSessionBlob()}
+	c.SetEventHandler(s.handlerFor(c, saver))
+	s.replaceWith(c, saver)
 	ctx, cancel := context.WithTimeout(s.ctx, requestTimeout)
 	defer cancel()
 	if err := c.FetchConfig(ctx); err != nil {
 		s.log.Warn().Err(err).Msg("fetch config failed; connecting anyway") // as mautrix-gmessages does
 	}
 	if err := c.Connect(s.ctx); err != nil { // long polling lives on the server context
+		saver.flush() // before c goes: Rust connects again with the session it has saved
 		s.abandon(c)
-		return errResp(authRejected(err))
+		rejected := authRejected(err)
+		if rejected == errLinkRefused {
+			s.log.Warn().Int("status", http.StatusForbidden).Msg("google refused the token refresh on connect")
+		}
+		return errResp(rejected)
 	}
 	if s.current() != c { // a later Connect/StartPairing replaced c while it was connecting
 		c.Disconnect()
@@ -118,21 +130,14 @@ func (s *Server) abandon(c gm.Client) {
 }
 
 // handlerFor forwards c's libgm events while c is the current client. AuthTokenRefreshed and
-// CookiesUpdated become SessionUpdated, so Rust always holds the latest blob. Like mautrix-gmessages, MESSAGE_DELETED is
-// ignored while the phone's database syncs (the flag is per client); when the sync completes,
-// translate emits ResyncNeeded. A panic is logged (value type only) and the event dropped.
-func (s *Server) handlerFor(c gm.Client) func(evt any) {
+// CookiesUpdated become SessionUpdated through saver, cookie changes at most once a minute. Like
+// mautrix-gmessages, MESSAGE_DELETED is ignored while the phone's database syncs (the flag is per
+// client); when the sync completes, translate emits ResyncNeeded. A panic is logged (value type
+// only) and the event dropped.
+func (s *Server) handlerFor(c gm.Client, saver *sessionSaver) func(evt any) {
 	var dbSyncing atomic.Bool
-	// libgm fires events from several goroutines. Held from taking the blob to queueing it, so an
-	// older blob never follows a newer one.
-	var sessionMu sync.Mutex
 	return func(evt any) {
-		defer func() {
-			if p := recover(); p != nil {
-				s.log.Error().Str("panic_type", fmt.Sprintf("%T", p)).Str("event", fmt.Sprintf("%T", evt)).
-					Msg("event handler panicked; event dropped")
-			}
-		}()
+		defer s.logPanic(fmt.Sprintf("%T", evt))
 		if s.current() != c {
 			return
 		}
@@ -142,53 +147,38 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 			s.log.Debug().Msg("ignoring MESSAGE_DELETED during mobile database sync")
 			return
 		}
-		switch e := evt.(type) {
-		case *events.AuthTokenRefreshed, *events.CookiesUpdated:
-			sessionMu.Lock()
-			defer sessionMu.Unlock()
-			blob, err := c.SessionBlob()
-			if err != nil {
-				s.log.Error().Err(err).Msg("marshal refreshed session")
-				return
-			}
-			s.emit(&pb.Event{Body: &pb.Event_SessionUpdated{SessionUpdated: &pb.SessionUpdated{SessionBlob: blob}}})
+		switch evt.(type) {
+		case *events.AuthTokenRefreshed:
+			saver.save()
+			return
+		case *events.CookiesUpdated:
+			saver.cookiesChanged()
 			return
 		case *events.ListenFatalError:
-			if translate.NeedsRelink(e.Error) {
-				s.emit(translate.State(s.relinkState(c), e.Error.Error()))
-				return
-			}
+			saver.flush() // before the state: Rust connects again with the session it has saved
 		}
 		if wm, ok := evt.(*libgm.WrappedMessage); ok && wm != nil && wm.Message != nil {
 			s.logMedia(wm.Message)
+			s.logFailure(wm.Message)
+		}
+		if settings, ok := evt.(*gmproto.Settings); ok && settings != nil {
+			s.updatePhone(c, settings)
 		}
 		for _, e := range translate.Event(evt) {
+			if up := e.GetMessageUpserted(); up != nil && !up.GetIsOld() {
+				s.phoneState().Explain(up.GetMessage())
+			}
 			s.emit(e)
 		}
 	}
 }
 
-// relinkState is the state for libgm's "ask to re-link" errors (translate.NeedsRelink). UNPAIRED
-// makes Rust delete the session and every stored message, and libgm raises these after a few
-// refusals within seconds, which a short Google outage could cause too. So the first is an ERROR,
-// after which Rust connects again, and only a second client in a row that hits it, with no
-// answer from the phone in between (linkWorks), is UNPAIRED.
-func (s *Server) relinkState(c gm.Client) pb.ConnState {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.relinkAsked != nil && s.relinkAsked != c {
-		s.relinkAsked = nil
-		return pb.ConnState_CONN_STATE_UNPAIRED
+// logPanic, deferred, logs a panic while handling event by its value's type only, and ends it.
+func (s *Server) logPanic(event string) {
+	if p := recover(); p != nil {
+		s.log.Error().Str("panic_type", fmt.Sprintf("%T", p)).Str("event", event).
+			Msg("event handler panicked; event dropped")
 	}
-	s.relinkAsked = c
-	return pb.ConnState_CONN_STATE_ERROR
-}
-
-// linkWorks notes that the phone answered a request: Google took it and the keys still decrypt.
-func (s *Server) linkWorks() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.relinkAsked = nil
 }
 
 func pairQr(url string) *pb.Event {
@@ -344,7 +334,6 @@ func (s *Server) listConversations(r *pb.ListConversations) *pb.Response {
 		if err != nil {
 			return errResp(err)
 		}
-		s.linkWorks()
 		return &pb.Response{Result: &pb.Response_ConversationPage{ConversationPage: translate.ConversationPage(resp)}}
 	})
 }
@@ -363,7 +352,6 @@ func (s *Server) fetchMessages(r *pb.FetchMessages) *pb.Response {
 		if err != nil {
 			return errResp(err)
 		}
-		s.linkWorks()
 		s.logMedia(resp.GetMessages()...)
 		return &pb.Response{Result: &pb.Response_MessagePage{MessagePage: translate.MessagePage(resp, cur)}}
 	})
@@ -388,6 +376,19 @@ func (s *Server) logMedia(msgs ...*gmproto.Message) {
 	}
 }
 
+// logFailure writes a line for a message that failed: its status, libgm's unexplained codes, and
+// whether the phone sent a text for it. Never the texts: they can hold names and numbers.
+func (s *Server) logFailure(m *gmproto.Message) {
+	st := m.GetMessageStatus()
+	if !translate.IsFailure(st.GetStatus()) {
+		return
+	}
+	s.log.Info().Str("message_id", m.GetMessageID()).Stringer("status", st.GetStatus()).
+		Int64("sub_code", st.GetSubCode()).Int64("third_code", st.GetThirdCode()).
+		Bool("has_err_msg", st.GetErrMsg() != "").Bool("has_status_text", st.GetStatusText() != "").
+		Msg("message failed")
+}
+
 func (s *Server) sendMessage(r *pb.SendMessage) *pb.Response {
 	gmReq, err := translate.SendMessageRequest(r)
 	if err != nil {
@@ -399,7 +400,11 @@ func (s *Server) sendMessage(r *pb.SendMessage) *pb.Response {
 			return errResp(err)
 		}
 		if resp.GetStatus() != gmproto.SendMessageResponse_SUCCESS {
-			return errResp(fmt.Errorf("%w: %s", errSendFailed, resp.GetStatus()))
+			s.log.Warn().Str("tmp_id", gmReq.GetTmpID()).Stringer("status", resp.GetStatus()).
+				Bool("account_switch", resp.GetGoogleAccountSwitch() != nil).Msg("phone refused a message")
+			res := errResp(fmt.Errorf("%w: %s", errSendFailed, resp.GetStatus()))
+			res.GetError().Failure = s.phoneState().Refusal(resp.GetStatus())
+			return res
 		}
 		return ack()
 	})
@@ -428,6 +433,16 @@ func (s *Server) markRead(r *pb.MarkRead) *pb.Response {
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		return ackOr(c.MarkRead(ctx, r.GetConversationId(), r.GetMessageId()))
+	})
+}
+
+// setTyping tells the conversation we started or stopped typing. libgm doesn't wait for the phone.
+func (s *Server) setTyping(r *pb.SetTyping) *pb.Response {
+	if r.GetConversationId() == "" {
+		return errResp(badRequest("conversation_id required"))
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		return ackOr(c.SetTyping(ctx, r.GetConversationId(), r.GetTyping(), translate.SIMPayload(r.GetSim())))
 	})
 }
 
@@ -475,6 +490,24 @@ func (s *Server) deleteConversation(r *pb.DeleteConversation) *pb.Response {
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		return ackOr(c.DeleteConversation(ctx, r.GetConversationId(), ""))
+	})
+}
+
+// deleteMessage deletes one message on the phone. The phone answers with a success flag; a refusal
+// is SEND_FAILED.
+func (s *Server) deleteMessage(r *pb.DeleteMessage) *pb.Response {
+	if r.GetMessageId() == "" {
+		return errResp(badRequest("message_id required"))
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		resp, err := c.DeleteMessage(ctx, r.GetMessageId())
+		if err != nil {
+			return errResp(err)
+		}
+		if !resp.GetSuccess() {
+			return errResp(fmt.Errorf("%w: delete rejected", errSendFailed))
+		}
+		return ack()
 	})
 }
 

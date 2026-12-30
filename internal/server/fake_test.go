@@ -30,6 +30,7 @@ type fakeClient struct {
 	pairCB    func(*gmproto.PairedData)
 	session   []byte
 	blob      []byte
+	blobGate  chan struct{} // if set, the next SessionBlob takes its blob, then blocks until it is closed
 	qr        string
 	refreshQR string
 	err       map[string]error
@@ -51,6 +52,7 @@ type fakeClient struct {
 	reactReq   *gmproto.SendReactionRequest
 	reactResp  *gmproto.SendReactionResponse
 	readArgs   [2]string
+	typingArgs []any // conversation id, typing, SIM payload
 	updateReq  *gmproto.UpdateConversationRequest
 	updateResp *gmproto.UpdateConversationResponse
 	deleteArgs [2]string
@@ -63,6 +65,9 @@ type fakeClient struct {
 	thumbs     *gmproto.GetThumbnailResponse
 	cthumbIDs  []string
 	cthumbs    *gmproto.GetThumbnailResponse
+
+	deleteMessageID   string
+	deleteMessageResp *gmproto.DeleteMessageResponse
 
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
@@ -88,7 +93,8 @@ type fakeClient struct {
 func newFake() *fakeClient {
 	return &fakeClient{blob: []byte(`{"fake":true}`), qr: "https://qr/1", refreshQR: "https://qr/2",
 		err: map[string]error{}, panicOn: map[string]bool{},
-		updateResp: &gmproto.UpdateConversationResponse{Success: true}}
+		updateResp:        &gmproto.UpdateConversationResponse{Success: true},
+		deleteMessageResp: &gmproto.DeleteMessageResponse{Success: true}}
 }
 
 func (f *fakeClient) factory() gm.Factory {
@@ -137,9 +143,14 @@ func (f *fakeClient) SetPairCallback(cb func(*gmproto.PairedData)) {
 }
 func (f *fakeClient) SessionBlob() ([]byte, error) {
 	f.mu.Lock()
-	b := f.blob
+	b, gate := f.blob, f.blobGate
+	f.blobGate = nil
 	f.mu.Unlock()
-	return b, f.record("blob")
+	err := f.record("blob")
+	if gate != nil {
+		<-gate
+	}
+	return b, err
 }
 func (f *fakeClient) FetchConfig(context.Context) error { return f.record("config") }
 func (f *fakeClient) SetCookies(c map[string]string) {
@@ -237,6 +248,12 @@ func (f *fakeClient) MarkRead(_ context.Context, c, m string) error {
 	f.readArgs = [2]string{c, m}
 	f.mu.Unlock()
 	return f.record("markread")
+}
+func (f *fakeClient) SetTyping(_ context.Context, id string, typing bool, sim *gmproto.SIMPayload) error {
+	f.mu.Lock()
+	f.typingArgs = []any{id, typing, sim}
+	f.mu.Unlock()
+	return f.record("typing")
 }
 func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error) {
 	f.mu.Lock()
@@ -381,6 +398,23 @@ func (f *fakeClient) DeleteConversation(_ context.Context, c, phone string) erro
 	f.deleteArgs = [2]string{c, phone}
 	f.mu.Unlock()
 	return f.record("delete")
+}
+func (f *fakeClient) DeleteMessage(_ context.Context, id string) (*gmproto.DeleteMessageResponse, error) {
+	f.mu.Lock()
+	f.deleteMessageID = id
+	resp := f.deleteMessageResp
+	f.mu.Unlock()
+	return resp, f.record("delete message")
+}
+func (f *fakeClient) setDeleteMessage(r *gmproto.DeleteMessageResponse) {
+	f.mu.Lock()
+	f.deleteMessageResp = r
+	f.mu.Unlock()
+}
+func (f *fakeClient) gotDeleteMessage() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.deleteMessageID
 }
 func (f *fakeClient) setUpdate(r *gmproto.UpdateConversationResponse) {
 	f.mu.Lock()
@@ -613,6 +647,11 @@ func (f *fakeClient) gotRead() [2]string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.readArgs
+}
+func (f *fakeClient) gotTyping() []any {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]any(nil), f.typingArgs...)
 }
 func (f *fakeClient) gotThumbIDs() []string {
 	f.mu.Lock()

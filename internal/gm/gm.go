@@ -42,8 +42,10 @@ type Client interface {
 	SendMessage(ctx context.Context, req *gmproto.SendMessageRequest) (*gmproto.SendMessageResponse, error)
 	SendReaction(ctx context.Context, req *gmproto.SendReactionRequest) (*gmproto.SendReactionResponse, error)
 	MarkRead(ctx context.Context, conversationID, messageID string) error
+	SetTyping(ctx context.Context, conversationID string, typing bool, sim *gmproto.SIMPayload) error
 	UpdateConversation(ctx context.Context, req *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error)
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
+	DeleteMessage(ctx context.Context, messageID string) (*gmproto.DeleteMessageResponse, error)
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
 	// GetConversation can answer nil without an error.
 	GetConversation(ctx context.Context, conversationID string) (*gmproto.Conversation, error)
@@ -103,6 +105,17 @@ func (c *libgmClient) SetCookies(cookies map[string]string) { c.AuthData.SetCook
 // It sends no BotGuard token: only a browser can make one. When Google insists on one, pairing
 // fails with events.ErrAttestationRequired.
 func (c *libgmClient) DoGaiaPairing(ctx context.Context, emojiCallback func(string)) error {
+	return pairGaia(ctx, c.Client, emojiCallback)
+}
+
+// gaiaPairer is the part of libgm's client that pairGaia uses.
+type gaiaPairer interface {
+	StartGaiaPairing(ctx, bgCtx context.Context, token *libgm.BotGuardToken) (string, *libgm.PairingSession, error)
+	FinishGaiaPairing(ctx context.Context, ps *libgm.PairingSession) (string, error)
+	CancelGaiaPairing(ctx context.Context, ps *libgm.PairingSession) error
+}
+
+func pairGaia(ctx context.Context, c gaiaPairer, emojiCallback func(string)) error {
 	emoji, ps, err := c.StartGaiaPairing(ctx, ctx, nil)
 	if err != nil {
 		return err

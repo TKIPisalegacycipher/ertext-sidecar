@@ -32,7 +32,7 @@ func Folder(f pb.Folder) gmproto.ListConversationsRequest_Folder {
 	return gmproto.ListConversationsRequest_INBOX
 }
 
-// SIMPayload is the SIM a request is made with; nil when s is.
+// SIMPayload is libgm's SIM selector for s, or nil when the request names no SIM.
 func SIMPayload(s *pb.Sim) *gmproto.SIMPayload {
 	if s == nil {
 		return nil
@@ -114,4 +114,15 @@ func Sims(s *gmproto.Settings) *pb.SimsUpdated {
 		})
 	}
 	return out
+}
+
+// RcsSettings converts the phone's RCS settings. DefaultSmsApp stays unset when the phone left it
+// out: that means not said, not false.
+func RcsSettings(r *gmproto.RCSSettings) *pb.RcsSettings {
+	return &pb.RcsSettings{
+		Enabled:              r.GetIsEnabled(),
+		SendReadReceipts:     r.GetSendReadReceipts(),
+		ShowTypingIndicators: r.GetShowTypingIndicators(),
+		DefaultSmsApp:        r.IsDefaultSMSApp,
+	}
 }

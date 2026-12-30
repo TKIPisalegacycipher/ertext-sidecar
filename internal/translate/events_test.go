@@ -50,7 +50,7 @@ func TestEventConnectionStates(t *testing.T) {
 
 func TestEventIgnored(t *testing.T) {
 	require.Nil(t, translate.Event(&events.PingFailed{Error: errors.New("timeout"), ErrorCount: 3}))
-	require.Nil(t, translate.Event(&gmproto.UserAlertEvent{AlertType: gmproto.AlertType_MOBILE_BATTERY_LOW}))
+	require.Nil(t, translate.Event(&gmproto.UserAlertEvent{AlertType: gmproto.AlertType_CONTACTS_REFRESH_STARTED}))
 	require.Nil(t, translate.Event(&gmproto.TypingData{}))
 	require.Nil(t, translate.Event("something unknown"))
 }
@@ -95,6 +95,73 @@ func TestEventSimsAndResync(t *testing.T) {
 	require.NotNil(t, resync[0].GetResyncNeeded())
 }
 
+func TestEventPhoneAlerts(t *testing.T) {
+	for in, want := range map[gmproto.AlertType]pb.PhoneAlertKind{
+		gmproto.AlertType_MOBILE_BATTERY_LOW:      pb.PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_LOW,
+		gmproto.AlertType_MOBILE_BATTERY_RESTORED: pb.PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_RESTORED,
+		gmproto.AlertType_MOBILE_WIFI_CONNECTION:  pb.PhoneAlertKind_PHONE_ALERT_KIND_WIFI,
+		gmproto.AlertType_MOBILE_DATA_CONNECTION:  pb.PhoneAlertKind_PHONE_ALERT_KIND_MOBILE_DATA,
+		gmproto.AlertType_RCS_CONNECTION:          pb.PhoneAlertKind_PHONE_ALERT_KIND_RCS_CONNECTED,
+	} {
+		evts := translate.Event(&gmproto.UserAlertEvent{AlertType: in})
+		require.Len(t, evts, 1, in.String())
+		require.NotNil(t, evts[0].GetPhoneAlert(), in.String())
+		require.Equal(t, want, evts[0].GetPhoneAlert().GetKind(), in.String())
+	}
+}
+
+func TestEventRcsSettings(t *testing.T) {
+	no := false
+	evts := translate.Event(&gmproto.Settings{
+		SIMCards: []*gmproto.SIMCard{{}},
+		RCSSettings: &gmproto.RCSSettings{
+			IsEnabled: true, ShowTypingIndicators: true, IsDefaultSMSApp: &no,
+		},
+	})
+	require.Len(t, evts, 2)
+	require.NotNil(t, evts[0].GetSimsUpdated())
+	got := evts[1].GetRcsSettings()
+	require.NotNil(t, got)
+	require.True(t, got.GetEnabled())
+	require.False(t, got.GetSendReadReceipts())
+	require.True(t, got.GetShowTypingIndicators())
+	require.NotNil(t, got.DefaultSmsApp)
+	require.False(t, got.GetDefaultSmsApp())
+
+	// Not said is not "no".
+	evts = translate.Event(&gmproto.Settings{
+		SIMCards:    []*gmproto.SIMCard{{}},
+		RCSSettings: &gmproto.RCSSettings{SendReadReceipts: true},
+	})
+	require.Len(t, evts, 2)
+	require.Nil(t, evts[1].GetRcsSettings().DefaultSmsApp)
+	require.True(t, evts[1].GetRcsSettings().GetSendReadReceipts())
+
+	// A settings event without RCS settings says nothing about them.
+	require.Len(t, translate.Event(&gmproto.Settings{}), 1)
+
+	// Without SIM cards the event is partial: a missing field would read as off.
+	evts = translate.Event(&gmproto.Settings{RCSSettings: &gmproto.RCSSettings{IsEnabled: true}})
+	require.Len(t, evts, 1)
+	require.NotNil(t, evts[0].GetSimsUpdated())
+}
+
+func TestTyping(t *testing.T) {
+	for _, tc := range []struct {
+		kind gmproto.TypingTypes
+		want bool
+	}{{gmproto.TypingTypes_STARTED_TYPING, true}, {gmproto.TypingTypes_STOPPED_TYPING, false}} {
+		out := translate.Event(&gmproto.TypingData{
+			ConversationID: "c1", User: &gmproto.User{Number: "+15550100"}, Type: tc.kind,
+		})
+		require.Len(t, out, 1)
+		got := out[0].GetTyping()
+		require.Equal(t, "c1", got.GetConversationId())
+		require.Equal(t, "+15550100", got.GetNumber())
+		require.Equal(t, tc.want, got.GetTyping())
+	}
+}
+
 func TestIsCredentialError(t *testing.T) {
 	require.True(t, translate.IsCredentialError(fmt.Errorf("wrap: %w", events.ErrInvalidCredentials)))
 	require.True(t, translate.IsCredentialError(events.ErrRequestedEntityNotFound))
@@ -112,6 +179,18 @@ func TestIsCredentialErrorPolling401(t *testing.T) {
 	require.False(t, translate.IsCredentialError(httpErr("polling", http.StatusInternalServerError)))
 	require.False(t, translate.IsCredentialError(httpErr("downloading avatar", http.StatusUnauthorized)))
 	require.False(t, translate.IsCredentialError(events.HTTPError{Action: "polling"})) // nil Resp
+}
+
+func TestARefusedLongPollSaysWhatToDo(t *testing.T) {
+	fatal := func(err error) *pb.ConnectionState {
+		return translate.Event(&events.ListenFatalError{Error: err})[0].GetConnectionState()
+	}
+	got := fatal(fmt.Errorf("poll: %w", httpErr("polling", 403)))
+	require.Equal(t, pb.ConnState_CONN_STATE_ERROR, got.GetState())
+	require.Equal(t, translate.LinkRefused, got.GetDetail())
+	// Only a 403 is a refusal, and an error without a response has no status.
+	require.NotEqual(t, translate.LinkRefused, fatal(httpErr("polling", 500)).GetDetail())
+	require.NotPanics(t, func() { fatal(fmt.Errorf("x: %w", events.HTTPError{Action: "polling"})) })
 }
 
 func TestEventNilErrorsDoNotPanic(t *testing.T) {

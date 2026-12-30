@@ -157,6 +157,24 @@ func TestDeleteConversation(t *testing.T) {
 	require.NoError(t, h.close())
 }
 
+func TestDeleteMessage(t *testing.T) {
+	h, f := connected(t)
+	h.send(req(2, &pb.DeleteMessage{MessageId: "m9"}))
+	require.NotNil(t, h.response(2).GetAck())
+	require.Equal(t, "m9", f.gotDeleteMessage())
+	h.send(req(3, &pb.DeleteMessage{}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(3).GetError().GetCode())
+
+	f.setDeleteMessage(&gmproto.DeleteMessageResponse{Success: false})
+	h.send(req(4, &pb.DeleteMessage{MessageId: "m9"}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(4).GetError().GetCode())
+
+	f.setDeleteMessage(nil)
+	h.send(req(5, &pb.DeleteMessage{MessageId: "m9"}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(5).GetError().GetCode())
+	require.NoError(t, h.close())
+}
+
 func TestRequestFullMedia(t *testing.T) {
 	h, f := connected(t)
 	h.send(req(2, &pb.RequestFullMedia{MessageId: "m9", ActionMessageId: "a1"}))

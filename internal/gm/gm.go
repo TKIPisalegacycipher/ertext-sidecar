@@ -45,6 +45,7 @@ type Client interface {
 	SetTyping(ctx context.Context, conversationID string, typing bool, sim *gmproto.SIMPayload) error
 	UpdateConversation(ctx context.Context, req *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error)
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
+	DeleteMessage(ctx context.Context, messageID string) (*gmproto.DeleteMessageResponse, error)
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
 	// ListContacts answers one page; an empty pageToken asks for the first.
 	ListContacts(ctx context.Context, pageToken string) (*gmproto.ListContactsResponse, error)

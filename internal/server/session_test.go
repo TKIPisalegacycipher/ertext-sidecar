@@ -44,6 +44,8 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_SetTyping{SetTyping: b}
 	case *pb.DeleteConversation:
 		r.Body = &pb.Request_DeleteConversation{DeleteConversation: b}
+	case *pb.DeleteMessage:
+		r.Body = &pb.Request_DeleteMessage{DeleteMessage: b}
 	case *pb.GetOrCreateConversation:
 		r.Body = &pb.Request_GetOrCreateConversation{GetOrCreateConversation: b}
 	case *pb.ListContacts:

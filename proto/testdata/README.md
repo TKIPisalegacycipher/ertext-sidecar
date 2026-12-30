@@ -11,6 +11,9 @@ deterministically by `internal/golden/golden_test.go`. Both implementations must
 | `upload_media.bin` | `request` id 10, `upload_media` = { path: "C:\outbox\pic.jpg", name: "pic.jpg", mime: "image/jpeg" } |
 | `media_uploaded.bin` | `response` id 10, `media_uploaded` = { media_content: [1,2,3] } |
 | `send_media.bin` | `request` id 11, `send_message` = { conversation_id: "c1", outgoing_participant_id: "p-me", tmp_id: "tmp_2", media_content: [1,2,3] } |
+| `list_sticker_packs.bin` | `request` id 12, `list_sticker_packs` = {} |
+| `sticker_packs.bin` | `response` id 12, `sticker_packs` = { packs: [{ id: "packs/1", title: "Cats", artist: "Ann", stickers: [{ id: "s/1", url: "https://example.com/1.webp", width: 512, height: 400, description: "a cat" }] }] } |
+| `download_sticker.bin` | `request` id 13, `download_sticker` = { url: "https://example.com/1.webp", dest_path: "C:\stickers\1.bin" } |
 | `error_response.bin` | `response` id 9, `error` = { code: UNAUTHORIZED, message: "session invalid" } |
 
 Change these only together with a schema change, and update the Rust test that reads them (`crates/ertext-proto` in Okojo).

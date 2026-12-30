@@ -50,6 +50,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.sendReaction(b.SendReaction)
 	case *pb.Request_MarkRead:
 		return s.markRead(b.MarkRead)
+	case *pb.Request_MarkUnread:
+		return s.markUnread(b.MarkUnread)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_DeleteConversation:

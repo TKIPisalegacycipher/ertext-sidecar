@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    MarkUnread mark_unread = 34;
   }
 }
 
@@ -121,6 +122,12 @@ message SendReaction {
 message MarkRead {
   string conversation_id = 1;
   string message_id = 2;
+}
+
+// Marks a conversation unread on the phone, as Google Messages' "Mark as unread" does. Acks once
+// the phone accepted it; the phone then reports it with marked_unread. MarkRead clears the mark.
+message MarkUnread {
+  string conversation_id = 1;
 }
 
 message DownloadMedia {
@@ -321,6 +328,8 @@ message Conversation {
   string snippet_sender = 15;
   string avatar_hex_color = 16;
   string group_avatar_url = 17;
+  // Marked unread by hand, with no newer message since; unread is then true too.
+  bool marked_unread = 18;
 }
 
 enum MessageKind {

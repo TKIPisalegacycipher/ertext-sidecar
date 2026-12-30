@@ -232,7 +232,8 @@ message AddGroupMember {
 }
 
 // Reads the conversation first. A participant who is no longer in it is DONE without asking the
-// phone to remove anyone; naming yourself is BAD_REQUEST (leave with LeaveGroup).
+// phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
+// yourself is BAD_REQUEST (leave with LeaveGroup).
 message RemoveGroupMember {
   string conversation_id = 1;
   string participant_id = 2;
@@ -354,7 +355,9 @@ enum GroupOutcome {
 message GroupChanged {
   GroupOutcome outcome = 1;
   int32 raw_status = 2; // the phone's status number, for diagnostics only
-  Conversation conversation = 3; // after an add, when it could be read again
+  // The conversation as read from the phone: after an add, when it could be read again, and for a
+  // remove whose participant was already gone. Unset otherwise.
+  Conversation conversation = 3;
 }
 
 message Sticker {

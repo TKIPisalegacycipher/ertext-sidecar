@@ -2923,7 +2923,8 @@ func (x *AddGroupMember) GetSim() *Sim {
 }
 
 // Reads the conversation first. A participant who is no longer in it is DONE without asking the
-// phone to remove anyone; naming yourself is BAD_REQUEST (leave with LeaveGroup).
+// phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
+// yourself is BAD_REQUEST (leave with LeaveGroup).
 type RemoveGroupMember struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
@@ -3974,10 +3975,12 @@ func (x *MediaUploaded) GetMediaContent() []byte {
 
 // The phone's answer to RenameGroup, LeaveGroup, AddGroupMember or RemoveGroupMember.
 type GroupChanged struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Outcome       GroupOutcome           `protobuf:"varint,1,opt,name=outcome,proto3,enum=ertext.v1.GroupOutcome" json:"outcome,omitempty"`
-	RawStatus     int32                  `protobuf:"varint,2,opt,name=raw_status,json=rawStatus,proto3" json:"raw_status,omitempty"` // the phone's status number, for diagnostics only
-	Conversation  *Conversation          `protobuf:"bytes,3,opt,name=conversation,proto3" json:"conversation,omitempty"`             // after an add, when it could be read again
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Outcome   GroupOutcome           `protobuf:"varint,1,opt,name=outcome,proto3,enum=ertext.v1.GroupOutcome" json:"outcome,omitempty"`
+	RawStatus int32                  `protobuf:"varint,2,opt,name=raw_status,json=rawStatus,proto3" json:"raw_status,omitempty"` // the phone's status number, for diagnostics only
+	// The conversation as read from the phone: after an add, when it could be read again, and for a
+	// remove whose participant was already gone. Unset otherwise.
+	Conversation  *Conversation `protobuf:"bytes,3,opt,name=conversation,proto3" json:"conversation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

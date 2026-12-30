@@ -183,7 +183,9 @@ func TestRemoveGroupMemberAlreadyGone(t *testing.T) {
 	h, f := connected(t)
 	f.setGroup(nil, nil, nil, group(nil))
 	h.send(req(2, &pb.RemoveGroupMember{ConversationId: "g1", ParticipantId: "p9"}))
-	requireChanged(t, h.response(2), outcomeDone, 0)
+	got := requireChanged(t, h.response(2), outcomeDone, 0)
+	require.Equal(t, "g1", got.GetConversation().GetId(), "the group as just read")
+	require.NotEmpty(t, got.GetConversation().GetParticipants())
 	require.NotContains(t, f.Calls(), "remove")
 	require.NoError(t, h.close())
 }

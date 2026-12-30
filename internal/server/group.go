@@ -134,8 +134,8 @@ func (s *Server) removeGroupMember(r *pb.RemoveGroupMember) *pb.Response {
 				break
 			}
 		}
-		if target == nil { // already gone
-			return s.groupChanged("remove", id, true, 0, nil)
+		if target == nil { // already gone: the client's list is behind, so it gets this one
+			return s.groupChanged("remove", id, true, 0, translate.Conversation(conv))
 		}
 		if target.GetIsMe() {
 			return errResp(badRequest("can't remove yourself: leave the group instead"))

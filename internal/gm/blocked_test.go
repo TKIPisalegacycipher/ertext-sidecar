@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.mau.fi/mautrix-gmessages/pkg/libgm"
+	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gmext"
@@ -27,4 +29,21 @@ func TestBlockedAnswerDecodesEveryNumber(t *testing.T) {
 	require.Empty(t, got.GetContacts())
 	_, err = decodeBlocked([]byte{0xff})
 	require.Error(t, err)
+}
+
+func TestBlockedReplyWithoutEncryptedDataIsAnError(t *testing.T) {
+	_, err := blockedAnswer(&libgm.IncomingRPCMessage{
+		Message: &gmproto.RPCMessageData{UnencryptedData: []byte("SECRET")},
+	})
+	require.Error(t, err)
+	require.NotContains(t, err.Error(), "SECRET")
+}
+
+func TestBlockedReplyThatDecryptsToNothingIsAnEmptyList(t *testing.T) {
+	got, err := blockedAnswer(&libgm.IncomingRPCMessage{
+		Message:       &gmproto.RPCMessageData{EncryptedData: []byte{1}},
+		DecryptedData: []byte{},
+	})
+	require.NoError(t, err)
+	require.Empty(t, got.GetContacts())
 }

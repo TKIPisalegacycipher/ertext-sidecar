@@ -264,12 +264,14 @@ message Contacts {
   repeated Contact contacts = 1; // only contacts with a number, in the phone's order
 }
 
+// The list may be cut to the first part of the phone's answer.
 message BlockedContacts {
   repeated BlockedContact contacts = 1;
 }
+// A contact can have no name, no numbers, or neither.
 message BlockedContact {
   string name = 1; // may be empty
-  repeated string numbers = 2;
+  repeated string numbers = 2; // as the phone gives them: neither deduplicated nor normalised
 }
 
 message RcsCapability {

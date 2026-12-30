@@ -3017,6 +3017,7 @@ func (x *Contacts) GetContacts() []*Contact {
 	return nil
 }
 
+// The list may be cut to the first part of the phone's answer.
 type BlockedContacts struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Contacts      []*BlockedContact      `protobuf:"bytes,1,rep,name=contacts,proto3" json:"contacts,omitempty"`
@@ -3061,10 +3062,11 @@ func (x *BlockedContacts) GetContacts() []*BlockedContact {
 	return nil
 }
 
+// A contact can have no name, no numbers, or neither.
 type BlockedContact struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // may be empty
-	Numbers       []string               `protobuf:"bytes,2,rep,name=numbers,proto3" json:"numbers,omitempty"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`       // may be empty
+	Numbers       []string               `protobuf:"bytes,2,rep,name=numbers,proto3" json:"numbers,omitempty"` // as the phone gives them: neither deduplicated nor normalised
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

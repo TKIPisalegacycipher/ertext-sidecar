@@ -19,6 +19,7 @@ import (
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gm"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
+	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/translate"
 )
 
 func wrapped(id string, st gmproto.MessageStatusType) *libgm.WrappedMessage {
@@ -92,7 +93,7 @@ func TestCodeForHTTPErrors(t *testing.T) {
 }
 
 func TestAuthRejectedOnlyForFatalStatuses(t *testing.T) {
-	for _, code := range []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound} {
+	for _, code := range []int{http.StatusUnauthorized, http.StatusNotFound} {
 		err := authRejected(errors.Join(errors.New("failed to refresh auth token"), httpErr("", code)))
 		require.Equal(t, pb.ErrorCode_ERROR_CODE_UNAUTHORIZED, codeFor(err), code)
 	}
@@ -108,14 +109,34 @@ func TestSendMessage403IsInternal(t *testing.T) {
 	require.NoError(t, h.close())
 }
 
-func TestConnectFatalRefreshHTTPErrorIsUnauthorized(t *testing.T) {
-	f := newFake()
-	f.err["connect"] = httpErr("", http.StatusForbidden)
-	h := start(t, f.factory())
-	h.send(req(1, &pb.Connect{SessionBlob: []byte("s")}))
-	require.Equal(t, pb.ErrorCode_ERROR_CODE_UNAUTHORIZED, h.response(1).GetError().GetCode())
-	require.Contains(t, f.Calls(), "disconnect", "failed Connect is disconnected")
-	require.NoError(t, h.close())
+// UNAUTHORIZED from Connect makes Rust delete the session and every message, so a 403, which can
+// pass, must not be one.
+func TestConnectRefreshHTTPErrors(t *testing.T) {
+	for status, want := range map[int]pb.ErrorCode{
+		http.StatusUnauthorized: pb.ErrorCode_ERROR_CODE_UNAUTHORIZED,
+		http.StatusForbidden:    pb.ErrorCode_ERROR_CODE_INTERNAL,
+		http.StatusNotFound:     pb.ErrorCode_ERROR_CODE_UNAUTHORIZED,
+	} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			// As libgm wraps it, with the body Google sends for a 403.
+			refusal := httpErr("", status).(events.HTTPError)
+			var cause error = refusal
+			if want == pb.ErrorCode_ERROR_CODE_INTERNAL {
+				cause = events.RequestError{Data: events.ErrCallerNoPermission.Data, HTTP: &refusal}
+			}
+			f := newFake()
+			f.err["connect"] = fmt.Errorf("failed to refresh auth token: %w", cause)
+			h := start(t, f.factory())
+			h.send(req(1, &pb.Connect{SessionBlob: []byte("s")}))
+			e := h.response(1).GetError()
+			require.Equal(t, want, e.GetCode())
+			if want == pb.ErrorCode_ERROR_CODE_INTERNAL {
+				require.Equal(t, translate.LinkRefused, e.GetMessage())
+			}
+			require.Contains(t, f.Calls(), "disconnect", "failed Connect is disconnected")
+			require.NoError(t, h.close())
+		})
+	}
 }
 
 func TestStartPairingErrorsDisconnect(t *testing.T) {

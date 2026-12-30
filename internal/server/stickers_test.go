@@ -26,16 +26,35 @@ func TestListStickerPacks(t *testing.T) {
 			{Name: "s/1", Description: "a cat", Image: &gmproto.StickerImage{
 				Url: "https://example.com/1.webp", Dimensions: &gmproto.StickerImage_Dimensions{Width: 512, Height: 400}}},
 			{Name: "s/2"}, // no picture: dropped
+			{Image: &gmproto.StickerImage{Url: "https://example.com/3.webp"}}, // no name: dropped
+			{Name: "s/4", Image: &gmproto.StickerImage{Url: "https://example.com/4.webp"}},
 		},
+	}, {
+		Name: "packs/2", Title: "Empty", // no sticker left: dropped
+		Stickers: []*gmproto.Sticker{{Name: "s/5"}},
+	}, {
+		Name: "packs/3", Title: "None",
 	}}
 	f.mu.Unlock()
 	h.send(req(2, &pb.ListStickerPacks{}))
 	packs := h.response(2).GetStickerPacks().GetPacks()
 	require.Len(t, packs, 1)
+	require.Equal(t, "packs/1", packs[0].GetId())
 	require.Equal(t, "Cats", packs[0].GetTitle())
 	require.Equal(t, "Ann", packs[0].GetArtist())
-	require.Len(t, packs[0].GetStickers(), 1)
-	require.Equal(t, int32(400), packs[0].GetStickers()[0].GetHeight())
+	stickers := packs[0].GetStickers()
+	require.Len(t, stickers, 2)
+	require.Equal(t, "s/1", stickers[0].GetId())
+	require.Equal(t, "https://example.com/1.webp", stickers[0].GetUrl())
+	require.Equal(t, "a cat", stickers[0].GetDescription())
+	require.Equal(t, int32(512), stickers[0].GetWidth())
+	require.Equal(t, int32(400), stickers[0].GetHeight())
+	// One without a size or a description is kept.
+	require.Equal(t, "s/4", stickers[1].GetId())
+	require.Equal(t, "https://example.com/4.webp", stickers[1].GetUrl())
+	require.Empty(t, stickers[1].GetDescription())
+	require.Zero(t, stickers[1].GetWidth())
+	require.Zero(t, stickers[1].GetHeight())
 	require.NoError(t, h.close())
 }
 
@@ -97,13 +116,15 @@ func TestStickerErrorsAreNeverUnauthorized(t *testing.T) {
 	h, f := connected(t)
 	id := uint64(1)
 	for i, c := range []struct {
-		cause error
-		code  pb.ErrorCode
+		cause   error
+		code    pb.ErrorCode
+		message string // when set, all that is said
 	}{
-		{events.HTTPError{Action: "x", Resp: &http.Response{StatusCode: 401, Status: "401"}}, pb.ErrorCode_ERROR_CODE_INTERNAL},
-		{libgm.ErrNoCookies, pb.ErrorCode_ERROR_CODE_INTERNAL},
-		{&url.Error{Op: "Get", URL: "https://example.com/secret", Err: errors.New("reset")}, pb.ErrorCode_ERROR_CODE_INTERNAL},
-		{context.DeadlineExceeded, pb.ErrorCode_ERROR_CODE_TIMEOUT},
+		{events.HTTPError{Action: "x", Resp: &http.Response{StatusCode: 401, Status: "401"}}, pb.ErrorCode_ERROR_CODE_INTERNAL, "sticker service: HTTP 401"},
+		{events.ErrInvalidCredentials, pb.ErrorCode_ERROR_CODE_INTERNAL, "sticker service failed"},
+		{libgm.ErrNoCookies, pb.ErrorCode_ERROR_CODE_INTERNAL, ""},
+		{&url.Error{Op: "Get", URL: "https://example.com/secret", Err: errors.New("reset")}, pb.ErrorCode_ERROR_CODE_INTERNAL, ""},
+		{context.DeadlineExceeded, pb.ErrorCode_ERROR_CODE_TIMEOUT, ""},
 	} {
 		f.mu.Lock()
 		f.err["stickers"], f.err["sticker"] = c.cause, c.cause
@@ -117,6 +138,9 @@ func TestStickerErrorsAreNeverUnauthorized(t *testing.T) {
 			h.send(req(id, body))
 			got := h.response(id).GetError()
 			require.Equal(t, c.code, got.GetCode(), "case %d", i)
+			if c.message != "" {
+				require.Equal(t, c.message, got.GetMessage(), "case %d", i)
+			}
 			require.NotContains(t, got.GetMessage(), "secret")
 		}
 	}

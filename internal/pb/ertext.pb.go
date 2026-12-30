@@ -199,6 +199,55 @@ func (ErrorCode) EnumDescriptor() ([]byte, []int) {
 	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{2}
 }
 
+type GroupOutcome int32
+
+const (
+	GroupOutcome_GROUP_OUTCOME_UNSPECIFIED GroupOutcome = 0
+	GroupOutcome_GROUP_OUTCOME_DONE        GroupOutcome = 1
+	GroupOutcome_GROUP_OUTCOME_REFUSED     GroupOutcome = 2
+)
+
+// Enum value maps for GroupOutcome.
+var (
+	GroupOutcome_name = map[int32]string{
+		0: "GROUP_OUTCOME_UNSPECIFIED",
+		1: "GROUP_OUTCOME_DONE",
+		2: "GROUP_OUTCOME_REFUSED",
+	}
+	GroupOutcome_value = map[string]int32{
+		"GROUP_OUTCOME_UNSPECIFIED": 0,
+		"GROUP_OUTCOME_DONE":        1,
+		"GROUP_OUTCOME_REFUSED":     2,
+	}
+)
+
+func (x GroupOutcome) Enum() *GroupOutcome {
+	p := new(GroupOutcome)
+	*p = x
+	return p
+}
+
+func (x GroupOutcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (GroupOutcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_ertext_v1_ertext_proto_enumTypes[3].Descriptor()
+}
+
+func (GroupOutcome) Type() protoreflect.EnumType {
+	return &file_ertext_v1_ertext_proto_enumTypes[3]
+}
+
+func (x GroupOutcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use GroupOutcome.Descriptor instead.
+func (GroupOutcome) EnumDescriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{3}
+}
+
 type ConversationType int32
 
 const (
@@ -232,11 +281,11 @@ func (x ConversationType) String() string {
 }
 
 func (ConversationType) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[3].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[4].Descriptor()
 }
 
 func (ConversationType) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[3]
+	return &file_ertext_v1_ertext_proto_enumTypes[4]
 }
 
 func (x ConversationType) Number() protoreflect.EnumNumber {
@@ -245,7 +294,7 @@ func (x ConversationType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ConversationType.Descriptor instead.
 func (ConversationType) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{3}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{4}
 }
 
 type ConversationStatus int32
@@ -293,11 +342,11 @@ func (x ConversationStatus) String() string {
 }
 
 func (ConversationStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[4].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[5].Descriptor()
 }
 
 func (ConversationStatus) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[4]
+	return &file_ertext_v1_ertext_proto_enumTypes[5]
 }
 
 func (x ConversationStatus) Number() protoreflect.EnumNumber {
@@ -306,7 +355,7 @@ func (x ConversationStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ConversationStatus.Descriptor instead.
 func (ConversationStatus) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{4}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{5}
 }
 
 type MessageKind int32
@@ -348,11 +397,11 @@ func (x MessageKind) String() string {
 }
 
 func (MessageKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[5].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[6].Descriptor()
 }
 
 func (MessageKind) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[5]
+	return &file_ertext_v1_ertext_proto_enumTypes[6]
 }
 
 func (x MessageKind) Number() protoreflect.EnumNumber {
@@ -361,7 +410,7 @@ func (x MessageKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MessageKind.Descriptor instead.
 func (MessageKind) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{5}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{6}
 }
 
 type MessageStatus int32
@@ -415,11 +464,11 @@ func (x MessageStatus) String() string {
 }
 
 func (MessageStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[6].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[7].Descriptor()
 }
 
 func (MessageStatus) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[6]
+	return &file_ertext_v1_ertext_proto_enumTypes[7]
 }
 
 func (x MessageStatus) Number() protoreflect.EnumNumber {
@@ -428,7 +477,7 @@ func (x MessageStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MessageStatus.Descriptor instead.
 func (MessageStatus) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{6}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{7}
 }
 
 // Why a message wasn't sent, or why an incoming one couldn't be fetched or read. A client words it
@@ -524,11 +573,11 @@ func (x MessageFailure) String() string {
 }
 
 func (MessageFailure) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[7].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[8].Descriptor()
 }
 
 func (MessageFailure) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[7]
+	return &file_ertext_v1_ertext_proto_enumTypes[8]
 }
 
 func (x MessageFailure) Number() protoreflect.EnumNumber {
@@ -537,7 +586,7 @@ func (x MessageFailure) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MessageFailure.Descriptor instead.
 func (MessageFailure) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{7}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{8}
 }
 
 type ConnState int32
@@ -588,11 +637,11 @@ func (x ConnState) String() string {
 }
 
 func (ConnState) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[8].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[9].Descriptor()
 }
 
 func (ConnState) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[8]
+	return &file_ertext_v1_ertext_proto_enumTypes[9]
 }
 
 func (x ConnState) Number() protoreflect.EnumNumber {
@@ -601,7 +650,7 @@ func (x ConnState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ConnState.Descriptor instead.
 func (ConnState) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{8}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{9}
 }
 
 type PhoneAlertKind int32
@@ -646,11 +695,11 @@ func (x PhoneAlertKind) String() string {
 }
 
 func (PhoneAlertKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_ertext_v1_ertext_proto_enumTypes[9].Descriptor()
+	return file_ertext_v1_ertext_proto_enumTypes[10].Descriptor()
 }
 
 func (PhoneAlertKind) Type() protoreflect.EnumType {
-	return &file_ertext_v1_ertext_proto_enumTypes[9]
+	return &file_ertext_v1_ertext_proto_enumTypes[10]
 }
 
 func (x PhoneAlertKind) Number() protoreflect.EnumNumber {
@@ -659,7 +708,7 @@ func (x PhoneAlertKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PhoneAlertKind.Descriptor instead.
 func (PhoneAlertKind) EnumDescriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{9}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{10}
 }
 
 type Envelope struct {
@@ -791,6 +840,12 @@ type Request struct {
 	//	*Request_MarkUnread
 	//	*Request_DeleteMessage
 	//	*Request_SetTyping
+	//	*Request_RenameGroup
+	//	*Request_LeaveGroup
+	//	*Request_AddGroupMember
+	//	*Request_RemoveGroupMember
+	//	*Request_ListStickerPacks
+	//	*Request_DownloadSticker
 	//	*Request_ListBlockedContacts
 	//	*Request_ResendMessage
 	Body          isRequest_Body `protobuf_oneof:"body"`
@@ -1076,6 +1131,60 @@ func (x *Request) GetSetTyping() *SetTyping {
 	return nil
 }
 
+func (x *Request) GetRenameGroup() *RenameGroup {
+	if x != nil {
+		if x, ok := x.Body.(*Request_RenameGroup); ok {
+			return x.RenameGroup
+		}
+	}
+	return nil
+}
+
+func (x *Request) GetLeaveGroup() *LeaveGroup {
+	if x != nil {
+		if x, ok := x.Body.(*Request_LeaveGroup); ok {
+			return x.LeaveGroup
+		}
+	}
+	return nil
+}
+
+func (x *Request) GetAddGroupMember() *AddGroupMember {
+	if x != nil {
+		if x, ok := x.Body.(*Request_AddGroupMember); ok {
+			return x.AddGroupMember
+		}
+	}
+	return nil
+}
+
+func (x *Request) GetRemoveGroupMember() *RemoveGroupMember {
+	if x != nil {
+		if x, ok := x.Body.(*Request_RemoveGroupMember); ok {
+			return x.RemoveGroupMember
+		}
+	}
+	return nil
+}
+
+func (x *Request) GetListStickerPacks() *ListStickerPacks {
+	if x != nil {
+		if x, ok := x.Body.(*Request_ListStickerPacks); ok {
+			return x.ListStickerPacks
+		}
+	}
+	return nil
+}
+
+func (x *Request) GetDownloadSticker() *DownloadSticker {
+	if x != nil {
+		if x, ok := x.Body.(*Request_DownloadSticker); ok {
+			return x.DownloadSticker
+		}
+	}
+	return nil
+}
+
 func (x *Request) GetListBlockedContacts() *ListBlockedContacts {
 	if x != nil {
 		if x, ok := x.Body.(*Request_ListBlockedContacts); ok {
@@ -1202,6 +1311,30 @@ type Request_SetTyping struct {
 	SetTyping *SetTyping `protobuf:"bytes,36,opt,name=set_typing,json=setTyping,proto3,oneof"`
 }
 
+type Request_RenameGroup struct {
+	RenameGroup *RenameGroup `protobuf:"bytes,37,opt,name=rename_group,json=renameGroup,proto3,oneof"`
+}
+
+type Request_LeaveGroup struct {
+	LeaveGroup *LeaveGroup `protobuf:"bytes,38,opt,name=leave_group,json=leaveGroup,proto3,oneof"`
+}
+
+type Request_AddGroupMember struct {
+	AddGroupMember *AddGroupMember `protobuf:"bytes,39,opt,name=add_group_member,json=addGroupMember,proto3,oneof"`
+}
+
+type Request_RemoveGroupMember struct {
+	RemoveGroupMember *RemoveGroupMember `protobuf:"bytes,40,opt,name=remove_group_member,json=removeGroupMember,proto3,oneof"`
+}
+
+type Request_ListStickerPacks struct {
+	ListStickerPacks *ListStickerPacks `protobuf:"bytes,42,opt,name=list_sticker_packs,json=listStickerPacks,proto3,oneof"`
+}
+
+type Request_DownloadSticker struct {
+	DownloadSticker *DownloadSticker `protobuf:"bytes,43,opt,name=download_sticker,json=downloadSticker,proto3,oneof"`
+}
+
 type Request_ListBlockedContacts struct {
 	ListBlockedContacts *ListBlockedContacts `protobuf:"bytes,44,opt,name=list_blocked_contacts,json=listBlockedContacts,proto3,oneof"`
 }
@@ -1261,6 +1394,18 @@ func (*Request_MarkUnread) isRequest_Body() {}
 func (*Request_DeleteMessage) isRequest_Body() {}
 
 func (*Request_SetTyping) isRequest_Body() {}
+
+func (*Request_RenameGroup) isRequest_Body() {}
+
+func (*Request_LeaveGroup) isRequest_Body() {}
+
+func (*Request_AddGroupMember) isRequest_Body() {}
+
+func (*Request_RemoveGroupMember) isRequest_Body() {}
+
+func (*Request_ListStickerPacks) isRequest_Body() {}
+
+func (*Request_DownloadSticker) isRequest_Body() {}
 
 func (*Request_ListBlockedContacts) isRequest_Body() {}
 
@@ -2464,6 +2609,7 @@ type GetOrCreateConversation struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Numbers       []string               `protobuf:"bytes,1,rep,name=numbers,proto3" json:"numbers,omitempty"`
 	AllowRcsGroup bool                   `protobuf:"varint,2,opt,name=allow_rcs_group,json=allowRcsGroup,proto3" json:"allow_rcs_group,omitempty"`
+	RcsGroupName  string                 `protobuf:"bytes,3,opt,name=rcs_group_name,json=rcsGroupName,proto3" json:"rcs_group_name,omitempty"` // used only when an RCS group is created; empty = no name
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2510,6 +2656,13 @@ func (x *GetOrCreateConversation) GetAllowRcsGroup() bool {
 		return x.AllowRcsGroup
 	}
 	return false
+}
+
+func (x *GetOrCreateConversation) GetRcsGroupName() string {
+	if x != nil {
+		return x.RcsGroupName
+	}
+	return ""
 }
 
 // The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
@@ -2735,6 +2888,319 @@ func (x *GetContactThumbnails) GetContactIds() []string {
 	return nil
 }
 
+// RCS groups only. Everyone in the group sees the change. Each answers GroupChanged when the
+// phone answered, or an RpcError when it didn't: the change may still have happened then.
+// Reverse-engineered and unverified on a real phone. A blank id, name or number is BAD_REQUEST.
+type RenameGroup struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"` // not blank
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RenameGroup) Reset() {
+	*x = RenameGroup{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameGroup) ProtoMessage() {}
+
+func (x *RenameGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameGroup.ProtoReflect.Descriptor instead.
+func (*RenameGroup) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *RenameGroup) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *RenameGroup) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type LeaveGroup struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	Sim            *Sim                   `protobuf:"bytes,2,opt,name=sim,proto3" json:"sim,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *LeaveGroup) Reset() {
+	*x = LeaveGroup{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveGroup) ProtoMessage() {}
+
+func (x *LeaveGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveGroup.ProtoReflect.Descriptor instead.
+func (*LeaveGroup) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *LeaveGroup) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *LeaveGroup) GetSim() *Sim {
+	if x != nil {
+		return x.Sim
+	}
+	return nil
+}
+
+type AddGroupMember struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	Number         string                 `protobuf:"bytes,2,opt,name=number,proto3" json:"number,omitempty"`
+	Sim            *Sim                   `protobuf:"bytes,3,opt,name=sim,proto3" json:"sim,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AddGroupMember) Reset() {
+	*x = AddGroupMember{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddGroupMember) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddGroupMember) ProtoMessage() {}
+
+func (x *AddGroupMember) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddGroupMember.ProtoReflect.Descriptor instead.
+func (*AddGroupMember) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *AddGroupMember) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *AddGroupMember) GetNumber() string {
+	if x != nil {
+		return x.Number
+	}
+	return ""
+}
+
+func (x *AddGroupMember) GetSim() *Sim {
+	if x != nil {
+		return x.Sim
+	}
+	return nil
+}
+
+// Reads the conversation first. A participant who is no longer in it is DONE without asking the
+// phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
+// yourself is BAD_REQUEST (leave with LeaveGroup). When that first read fails, the remove was never
+// sent: the RpcError has the read's code and a message that starts with "nothing was changed: ".
+type RemoveGroupMember struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	ParticipantId  string                 `protobuf:"bytes,2,opt,name=participant_id,json=participantId,proto3" json:"participant_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RemoveGroupMember) Reset() {
+	*x = RemoveGroupMember{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveGroupMember) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveGroupMember) ProtoMessage() {}
+
+func (x *RemoveGroupMember) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveGroupMember.ProtoReflect.Descriptor instead.
+func (*RemoveGroupMember) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *RemoveGroupMember) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *RemoveGroupMember) GetParticipantId() string {
+	if x != nil {
+		return x.ParticipantId
+	}
+	return ""
+}
+
+// Google Messages' sticker packs. Asked of Google, not of the phone.
+type ListStickerPacks struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListStickerPacks) Reset() {
+	*x = ListStickerPacks{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListStickerPacks) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListStickerPacks) ProtoMessage() {}
+
+func (x *ListStickerPacks) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListStickerPacks.ProtoReflect.Descriptor instead.
+func (*ListStickerPacks) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{35}
+}
+
+// Downloads a sticker's picture. Google's sticker service, not the phone, answers.
+type DownloadSticker struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`                           // https, as StickerPacks gave it
+	DestPath      string                 `protobuf:"bytes,2,opt,name=dest_path,json=destPath,proto3" json:"dest_path,omitempty"` // absolute; written via dest_path + ".part" then renamed
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DownloadSticker) Reset() {
+	*x = DownloadSticker{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadSticker) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadSticker) ProtoMessage() {}
+
+func (x *DownloadSticker) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DownloadSticker.ProtoReflect.Descriptor instead.
+func (*DownloadSticker) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *DownloadSticker) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *DownloadSticker) GetDestPath() string {
+	if x != nil {
+		return x.DestPath
+	}
+	return ""
+}
+
 type Response struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -2750,6 +3216,8 @@ type Response struct {
 	//	*Response_Contacts
 	//	*Response_RcsStatus
 	//	*Response_MediaUploaded
+	//	*Response_GroupChanged
+	//	*Response_StickerPacks
 	//	*Response_BlockedContacts
 	Result        isResponse_Result `protobuf_oneof:"result"`
 	unknownFields protoimpl.UnknownFields
@@ -2758,7 +3226,7 @@ type Response struct {
 
 func (x *Response) Reset() {
 	*x = Response{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[31]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2770,7 +3238,7 @@ func (x *Response) String() string {
 func (*Response) ProtoMessage() {}
 
 func (x *Response) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[31]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2783,7 +3251,7 @@ func (x *Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Response.ProtoReflect.Descriptor instead.
 func (*Response) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{31}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *Response) GetId() uint64 {
@@ -2890,6 +3358,24 @@ func (x *Response) GetMediaUploaded() *MediaUploaded {
 	return nil
 }
 
+func (x *Response) GetGroupChanged() *GroupChanged {
+	if x != nil {
+		if x, ok := x.Result.(*Response_GroupChanged); ok {
+			return x.GroupChanged
+		}
+	}
+	return nil
+}
+
+func (x *Response) GetStickerPacks() *StickerPacks {
+	if x != nil {
+		if x, ok := x.Result.(*Response_StickerPacks); ok {
+			return x.StickerPacks
+		}
+	}
+	return nil
+}
+
 func (x *Response) GetBlockedContacts() *BlockedContacts {
 	if x != nil {
 		if x, ok := x.Result.(*Response_BlockedContacts); ok {
@@ -2943,6 +3429,14 @@ type Response_MediaUploaded struct {
 	MediaUploaded *MediaUploaded `protobuf:"bytes,18,opt,name=media_uploaded,json=mediaUploaded,proto3,oneof"`
 }
 
+type Response_GroupChanged struct {
+	GroupChanged *GroupChanged `protobuf:"bytes,19,opt,name=group_changed,json=groupChanged,proto3,oneof"`
+}
+
+type Response_StickerPacks struct {
+	StickerPacks *StickerPacks `protobuf:"bytes,20,opt,name=sticker_packs,json=stickerPacks,proto3,oneof"`
+}
+
 type Response_BlockedContacts struct {
 	BlockedContacts *BlockedContacts `protobuf:"bytes,22,opt,name=blocked_contacts,json=blockedContacts,proto3,oneof"`
 }
@@ -2967,6 +3461,10 @@ func (*Response_RcsStatus) isResponse_Result() {}
 
 func (*Response_MediaUploaded) isResponse_Result() {}
 
+func (*Response_GroupChanged) isResponse_Result() {}
+
+func (*Response_StickerPacks) isResponse_Result() {}
+
 func (*Response_BlockedContacts) isResponse_Result() {}
 
 type RpcError struct {
@@ -2981,7 +3479,7 @@ type RpcError struct {
 
 func (x *RpcError) Reset() {
 	*x = RpcError{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[32]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2993,7 +3491,7 @@ func (x *RpcError) String() string {
 func (*RpcError) ProtoMessage() {}
 
 func (x *RpcError) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[32]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3006,7 +3504,7 @@ func (x *RpcError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RpcError.ProtoReflect.Descriptor instead.
 func (*RpcError) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{32}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RpcError) GetCode() ErrorCode {
@@ -3038,7 +3536,7 @@ type Ack struct {
 
 func (x *Ack) Reset() {
 	*x = Ack{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[33]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3050,7 +3548,7 @@ func (x *Ack) String() string {
 func (*Ack) ProtoMessage() {}
 
 func (x *Ack) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[33]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3063,7 +3561,7 @@ func (x *Ack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ack.ProtoReflect.Descriptor instead.
 func (*Ack) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{33}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{39}
 }
 
 type Pong struct {
@@ -3074,7 +3572,7 @@ type Pong struct {
 
 func (x *Pong) Reset() {
 	*x = Pong{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[34]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3086,7 +3584,7 @@ func (x *Pong) String() string {
 func (*Pong) ProtoMessage() {}
 
 func (x *Pong) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[34]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3099,7 +3597,7 @@ func (x *Pong) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Pong.ProtoReflect.Descriptor instead.
 func (*Pong) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{34}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{40}
 }
 
 type ConversationPage struct {
@@ -3112,7 +3610,7 @@ type ConversationPage struct {
 
 func (x *ConversationPage) Reset() {
 	*x = ConversationPage{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[35]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3124,7 +3622,7 @@ func (x *ConversationPage) String() string {
 func (*ConversationPage) ProtoMessage() {}
 
 func (x *ConversationPage) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[35]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3137,7 +3635,7 @@ func (x *ConversationPage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConversationPage.ProtoReflect.Descriptor instead.
 func (*ConversationPage) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{35}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ConversationPage) GetConversations() []*Conversation {
@@ -3165,7 +3663,7 @@ type MessagePage struct {
 
 func (x *MessagePage) Reset() {
 	*x = MessagePage{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[36]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3177,7 +3675,7 @@ func (x *MessagePage) String() string {
 func (*MessagePage) ProtoMessage() {}
 
 func (x *MessagePage) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[36]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3190,7 +3688,7 @@ func (x *MessagePage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessagePage.ProtoReflect.Descriptor instead.
 func (*MessagePage) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{36}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *MessagePage) GetMessages() []*Message {
@@ -3224,7 +3722,7 @@ type Thumbnail struct {
 
 func (x *Thumbnail) Reset() {
 	*x = Thumbnail{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[37]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3236,7 +3734,7 @@ func (x *Thumbnail) String() string {
 func (*Thumbnail) ProtoMessage() {}
 
 func (x *Thumbnail) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[37]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3249,7 +3747,7 @@ func (x *Thumbnail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Thumbnail.ProtoReflect.Descriptor instead.
 func (*Thumbnail) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{37}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *Thumbnail) GetParticipantId() string {
@@ -3275,7 +3773,7 @@ type Thumbnails struct {
 
 func (x *Thumbnails) Reset() {
 	*x = Thumbnails{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[38]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3287,7 +3785,7 @@ func (x *Thumbnails) String() string {
 func (*Thumbnails) ProtoMessage() {}
 
 func (x *Thumbnails) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[38]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3300,7 +3798,7 @@ func (x *Thumbnails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Thumbnails.ProtoReflect.Descriptor instead.
 func (*Thumbnails) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{38}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *Thumbnails) GetThumbnails() []*Thumbnail {
@@ -3319,7 +3817,7 @@ type ConversationCreated struct {
 
 func (x *ConversationCreated) Reset() {
 	*x = ConversationCreated{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[39]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3331,7 +3829,7 @@ func (x *ConversationCreated) String() string {
 func (*ConversationCreated) ProtoMessage() {}
 
 func (x *ConversationCreated) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[39]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3344,7 +3842,7 @@ func (x *ConversationCreated) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConversationCreated.ProtoReflect.Descriptor instead.
 func (*ConversationCreated) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{39}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ConversationCreated) GetConversation() *Conversation {
@@ -3368,7 +3866,7 @@ type Contact struct {
 
 func (x *Contact) Reset() {
 	*x = Contact{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[40]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3380,7 +3878,7 @@ func (x *Contact) String() string {
 func (*Contact) ProtoMessage() {}
 
 func (x *Contact) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[40]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3393,7 +3891,7 @@ func (x *Contact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Contact.ProtoReflect.Descriptor instead.
 func (*Contact) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{40}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *Contact) GetContactId() string {
@@ -3440,7 +3938,7 @@ type Contacts struct {
 
 func (x *Contacts) Reset() {
 	*x = Contacts{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[41]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3452,7 +3950,7 @@ func (x *Contacts) String() string {
 func (*Contacts) ProtoMessage() {}
 
 func (x *Contacts) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[41]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3465,7 +3963,7 @@ func (x *Contacts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Contacts.ProtoReflect.Descriptor instead.
 func (*Contacts) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{41}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *Contacts) GetContacts() []*Contact {
@@ -3485,7 +3983,7 @@ type BlockedContacts struct {
 
 func (x *BlockedContacts) Reset() {
 	*x = BlockedContacts{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[42]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3497,7 +3995,7 @@ func (x *BlockedContacts) String() string {
 func (*BlockedContacts) ProtoMessage() {}
 
 func (x *BlockedContacts) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[42]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3510,7 +4008,7 @@ func (x *BlockedContacts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockedContacts.ProtoReflect.Descriptor instead.
 func (*BlockedContacts) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{42}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *BlockedContacts) GetContacts() []*BlockedContact {
@@ -3531,7 +4029,7 @@ type BlockedContact struct {
 
 func (x *BlockedContact) Reset() {
 	*x = BlockedContact{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[43]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3543,7 +4041,7 @@ func (x *BlockedContact) String() string {
 func (*BlockedContact) ProtoMessage() {}
 
 func (x *BlockedContact) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[43]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3556,7 +4054,7 @@ func (x *BlockedContact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockedContact.ProtoReflect.Descriptor instead.
 func (*BlockedContact) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{43}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *BlockedContact) GetName() string {
@@ -3584,7 +4082,7 @@ type RcsCapability struct {
 
 func (x *RcsCapability) Reset() {
 	*x = RcsCapability{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[44]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3596,7 +4094,7 @@ func (x *RcsCapability) String() string {
 func (*RcsCapability) ProtoMessage() {}
 
 func (x *RcsCapability) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[44]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3609,7 +4107,7 @@ func (x *RcsCapability) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RcsCapability.ProtoReflect.Descriptor instead.
 func (*RcsCapability) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{44}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *RcsCapability) GetChecked() bool {
@@ -3642,7 +4140,7 @@ type RcsStatus struct {
 
 func (x *RcsStatus) Reset() {
 	*x = RcsStatus{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[45]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3654,7 +4152,7 @@ func (x *RcsStatus) String() string {
 func (*RcsStatus) ProtoMessage() {}
 
 func (x *RcsStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[45]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3667,7 +4165,7 @@ func (x *RcsStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RcsStatus.ProtoReflect.Descriptor instead.
 func (*RcsStatus) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{45}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *RcsStatus) GetResults() []*RcsCapability {
@@ -3688,7 +4186,7 @@ type MediaUploaded struct {
 
 func (x *MediaUploaded) Reset() {
 	*x = MediaUploaded{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[46]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3700,7 +4198,7 @@ func (x *MediaUploaded) String() string {
 func (*MediaUploaded) ProtoMessage() {}
 
 func (x *MediaUploaded) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[46]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3713,12 +4211,263 @@ func (x *MediaUploaded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MediaUploaded.ProtoReflect.Descriptor instead.
 func (*MediaUploaded) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{46}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *MediaUploaded) GetMediaContent() []byte {
 	if x != nil {
 		return x.MediaContent
+	}
+	return nil
+}
+
+// The phone's answer to RenameGroup, LeaveGroup, AddGroupMember or RemoveGroupMember.
+type GroupChanged struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Outcome   GroupOutcome           `protobuf:"varint,1,opt,name=outcome,proto3,enum=ertext.v1.GroupOutcome" json:"outcome,omitempty"`
+	RawStatus int32                  `protobuf:"varint,2,opt,name=raw_status,json=rawStatus,proto3" json:"raw_status,omitempty"` // the phone's status number, for diagnostics only
+	// The conversation as read from the phone: after an add, when it could be read again, and for a
+	// remove whose participant was already gone. Unset otherwise.
+	Conversation  *Conversation `protobuf:"bytes,3,opt,name=conversation,proto3" json:"conversation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GroupChanged) Reset() {
+	*x = GroupChanged{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GroupChanged) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GroupChanged) ProtoMessage() {}
+
+func (x *GroupChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GroupChanged.ProtoReflect.Descriptor instead.
+func (*GroupChanged) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *GroupChanged) GetOutcome() GroupOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return GroupOutcome_GROUP_OUTCOME_UNSPECIFIED
+}
+
+func (x *GroupChanged) GetRawStatus() int32 {
+	if x != nil {
+		return x.RawStatus
+	}
+	return 0
+}
+
+func (x *GroupChanged) GetConversation() *Conversation {
+	if x != nil {
+		return x.Conversation
+	}
+	return nil
+}
+
+type Sticker struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Width         int32                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`
+	Height        int32                  `protobuf:"varint,4,opt,name=height,proto3" json:"height,omitempty"`
+	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Sticker) Reset() {
+	*x = Sticker{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Sticker) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Sticker) ProtoMessage() {}
+
+func (x *Sticker) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Sticker.ProtoReflect.Descriptor instead.
+func (*Sticker) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *Sticker) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Sticker) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *Sticker) GetWidth() int32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *Sticker) GetHeight() int32 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
+func (x *Sticker) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type StickerPack struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Artist        string                 `protobuf:"bytes,3,opt,name=artist,proto3" json:"artist,omitempty"`
+	Stickers      []*Sticker             `protobuf:"bytes,4,rep,name=stickers,proto3" json:"stickers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StickerPack) Reset() {
+	*x = StickerPack{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StickerPack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StickerPack) ProtoMessage() {}
+
+func (x *StickerPack) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StickerPack.ProtoReflect.Descriptor instead.
+func (*StickerPack) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *StickerPack) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *StickerPack) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *StickerPack) GetArtist() string {
+	if x != nil {
+		return x.Artist
+	}
+	return ""
+}
+
+func (x *StickerPack) GetStickers() []*Sticker {
+	if x != nil {
+		return x.Stickers
+	}
+	return nil
+}
+
+type StickerPacks struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Packs         []*StickerPack         `protobuf:"bytes,1,rep,name=packs,proto3" json:"packs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StickerPacks) Reset() {
+	*x = StickerPacks{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StickerPacks) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StickerPacks) ProtoMessage() {}
+
+func (x *StickerPacks) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StickerPacks.ProtoReflect.Descriptor instead.
+func (*StickerPacks) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *StickerPacks) GetPacks() []*StickerPack {
+	if x != nil {
+		return x.Packs
 	}
 	return nil
 }
@@ -3739,7 +4488,7 @@ type Participant struct {
 
 func (x *Participant) Reset() {
 	*x = Participant{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[47]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3751,7 +4500,7 @@ func (x *Participant) String() string {
 func (*Participant) ProtoMessage() {}
 
 func (x *Participant) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[47]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3764,7 +4513,7 @@ func (x *Participant) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Participant.ProtoReflect.Descriptor instead.
 func (*Participant) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{47}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *Participant) GetId() string {
@@ -3851,7 +4600,7 @@ type Conversation struct {
 
 func (x *Conversation) Reset() {
 	*x = Conversation{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[48]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3863,7 +4612,7 @@ func (x *Conversation) String() string {
 func (*Conversation) ProtoMessage() {}
 
 func (x *Conversation) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[48]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3876,7 +4625,7 @@ func (x *Conversation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Conversation.ProtoReflect.Descriptor instead.
 func (*Conversation) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{48}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *Conversation) GetId() string {
@@ -4015,7 +4764,7 @@ type Reaction struct {
 
 func (x *Reaction) Reset() {
 	*x = Reaction{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[49]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4027,7 +4776,7 @@ func (x *Reaction) String() string {
 func (*Reaction) ProtoMessage() {}
 
 func (x *Reaction) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[49]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4040,7 +4789,7 @@ func (x *Reaction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reaction.ProtoReflect.Descriptor instead.
 func (*Reaction) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{49}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *Reaction) GetEmoji() string {
@@ -4077,7 +4826,7 @@ type Media struct {
 
 func (x *Media) Reset() {
 	*x = Media{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[50]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4089,7 +4838,7 @@ func (x *Media) String() string {
 func (*Media) ProtoMessage() {}
 
 func (x *Media) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[50]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4102,7 +4851,7 @@ func (x *Media) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Media.ProtoReflect.Descriptor instead.
 func (*Media) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{50}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *Media) GetMediaId() string {
@@ -4206,7 +4955,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[51]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4218,7 +4967,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[51]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4231,7 +4980,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{51}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *Message) GetId() string {
@@ -4361,7 +5110,7 @@ type LinkPreview struct {
 
 func (x *LinkPreview) Reset() {
 	*x = LinkPreview{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[52]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4373,7 +5122,7 @@ func (x *LinkPreview) String() string {
 func (*LinkPreview) ProtoMessage() {}
 
 func (x *LinkPreview) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[52]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4386,7 +5135,7 @@ func (x *LinkPreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkPreview.ProtoReflect.Descriptor instead.
 func (*LinkPreview) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{52}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *LinkPreview) GetUrl() string {
@@ -4437,7 +5186,7 @@ type SimCard struct {
 
 func (x *SimCard) Reset() {
 	*x = SimCard{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[53]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4449,7 +5198,7 @@ func (x *SimCard) String() string {
 func (*SimCard) ProtoMessage() {}
 
 func (x *SimCard) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[53]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4462,7 +5211,7 @@ func (x *SimCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimCard.ProtoReflect.Descriptor instead.
 func (*SimCard) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{53}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *SimCard) GetSim() *Sim {
@@ -4525,7 +5274,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[54]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4537,7 +5286,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[54]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4550,7 +5299,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{54}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *Event) GetBody() isEvent_Body {
@@ -4785,7 +5534,7 @@ type Hello struct {
 
 func (x *Hello) Reset() {
 	*x = Hello{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[55]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4797,7 +5546,7 @@ func (x *Hello) String() string {
 func (*Hello) ProtoMessage() {}
 
 func (x *Hello) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[55]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4810,7 +5559,7 @@ func (x *Hello) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hello.ProtoReflect.Descriptor instead.
 func (*Hello) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{55}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *Hello) GetProtocolVersion() uint32 {
@@ -4843,7 +5592,7 @@ type SessionUpdated struct {
 
 func (x *SessionUpdated) Reset() {
 	*x = SessionUpdated{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[56]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4855,7 +5604,7 @@ func (x *SessionUpdated) String() string {
 func (*SessionUpdated) ProtoMessage() {}
 
 func (x *SessionUpdated) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[56]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4868,7 +5617,7 @@ func (x *SessionUpdated) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionUpdated.ProtoReflect.Descriptor instead.
 func (*SessionUpdated) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{56}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *SessionUpdated) GetSessionBlob() []byte {
@@ -4888,7 +5637,7 @@ type ConnectionState struct {
 
 func (x *ConnectionState) Reset() {
 	*x = ConnectionState{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4900,7 +5649,7 @@ func (x *ConnectionState) String() string {
 func (*ConnectionState) ProtoMessage() {}
 
 func (x *ConnectionState) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4913,7 +5662,7 @@ func (x *ConnectionState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionState.ProtoReflect.Descriptor instead.
 func (*ConnectionState) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{57}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ConnectionState) GetState() ConnState {
@@ -4939,7 +5688,7 @@ type PairQr struct {
 
 func (x *PairQr) Reset() {
 	*x = PairQr{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4951,7 +5700,7 @@ func (x *PairQr) String() string {
 func (*PairQr) ProtoMessage() {}
 
 func (x *PairQr) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4964,7 +5713,7 @@ func (x *PairQr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairQr.ProtoReflect.Descriptor instead.
 func (*PairQr) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{58}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *PairQr) GetUrl() string {
@@ -4983,7 +5732,7 @@ type PairSuccess struct {
 
 func (x *PairSuccess) Reset() {
 	*x = PairSuccess{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[59]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4995,7 +5744,7 @@ func (x *PairSuccess) String() string {
 func (*PairSuccess) ProtoMessage() {}
 
 func (x *PairSuccess) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[59]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5008,7 +5757,7 @@ func (x *PairSuccess) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairSuccess.ProtoReflect.Descriptor instead.
 func (*PairSuccess) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{59}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *PairSuccess) GetSessionBlob() []byte {
@@ -5027,7 +5776,7 @@ type ConversationUpserted struct {
 
 func (x *ConversationUpserted) Reset() {
 	*x = ConversationUpserted{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[60]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5039,7 +5788,7 @@ func (x *ConversationUpserted) String() string {
 func (*ConversationUpserted) ProtoMessage() {}
 
 func (x *ConversationUpserted) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[60]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5052,7 +5801,7 @@ func (x *ConversationUpserted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConversationUpserted.ProtoReflect.Descriptor instead.
 func (*ConversationUpserted) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{60}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ConversationUpserted) GetConversation() *Conversation {
@@ -5072,7 +5821,7 @@ type MessageUpserted struct {
 
 func (x *MessageUpserted) Reset() {
 	*x = MessageUpserted{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[61]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5084,7 +5833,7 @@ func (x *MessageUpserted) String() string {
 func (*MessageUpserted) ProtoMessage() {}
 
 func (x *MessageUpserted) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[61]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5097,7 +5846,7 @@ func (x *MessageUpserted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageUpserted.ProtoReflect.Descriptor instead.
 func (*MessageUpserted) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{61}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *MessageUpserted) GetMessage() *Message {
@@ -5124,7 +5873,7 @@ type MessageDeleted struct {
 
 func (x *MessageDeleted) Reset() {
 	*x = MessageDeleted{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[62]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5136,7 +5885,7 @@ func (x *MessageDeleted) String() string {
 func (*MessageDeleted) ProtoMessage() {}
 
 func (x *MessageDeleted) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[62]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5149,7 +5898,7 @@ func (x *MessageDeleted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageDeleted.ProtoReflect.Descriptor instead.
 func (*MessageDeleted) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{62}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *MessageDeleted) GetConversationId() string {
@@ -5179,7 +5928,7 @@ type Typing struct {
 
 func (x *Typing) Reset() {
 	*x = Typing{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[63]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5191,7 +5940,7 @@ func (x *Typing) String() string {
 func (*Typing) ProtoMessage() {}
 
 func (x *Typing) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[63]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5204,7 +5953,7 @@ func (x *Typing) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Typing.ProtoReflect.Descriptor instead.
 func (*Typing) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{63}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *Typing) GetConversationId() string {
@@ -5237,7 +5986,7 @@ type SimsUpdated struct {
 
 func (x *SimsUpdated) Reset() {
 	*x = SimsUpdated{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[64]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5249,7 +5998,7 @@ func (x *SimsUpdated) String() string {
 func (*SimsUpdated) ProtoMessage() {}
 
 func (x *SimsUpdated) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[64]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5262,7 +6011,7 @@ func (x *SimsUpdated) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimsUpdated.ProtoReflect.Descriptor instead.
 func (*SimsUpdated) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{64}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *SimsUpdated) GetSims() []*SimCard {
@@ -5280,7 +6029,7 @@ type ResyncNeeded struct {
 
 func (x *ResyncNeeded) Reset() {
 	*x = ResyncNeeded{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[65]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5292,7 +6041,7 @@ func (x *ResyncNeeded) String() string {
 func (*ResyncNeeded) ProtoMessage() {}
 
 func (x *ResyncNeeded) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[65]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5305,7 +6054,7 @@ func (x *ResyncNeeded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResyncNeeded.ProtoReflect.Descriptor instead.
 func (*ResyncNeeded) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{65}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{75}
 }
 
 // The phone said something about itself changed. These are events, not state: the phone can't be
@@ -5319,7 +6068,7 @@ type PhoneAlert struct {
 
 func (x *PhoneAlert) Reset() {
 	*x = PhoneAlert{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[66]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5331,7 +6080,7 @@ func (x *PhoneAlert) String() string {
 func (*PhoneAlert) ProtoMessage() {}
 
 func (x *PhoneAlert) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[66]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5344,7 +6093,7 @@ func (x *PhoneAlert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PhoneAlert.ProtoReflect.Descriptor instead.
 func (*PhoneAlert) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{66}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *PhoneAlert) GetKind() PhoneAlertKind {
@@ -5371,7 +6120,7 @@ type RcsSettings struct {
 
 func (x *RcsSettings) Reset() {
 	*x = RcsSettings{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[67]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5383,7 +6132,7 @@ func (x *RcsSettings) String() string {
 func (*RcsSettings) ProtoMessage() {}
 
 func (x *RcsSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[67]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5396,7 +6145,7 @@ func (x *RcsSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RcsSettings.ProtoReflect.Descriptor instead.
 func (*RcsSettings) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{67}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *RcsSettings) GetEnabled() bool {
@@ -5441,7 +6190,7 @@ type StartGoogleLogin struct {
 
 func (x *StartGoogleLogin) Reset() {
 	*x = StartGoogleLogin{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[68]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5453,7 +6202,7 @@ func (x *StartGoogleLogin) String() string {
 func (*StartGoogleLogin) ProtoMessage() {}
 
 func (x *StartGoogleLogin) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[68]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5466,7 +6215,7 @@ func (x *StartGoogleLogin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGoogleLogin.ProtoReflect.Descriptor instead.
 func (*StartGoogleLogin) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{68}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *StartGoogleLogin) GetCookies() map[string]string {
@@ -5485,7 +6234,7 @@ type PairEmoji struct {
 
 func (x *PairEmoji) Reset() {
 	*x = PairEmoji{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[69]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5497,7 +6246,7 @@ func (x *PairEmoji) String() string {
 func (*PairEmoji) ProtoMessage() {}
 
 func (x *PairEmoji) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[69]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5510,7 +6259,7 @@ func (x *PairEmoji) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairEmoji.ProtoReflect.Descriptor instead.
 func (*PairEmoji) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{69}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *PairEmoji) GetEmoji() string {
@@ -5529,7 +6278,7 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\arequest\x18\x01 \x01(\v2\x12.ertext.v1.RequestH\x00R\arequest\x121\n" +
 	"\bresponse\x18\x02 \x01(\v2\x13.ertext.v1.ResponseH\x00R\bresponse\x12(\n" +
 	"\x05event\x18\x03 \x01(\v2\x10.ertext.v1.EventH\x00R\x05eventB\x06\n" +
-	"\x04kind\"\xdf\x0e\n" +
+	"\x04kind\"\x83\x12\n" +
 	"\aRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12%\n" +
 	"\x04ping\x18\n" +
@@ -5563,7 +6312,14 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"markUnread\x12A\n" +
 	"\x0edelete_message\x18# \x01(\v2\x18.ertext.v1.DeleteMessageH\x00R\rdeleteMessage\x125\n" +
 	"\n" +
-	"set_typing\x18$ \x01(\v2\x14.ertext.v1.SetTypingH\x00R\tsetTyping\x12T\n" +
+	"set_typing\x18$ \x01(\v2\x14.ertext.v1.SetTypingH\x00R\tsetTyping\x12;\n" +
+	"\frename_group\x18% \x01(\v2\x16.ertext.v1.RenameGroupH\x00R\vrenameGroup\x128\n" +
+	"\vleave_group\x18& \x01(\v2\x15.ertext.v1.LeaveGroupH\x00R\n" +
+	"leaveGroup\x12E\n" +
+	"\x10add_group_member\x18' \x01(\v2\x19.ertext.v1.AddGroupMemberH\x00R\x0eaddGroupMember\x12N\n" +
+	"\x13remove_group_member\x18( \x01(\v2\x1c.ertext.v1.RemoveGroupMemberH\x00R\x11removeGroupMember\x12K\n" +
+	"\x12list_sticker_packs\x18* \x01(\v2\x1b.ertext.v1.ListStickerPacksH\x00R\x10listStickerPacks\x12G\n" +
+	"\x10download_sticker\x18+ \x01(\v2\x1a.ertext.v1.DownloadStickerH\x00R\x0fdownloadSticker\x12T\n" +
 	"\x15list_blocked_contacts\x18, \x01(\v2\x1e.ertext.v1.ListBlockedContactsH\x00R\x13listBlockedContacts\x12A\n" +
 	"\x0eresend_message\x18- \x01(\v2\x18.ertext.v1.ResendMessageH\x00R\rresendMessageB\x06\n" +
 	"\x04body\"\x06\n" +
@@ -5641,10 +6397,11 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\".\n" +
 	"\rDeleteMessage\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x01 \x01(\tR\tmessageId\"[\n" +
+	"message_id\x18\x01 \x01(\tR\tmessageId\"\x81\x01\n" +
 	"\x17GetOrCreateConversation\x12\x18\n" +
 	"\anumbers\x18\x01 \x03(\tR\anumbers\x12&\n" +
-	"\x0fallow_rcs_group\x18\x02 \x01(\bR\rallowRcsGroup\" \n" +
+	"\x0fallow_rcs_group\x18\x02 \x01(\bR\rallowRcsGroup\x12$\n" +
+	"\x0ercs_group_name\x18\x03 \x01(\tR\frcsGroupName\" \n" +
 	"\fListContacts\x12\x10\n" +
 	"\x03top\x18\x01 \x01(\bR\x03top\"$\n" +
 	"\bCheckRcs\x12\x18\n" +
@@ -5654,7 +6411,25 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x0fparticipant_ids\x18\x01 \x03(\tR\x0eparticipantIds\"7\n" +
 	"\x14GetContactThumbnails\x12\x1f\n" +
 	"\vcontact_ids\x18\x01 \x03(\tR\n" +
-	"contactIds\"\xa9\x05\n" +
+	"contactIds\"J\n" +
+	"\vRenameGroup\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"W\n" +
+	"\n" +
+	"LeaveGroup\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12 \n" +
+	"\x03sim\x18\x02 \x01(\v2\x0e.ertext.v1.SimR\x03sim\"s\n" +
+	"\x0eAddGroupMember\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x16\n" +
+	"\x06number\x18\x02 \x01(\tR\x06number\x12 \n" +
+	"\x03sim\x18\x03 \x01(\v2\x0e.ertext.v1.SimR\x03sim\"c\n" +
+	"\x11RemoveGroupMember\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12%\n" +
+	"\x0eparticipant_id\x18\x02 \x01(\tR\rparticipantId\"\x12\n" +
+	"\x10ListStickerPacks\"@\n" +
+	"\x0fDownloadSticker\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1b\n" +
+	"\tdest_path\x18\x02 \x01(\tR\bdestPath\"\xa9\x06\n" +
 	"\bResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12+\n" +
 	"\x05error\x18\x02 \x01(\v2\x13.ertext.v1.RpcErrorH\x00R\x05error\x12\"\n" +
@@ -5670,7 +6445,9 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\bcontacts\x18\x10 \x01(\v2\x13.ertext.v1.ContactsH\x00R\bcontacts\x125\n" +
 	"\n" +
 	"rcs_status\x18\x11 \x01(\v2\x14.ertext.v1.RcsStatusH\x00R\trcsStatus\x12A\n" +
-	"\x0emedia_uploaded\x18\x12 \x01(\v2\x18.ertext.v1.MediaUploadedH\x00R\rmediaUploaded\x12G\n" +
+	"\x0emedia_uploaded\x18\x12 \x01(\v2\x18.ertext.v1.MediaUploadedH\x00R\rmediaUploaded\x12>\n" +
+	"\rgroup_changed\x18\x13 \x01(\v2\x17.ertext.v1.GroupChangedH\x00R\fgroupChanged\x12>\n" +
+	"\rsticker_packs\x18\x14 \x01(\v2\x17.ertext.v1.StickerPacksH\x00R\fstickerPacks\x12G\n" +
 	"\x10blocked_contacts\x18\x16 \x01(\v2\x1a.ertext.v1.BlockedContactsH\x00R\x0fblockedContactsB\b\n" +
 	"\x06result\"\x83\x01\n" +
 	"\bRpcError\x12(\n" +
@@ -5717,7 +6494,25 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\tRcsStatus\x122\n" +
 	"\aresults\x18\x01 \x03(\v2\x18.ertext.v1.RcsCapabilityR\aresults\"4\n" +
 	"\rMediaUploaded\x12#\n" +
-	"\rmedia_content\x18\x01 \x01(\fR\fmediaContent\"\x81\x02\n" +
+	"\rmedia_content\x18\x01 \x01(\fR\fmediaContent\"\x9d\x01\n" +
+	"\fGroupChanged\x121\n" +
+	"\aoutcome\x18\x01 \x01(\x0e2\x17.ertext.v1.GroupOutcomeR\aoutcome\x12\x1d\n" +
+	"\n" +
+	"raw_status\x18\x02 \x01(\x05R\trawStatus\x12;\n" +
+	"\fconversation\x18\x03 \x01(\v2\x17.ertext.v1.ConversationR\fconversation\"{\n" +
+	"\aSticker\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\x12\x14\n" +
+	"\x05width\x18\x03 \x01(\x05R\x05width\x12\x16\n" +
+	"\x06height\x18\x04 \x01(\x05R\x06height\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\"{\n" +
+	"\vStickerPack\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x16\n" +
+	"\x06artist\x18\x03 \x01(\tR\x06artist\x12.\n" +
+	"\bstickers\x18\x04 \x03(\v2\x12.ertext.v1.StickerR\bstickers\"<\n" +
+	"\fStickerPacks\x12,\n" +
+	"\x05packs\x18\x01 \x03(\v2\x16.ertext.v1.StickerPackR\x05packs\"\x81\x02\n" +
 	"\vParticipant\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tfull_name\x18\x02 \x01(\tR\bfullName\x12\x1d\n" +
@@ -5882,7 +6677,11 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x1bERROR_CODE_PAIRING_REJECTED\x10\b\x12\x17\n" +
 	"\x13ERROR_CODE_NO_PHONE\x10\t\x12\x1c\n" +
 	"\x18ERROR_CODE_NOT_SIGNED_IN\x10\n" +
-	"*k\n" +
+	"*`\n" +
+	"\fGroupOutcome\x12\x1d\n" +
+	"\x19GROUP_OUTCOME_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12GROUP_OUTCOME_DONE\x10\x01\x12\x19\n" +
+	"\x15GROUP_OUTCOME_REFUSED\x10\x02*k\n" +
 	"\x10ConversationType\x12!\n" +
 	"\x1dCONVERSATION_TYPE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15CONVERSATION_TYPE_SMS\x10\x01\x12\x19\n" +
@@ -5963,187 +6762,212 @@ func file_ertext_v1_ertext_proto_rawDescGZIP() []byte {
 	return file_ertext_v1_ertext_proto_rawDescData
 }
 
-var file_ertext_v1_ertext_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_ertext_v1_ertext_proto_msgTypes = make([]protoimpl.MessageInfo, 71)
+var file_ertext_v1_ertext_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
+var file_ertext_v1_ertext_proto_msgTypes = make([]protoimpl.MessageInfo, 81)
 var file_ertext_v1_ertext_proto_goTypes = []any{
 	(Folder)(0),                     // 0: ertext.v1.Folder
 	(ReactionAction)(0),             // 1: ertext.v1.ReactionAction
 	(ErrorCode)(0),                  // 2: ertext.v1.ErrorCode
-	(ConversationType)(0),           // 3: ertext.v1.ConversationType
-	(ConversationStatus)(0),         // 4: ertext.v1.ConversationStatus
-	(MessageKind)(0),                // 5: ertext.v1.MessageKind
-	(MessageStatus)(0),              // 6: ertext.v1.MessageStatus
-	(MessageFailure)(0),             // 7: ertext.v1.MessageFailure
-	(ConnState)(0),                  // 8: ertext.v1.ConnState
-	(PhoneAlertKind)(0),             // 9: ertext.v1.PhoneAlertKind
-	(*Envelope)(nil),                // 10: ertext.v1.Envelope
-	(*Request)(nil),                 // 11: ertext.v1.Request
-	(*Ping)(nil),                    // 12: ertext.v1.Ping
-	(*StartPairing)(nil),            // 13: ertext.v1.StartPairing
-	(*RefreshPairing)(nil),          // 14: ertext.v1.RefreshPairing
-	(*Connect)(nil),                 // 15: ertext.v1.Connect
-	(*Disconnect)(nil),              // 16: ertext.v1.Disconnect
-	(*Unpair)(nil),                  // 17: ertext.v1.Unpair
-	(*SetActive)(nil),               // 18: ertext.v1.SetActive
-	(*Cursor)(nil),                  // 19: ertext.v1.Cursor
-	(*ListConversations)(nil),       // 20: ertext.v1.ListConversations
-	(*FetchMessages)(nil),           // 21: ertext.v1.FetchMessages
-	(*Sim)(nil),                     // 22: ertext.v1.Sim
-	(*SendMessage)(nil),             // 23: ertext.v1.SendMessage
-	(*ResendMessage)(nil),           // 24: ertext.v1.ResendMessage
-	(*UploadMedia)(nil),             // 25: ertext.v1.UploadMedia
-	(*SendReaction)(nil),            // 26: ertext.v1.SendReaction
-	(*MarkRead)(nil),                // 27: ertext.v1.MarkRead
-	(*MarkUnread)(nil),              // 28: ertext.v1.MarkUnread
-	(*DownloadMedia)(nil),           // 29: ertext.v1.DownloadMedia
-	(*RequestFullMedia)(nil),        // 30: ertext.v1.RequestFullMedia
-	(*ArchiveConversation)(nil),     // 31: ertext.v1.ArchiveConversation
-	(*SetTyping)(nil),               // 32: ertext.v1.SetTyping
-	(*DeleteConversation)(nil),      // 33: ertext.v1.DeleteConversation
-	(*DeleteMessage)(nil),           // 34: ertext.v1.DeleteMessage
-	(*GetOrCreateConversation)(nil), // 35: ertext.v1.GetOrCreateConversation
-	(*ListContacts)(nil),            // 36: ertext.v1.ListContacts
-	(*CheckRcs)(nil),                // 37: ertext.v1.CheckRcs
-	(*ListBlockedContacts)(nil),     // 38: ertext.v1.ListBlockedContacts
-	(*GetThumbnails)(nil),           // 39: ertext.v1.GetThumbnails
-	(*GetContactThumbnails)(nil),    // 40: ertext.v1.GetContactThumbnails
-	(*Response)(nil),                // 41: ertext.v1.Response
-	(*RpcError)(nil),                // 42: ertext.v1.RpcError
-	(*Ack)(nil),                     // 43: ertext.v1.Ack
-	(*Pong)(nil),                    // 44: ertext.v1.Pong
-	(*ConversationPage)(nil),        // 45: ertext.v1.ConversationPage
-	(*MessagePage)(nil),             // 46: ertext.v1.MessagePage
-	(*Thumbnail)(nil),               // 47: ertext.v1.Thumbnail
-	(*Thumbnails)(nil),              // 48: ertext.v1.Thumbnails
-	(*ConversationCreated)(nil),     // 49: ertext.v1.ConversationCreated
-	(*Contact)(nil),                 // 50: ertext.v1.Contact
-	(*Contacts)(nil),                // 51: ertext.v1.Contacts
-	(*BlockedContacts)(nil),         // 52: ertext.v1.BlockedContacts
-	(*BlockedContact)(nil),          // 53: ertext.v1.BlockedContact
-	(*RcsCapability)(nil),           // 54: ertext.v1.RcsCapability
-	(*RcsStatus)(nil),               // 55: ertext.v1.RcsStatus
-	(*MediaUploaded)(nil),           // 56: ertext.v1.MediaUploaded
-	(*Participant)(nil),             // 57: ertext.v1.Participant
-	(*Conversation)(nil),            // 58: ertext.v1.Conversation
-	(*Reaction)(nil),                // 59: ertext.v1.Reaction
-	(*Media)(nil),                   // 60: ertext.v1.Media
-	(*Message)(nil),                 // 61: ertext.v1.Message
-	(*LinkPreview)(nil),             // 62: ertext.v1.LinkPreview
-	(*SimCard)(nil),                 // 63: ertext.v1.SimCard
-	(*Event)(nil),                   // 64: ertext.v1.Event
-	(*Hello)(nil),                   // 65: ertext.v1.Hello
-	(*SessionUpdated)(nil),          // 66: ertext.v1.SessionUpdated
-	(*ConnectionState)(nil),         // 67: ertext.v1.ConnectionState
-	(*PairQr)(nil),                  // 68: ertext.v1.PairQr
-	(*PairSuccess)(nil),             // 69: ertext.v1.PairSuccess
-	(*ConversationUpserted)(nil),    // 70: ertext.v1.ConversationUpserted
-	(*MessageUpserted)(nil),         // 71: ertext.v1.MessageUpserted
-	(*MessageDeleted)(nil),          // 72: ertext.v1.MessageDeleted
-	(*Typing)(nil),                  // 73: ertext.v1.Typing
-	(*SimsUpdated)(nil),             // 74: ertext.v1.SimsUpdated
-	(*ResyncNeeded)(nil),            // 75: ertext.v1.ResyncNeeded
-	(*PhoneAlert)(nil),              // 76: ertext.v1.PhoneAlert
-	(*RcsSettings)(nil),             // 77: ertext.v1.RcsSettings
-	(*StartGoogleLogin)(nil),        // 78: ertext.v1.StartGoogleLogin
-	(*PairEmoji)(nil),               // 79: ertext.v1.PairEmoji
-	nil,                             // 80: ertext.v1.StartGoogleLogin.CookiesEntry
+	(GroupOutcome)(0),               // 3: ertext.v1.GroupOutcome
+	(ConversationType)(0),           // 4: ertext.v1.ConversationType
+	(ConversationStatus)(0),         // 5: ertext.v1.ConversationStatus
+	(MessageKind)(0),                // 6: ertext.v1.MessageKind
+	(MessageStatus)(0),              // 7: ertext.v1.MessageStatus
+	(MessageFailure)(0),             // 8: ertext.v1.MessageFailure
+	(ConnState)(0),                  // 9: ertext.v1.ConnState
+	(PhoneAlertKind)(0),             // 10: ertext.v1.PhoneAlertKind
+	(*Envelope)(nil),                // 11: ertext.v1.Envelope
+	(*Request)(nil),                 // 12: ertext.v1.Request
+	(*Ping)(nil),                    // 13: ertext.v1.Ping
+	(*StartPairing)(nil),            // 14: ertext.v1.StartPairing
+	(*RefreshPairing)(nil),          // 15: ertext.v1.RefreshPairing
+	(*Connect)(nil),                 // 16: ertext.v1.Connect
+	(*Disconnect)(nil),              // 17: ertext.v1.Disconnect
+	(*Unpair)(nil),                  // 18: ertext.v1.Unpair
+	(*SetActive)(nil),               // 19: ertext.v1.SetActive
+	(*Cursor)(nil),                  // 20: ertext.v1.Cursor
+	(*ListConversations)(nil),       // 21: ertext.v1.ListConversations
+	(*FetchMessages)(nil),           // 22: ertext.v1.FetchMessages
+	(*Sim)(nil),                     // 23: ertext.v1.Sim
+	(*SendMessage)(nil),             // 24: ertext.v1.SendMessage
+	(*ResendMessage)(nil),           // 25: ertext.v1.ResendMessage
+	(*UploadMedia)(nil),             // 26: ertext.v1.UploadMedia
+	(*SendReaction)(nil),            // 27: ertext.v1.SendReaction
+	(*MarkRead)(nil),                // 28: ertext.v1.MarkRead
+	(*MarkUnread)(nil),              // 29: ertext.v1.MarkUnread
+	(*DownloadMedia)(nil),           // 30: ertext.v1.DownloadMedia
+	(*RequestFullMedia)(nil),        // 31: ertext.v1.RequestFullMedia
+	(*ArchiveConversation)(nil),     // 32: ertext.v1.ArchiveConversation
+	(*SetTyping)(nil),               // 33: ertext.v1.SetTyping
+	(*DeleteConversation)(nil),      // 34: ertext.v1.DeleteConversation
+	(*DeleteMessage)(nil),           // 35: ertext.v1.DeleteMessage
+	(*GetOrCreateConversation)(nil), // 36: ertext.v1.GetOrCreateConversation
+	(*ListContacts)(nil),            // 37: ertext.v1.ListContacts
+	(*CheckRcs)(nil),                // 38: ertext.v1.CheckRcs
+	(*ListBlockedContacts)(nil),     // 39: ertext.v1.ListBlockedContacts
+	(*GetThumbnails)(nil),           // 40: ertext.v1.GetThumbnails
+	(*GetContactThumbnails)(nil),    // 41: ertext.v1.GetContactThumbnails
+	(*RenameGroup)(nil),             // 42: ertext.v1.RenameGroup
+	(*LeaveGroup)(nil),              // 43: ertext.v1.LeaveGroup
+	(*AddGroupMember)(nil),          // 44: ertext.v1.AddGroupMember
+	(*RemoveGroupMember)(nil),       // 45: ertext.v1.RemoveGroupMember
+	(*ListStickerPacks)(nil),        // 46: ertext.v1.ListStickerPacks
+	(*DownloadSticker)(nil),         // 47: ertext.v1.DownloadSticker
+	(*Response)(nil),                // 48: ertext.v1.Response
+	(*RpcError)(nil),                // 49: ertext.v1.RpcError
+	(*Ack)(nil),                     // 50: ertext.v1.Ack
+	(*Pong)(nil),                    // 51: ertext.v1.Pong
+	(*ConversationPage)(nil),        // 52: ertext.v1.ConversationPage
+	(*MessagePage)(nil),             // 53: ertext.v1.MessagePage
+	(*Thumbnail)(nil),               // 54: ertext.v1.Thumbnail
+	(*Thumbnails)(nil),              // 55: ertext.v1.Thumbnails
+	(*ConversationCreated)(nil),     // 56: ertext.v1.ConversationCreated
+	(*Contact)(nil),                 // 57: ertext.v1.Contact
+	(*Contacts)(nil),                // 58: ertext.v1.Contacts
+	(*BlockedContacts)(nil),         // 59: ertext.v1.BlockedContacts
+	(*BlockedContact)(nil),          // 60: ertext.v1.BlockedContact
+	(*RcsCapability)(nil),           // 61: ertext.v1.RcsCapability
+	(*RcsStatus)(nil),               // 62: ertext.v1.RcsStatus
+	(*MediaUploaded)(nil),           // 63: ertext.v1.MediaUploaded
+	(*GroupChanged)(nil),            // 64: ertext.v1.GroupChanged
+	(*Sticker)(nil),                 // 65: ertext.v1.Sticker
+	(*StickerPack)(nil),             // 66: ertext.v1.StickerPack
+	(*StickerPacks)(nil),            // 67: ertext.v1.StickerPacks
+	(*Participant)(nil),             // 68: ertext.v1.Participant
+	(*Conversation)(nil),            // 69: ertext.v1.Conversation
+	(*Reaction)(nil),                // 70: ertext.v1.Reaction
+	(*Media)(nil),                   // 71: ertext.v1.Media
+	(*Message)(nil),                 // 72: ertext.v1.Message
+	(*LinkPreview)(nil),             // 73: ertext.v1.LinkPreview
+	(*SimCard)(nil),                 // 74: ertext.v1.SimCard
+	(*Event)(nil),                   // 75: ertext.v1.Event
+	(*Hello)(nil),                   // 76: ertext.v1.Hello
+	(*SessionUpdated)(nil),          // 77: ertext.v1.SessionUpdated
+	(*ConnectionState)(nil),         // 78: ertext.v1.ConnectionState
+	(*PairQr)(nil),                  // 79: ertext.v1.PairQr
+	(*PairSuccess)(nil),             // 80: ertext.v1.PairSuccess
+	(*ConversationUpserted)(nil),    // 81: ertext.v1.ConversationUpserted
+	(*MessageUpserted)(nil),         // 82: ertext.v1.MessageUpserted
+	(*MessageDeleted)(nil),          // 83: ertext.v1.MessageDeleted
+	(*Typing)(nil),                  // 84: ertext.v1.Typing
+	(*SimsUpdated)(nil),             // 85: ertext.v1.SimsUpdated
+	(*ResyncNeeded)(nil),            // 86: ertext.v1.ResyncNeeded
+	(*PhoneAlert)(nil),              // 87: ertext.v1.PhoneAlert
+	(*RcsSettings)(nil),             // 88: ertext.v1.RcsSettings
+	(*StartGoogleLogin)(nil),        // 89: ertext.v1.StartGoogleLogin
+	(*PairEmoji)(nil),               // 90: ertext.v1.PairEmoji
+	nil,                             // 91: ertext.v1.StartGoogleLogin.CookiesEntry
 }
 var file_ertext_v1_ertext_proto_depIdxs = []int32{
-	11, // 0: ertext.v1.Envelope.request:type_name -> ertext.v1.Request
-	41, // 1: ertext.v1.Envelope.response:type_name -> ertext.v1.Response
-	64, // 2: ertext.v1.Envelope.event:type_name -> ertext.v1.Event
-	12, // 3: ertext.v1.Request.ping:type_name -> ertext.v1.Ping
-	13, // 4: ertext.v1.Request.start_pairing:type_name -> ertext.v1.StartPairing
-	14, // 5: ertext.v1.Request.refresh_pairing:type_name -> ertext.v1.RefreshPairing
-	15, // 6: ertext.v1.Request.connect:type_name -> ertext.v1.Connect
-	16, // 7: ertext.v1.Request.disconnect:type_name -> ertext.v1.Disconnect
-	17, // 8: ertext.v1.Request.unpair:type_name -> ertext.v1.Unpair
-	18, // 9: ertext.v1.Request.set_active:type_name -> ertext.v1.SetActive
-	20, // 10: ertext.v1.Request.list_conversations:type_name -> ertext.v1.ListConversations
-	21, // 11: ertext.v1.Request.fetch_messages:type_name -> ertext.v1.FetchMessages
-	23, // 12: ertext.v1.Request.send_message:type_name -> ertext.v1.SendMessage
-	26, // 13: ertext.v1.Request.send_reaction:type_name -> ertext.v1.SendReaction
-	27, // 14: ertext.v1.Request.mark_read:type_name -> ertext.v1.MarkRead
-	29, // 15: ertext.v1.Request.download_media:type_name -> ertext.v1.DownloadMedia
-	39, // 16: ertext.v1.Request.get_thumbnails:type_name -> ertext.v1.GetThumbnails
-	78, // 17: ertext.v1.Request.start_google_login:type_name -> ertext.v1.StartGoogleLogin
-	30, // 18: ertext.v1.Request.request_full_media:type_name -> ertext.v1.RequestFullMedia
-	31, // 19: ertext.v1.Request.archive_conversation:type_name -> ertext.v1.ArchiveConversation
-	33, // 20: ertext.v1.Request.delete_conversation:type_name -> ertext.v1.DeleteConversation
-	35, // 21: ertext.v1.Request.get_or_create_conversation:type_name -> ertext.v1.GetOrCreateConversation
-	36, // 22: ertext.v1.Request.list_contacts:type_name -> ertext.v1.ListContacts
-	37, // 23: ertext.v1.Request.check_rcs:type_name -> ertext.v1.CheckRcs
-	40, // 24: ertext.v1.Request.get_contact_thumbnails:type_name -> ertext.v1.GetContactThumbnails
-	25, // 25: ertext.v1.Request.upload_media:type_name -> ertext.v1.UploadMedia
-	28, // 26: ertext.v1.Request.mark_unread:type_name -> ertext.v1.MarkUnread
-	34, // 27: ertext.v1.Request.delete_message:type_name -> ertext.v1.DeleteMessage
-	32, // 28: ertext.v1.Request.set_typing:type_name -> ertext.v1.SetTyping
-	38, // 29: ertext.v1.Request.list_blocked_contacts:type_name -> ertext.v1.ListBlockedContacts
-	24, // 30: ertext.v1.Request.resend_message:type_name -> ertext.v1.ResendMessage
-	0,  // 31: ertext.v1.ListConversations.folder:type_name -> ertext.v1.Folder
-	19, // 32: ertext.v1.ListConversations.cursor:type_name -> ertext.v1.Cursor
-	19, // 33: ertext.v1.FetchMessages.cursor:type_name -> ertext.v1.Cursor
-	22, // 34: ertext.v1.SendMessage.sim:type_name -> ertext.v1.Sim
-	1,  // 35: ertext.v1.SendReaction.action:type_name -> ertext.v1.ReactionAction
-	22, // 36: ertext.v1.SendReaction.sim:type_name -> ertext.v1.Sim
-	22, // 37: ertext.v1.SetTyping.sim:type_name -> ertext.v1.Sim
-	42, // 38: ertext.v1.Response.error:type_name -> ertext.v1.RpcError
-	43, // 39: ertext.v1.Response.ack:type_name -> ertext.v1.Ack
-	44, // 40: ertext.v1.Response.pong:type_name -> ertext.v1.Pong
-	45, // 41: ertext.v1.Response.conversation_page:type_name -> ertext.v1.ConversationPage
-	46, // 42: ertext.v1.Response.message_page:type_name -> ertext.v1.MessagePage
-	48, // 43: ertext.v1.Response.thumbnails:type_name -> ertext.v1.Thumbnails
-	49, // 44: ertext.v1.Response.conversation_created:type_name -> ertext.v1.ConversationCreated
-	51, // 45: ertext.v1.Response.contacts:type_name -> ertext.v1.Contacts
-	55, // 46: ertext.v1.Response.rcs_status:type_name -> ertext.v1.RcsStatus
-	56, // 47: ertext.v1.Response.media_uploaded:type_name -> ertext.v1.MediaUploaded
-	52, // 48: ertext.v1.Response.blocked_contacts:type_name -> ertext.v1.BlockedContacts
-	2,  // 49: ertext.v1.RpcError.code:type_name -> ertext.v1.ErrorCode
-	7,  // 50: ertext.v1.RpcError.failure:type_name -> ertext.v1.MessageFailure
-	58, // 51: ertext.v1.ConversationPage.conversations:type_name -> ertext.v1.Conversation
-	19, // 52: ertext.v1.ConversationPage.next:type_name -> ertext.v1.Cursor
-	61, // 53: ertext.v1.MessagePage.messages:type_name -> ertext.v1.Message
-	19, // 54: ertext.v1.MessagePage.next:type_name -> ertext.v1.Cursor
-	47, // 55: ertext.v1.Thumbnails.thumbnails:type_name -> ertext.v1.Thumbnail
-	58, // 56: ertext.v1.ConversationCreated.conversation:type_name -> ertext.v1.Conversation
-	50, // 57: ertext.v1.Contacts.contacts:type_name -> ertext.v1.Contact
-	53, // 58: ertext.v1.BlockedContacts.contacts:type_name -> ertext.v1.BlockedContact
-	54, // 59: ertext.v1.RcsStatus.results:type_name -> ertext.v1.RcsCapability
-	3,  // 60: ertext.v1.Conversation.type:type_name -> ertext.v1.ConversationType
-	4,  // 61: ertext.v1.Conversation.status:type_name -> ertext.v1.ConversationStatus
-	57, // 62: ertext.v1.Conversation.participants:type_name -> ertext.v1.Participant
-	5,  // 63: ertext.v1.Message.kind:type_name -> ertext.v1.MessageKind
-	6,  // 64: ertext.v1.Message.status:type_name -> ertext.v1.MessageStatus
-	60, // 65: ertext.v1.Message.media:type_name -> ertext.v1.Media
-	59, // 66: ertext.v1.Message.reactions:type_name -> ertext.v1.Reaction
-	7,  // 67: ertext.v1.Message.failure:type_name -> ertext.v1.MessageFailure
-	62, // 68: ertext.v1.Message.link_preview:type_name -> ertext.v1.LinkPreview
-	22, // 69: ertext.v1.SimCard.sim:type_name -> ertext.v1.Sim
-	65, // 70: ertext.v1.Event.hello:type_name -> ertext.v1.Hello
-	66, // 71: ertext.v1.Event.session_updated:type_name -> ertext.v1.SessionUpdated
-	67, // 72: ertext.v1.Event.connection_state:type_name -> ertext.v1.ConnectionState
-	68, // 73: ertext.v1.Event.pair_qr:type_name -> ertext.v1.PairQr
-	69, // 74: ertext.v1.Event.pair_success:type_name -> ertext.v1.PairSuccess
-	70, // 75: ertext.v1.Event.conversation_upserted:type_name -> ertext.v1.ConversationUpserted
-	71, // 76: ertext.v1.Event.message_upserted:type_name -> ertext.v1.MessageUpserted
-	72, // 77: ertext.v1.Event.message_deleted:type_name -> ertext.v1.MessageDeleted
-	74, // 78: ertext.v1.Event.sims_updated:type_name -> ertext.v1.SimsUpdated
-	75, // 79: ertext.v1.Event.resync_needed:type_name -> ertext.v1.ResyncNeeded
-	79, // 80: ertext.v1.Event.pair_emoji:type_name -> ertext.v1.PairEmoji
-	73, // 81: ertext.v1.Event.typing:type_name -> ertext.v1.Typing
-	76, // 82: ertext.v1.Event.phone_alert:type_name -> ertext.v1.PhoneAlert
-	77, // 83: ertext.v1.Event.rcs_settings:type_name -> ertext.v1.RcsSettings
-	8,  // 84: ertext.v1.ConnectionState.state:type_name -> ertext.v1.ConnState
-	58, // 85: ertext.v1.ConversationUpserted.conversation:type_name -> ertext.v1.Conversation
-	61, // 86: ertext.v1.MessageUpserted.message:type_name -> ertext.v1.Message
-	63, // 87: ertext.v1.SimsUpdated.sims:type_name -> ertext.v1.SimCard
-	9,  // 88: ertext.v1.PhoneAlert.kind:type_name -> ertext.v1.PhoneAlertKind
-	80, // 89: ertext.v1.StartGoogleLogin.cookies:type_name -> ertext.v1.StartGoogleLogin.CookiesEntry
-	90, // [90:90] is the sub-list for method output_type
-	90, // [90:90] is the sub-list for method input_type
-	90, // [90:90] is the sub-list for extension type_name
-	90, // [90:90] is the sub-list for extension extendee
-	0,  // [0:90] is the sub-list for field type_name
+	12,  // 0: ertext.v1.Envelope.request:type_name -> ertext.v1.Request
+	48,  // 1: ertext.v1.Envelope.response:type_name -> ertext.v1.Response
+	75,  // 2: ertext.v1.Envelope.event:type_name -> ertext.v1.Event
+	13,  // 3: ertext.v1.Request.ping:type_name -> ertext.v1.Ping
+	14,  // 4: ertext.v1.Request.start_pairing:type_name -> ertext.v1.StartPairing
+	15,  // 5: ertext.v1.Request.refresh_pairing:type_name -> ertext.v1.RefreshPairing
+	16,  // 6: ertext.v1.Request.connect:type_name -> ertext.v1.Connect
+	17,  // 7: ertext.v1.Request.disconnect:type_name -> ertext.v1.Disconnect
+	18,  // 8: ertext.v1.Request.unpair:type_name -> ertext.v1.Unpair
+	19,  // 9: ertext.v1.Request.set_active:type_name -> ertext.v1.SetActive
+	21,  // 10: ertext.v1.Request.list_conversations:type_name -> ertext.v1.ListConversations
+	22,  // 11: ertext.v1.Request.fetch_messages:type_name -> ertext.v1.FetchMessages
+	24,  // 12: ertext.v1.Request.send_message:type_name -> ertext.v1.SendMessage
+	27,  // 13: ertext.v1.Request.send_reaction:type_name -> ertext.v1.SendReaction
+	28,  // 14: ertext.v1.Request.mark_read:type_name -> ertext.v1.MarkRead
+	30,  // 15: ertext.v1.Request.download_media:type_name -> ertext.v1.DownloadMedia
+	40,  // 16: ertext.v1.Request.get_thumbnails:type_name -> ertext.v1.GetThumbnails
+	89,  // 17: ertext.v1.Request.start_google_login:type_name -> ertext.v1.StartGoogleLogin
+	31,  // 18: ertext.v1.Request.request_full_media:type_name -> ertext.v1.RequestFullMedia
+	32,  // 19: ertext.v1.Request.archive_conversation:type_name -> ertext.v1.ArchiveConversation
+	34,  // 20: ertext.v1.Request.delete_conversation:type_name -> ertext.v1.DeleteConversation
+	36,  // 21: ertext.v1.Request.get_or_create_conversation:type_name -> ertext.v1.GetOrCreateConversation
+	37,  // 22: ertext.v1.Request.list_contacts:type_name -> ertext.v1.ListContacts
+	38,  // 23: ertext.v1.Request.check_rcs:type_name -> ertext.v1.CheckRcs
+	41,  // 24: ertext.v1.Request.get_contact_thumbnails:type_name -> ertext.v1.GetContactThumbnails
+	26,  // 25: ertext.v1.Request.upload_media:type_name -> ertext.v1.UploadMedia
+	29,  // 26: ertext.v1.Request.mark_unread:type_name -> ertext.v1.MarkUnread
+	35,  // 27: ertext.v1.Request.delete_message:type_name -> ertext.v1.DeleteMessage
+	33,  // 28: ertext.v1.Request.set_typing:type_name -> ertext.v1.SetTyping
+	42,  // 29: ertext.v1.Request.rename_group:type_name -> ertext.v1.RenameGroup
+	43,  // 30: ertext.v1.Request.leave_group:type_name -> ertext.v1.LeaveGroup
+	44,  // 31: ertext.v1.Request.add_group_member:type_name -> ertext.v1.AddGroupMember
+	45,  // 32: ertext.v1.Request.remove_group_member:type_name -> ertext.v1.RemoveGroupMember
+	46,  // 33: ertext.v1.Request.list_sticker_packs:type_name -> ertext.v1.ListStickerPacks
+	47,  // 34: ertext.v1.Request.download_sticker:type_name -> ertext.v1.DownloadSticker
+	39,  // 35: ertext.v1.Request.list_blocked_contacts:type_name -> ertext.v1.ListBlockedContacts
+	25,  // 36: ertext.v1.Request.resend_message:type_name -> ertext.v1.ResendMessage
+	0,   // 37: ertext.v1.ListConversations.folder:type_name -> ertext.v1.Folder
+	20,  // 38: ertext.v1.ListConversations.cursor:type_name -> ertext.v1.Cursor
+	20,  // 39: ertext.v1.FetchMessages.cursor:type_name -> ertext.v1.Cursor
+	23,  // 40: ertext.v1.SendMessage.sim:type_name -> ertext.v1.Sim
+	1,   // 41: ertext.v1.SendReaction.action:type_name -> ertext.v1.ReactionAction
+	23,  // 42: ertext.v1.SendReaction.sim:type_name -> ertext.v1.Sim
+	23,  // 43: ertext.v1.SetTyping.sim:type_name -> ertext.v1.Sim
+	23,  // 44: ertext.v1.LeaveGroup.sim:type_name -> ertext.v1.Sim
+	23,  // 45: ertext.v1.AddGroupMember.sim:type_name -> ertext.v1.Sim
+	49,  // 46: ertext.v1.Response.error:type_name -> ertext.v1.RpcError
+	50,  // 47: ertext.v1.Response.ack:type_name -> ertext.v1.Ack
+	51,  // 48: ertext.v1.Response.pong:type_name -> ertext.v1.Pong
+	52,  // 49: ertext.v1.Response.conversation_page:type_name -> ertext.v1.ConversationPage
+	53,  // 50: ertext.v1.Response.message_page:type_name -> ertext.v1.MessagePage
+	55,  // 51: ertext.v1.Response.thumbnails:type_name -> ertext.v1.Thumbnails
+	56,  // 52: ertext.v1.Response.conversation_created:type_name -> ertext.v1.ConversationCreated
+	58,  // 53: ertext.v1.Response.contacts:type_name -> ertext.v1.Contacts
+	62,  // 54: ertext.v1.Response.rcs_status:type_name -> ertext.v1.RcsStatus
+	63,  // 55: ertext.v1.Response.media_uploaded:type_name -> ertext.v1.MediaUploaded
+	64,  // 56: ertext.v1.Response.group_changed:type_name -> ertext.v1.GroupChanged
+	67,  // 57: ertext.v1.Response.sticker_packs:type_name -> ertext.v1.StickerPacks
+	59,  // 58: ertext.v1.Response.blocked_contacts:type_name -> ertext.v1.BlockedContacts
+	2,   // 59: ertext.v1.RpcError.code:type_name -> ertext.v1.ErrorCode
+	8,   // 60: ertext.v1.RpcError.failure:type_name -> ertext.v1.MessageFailure
+	69,  // 61: ertext.v1.ConversationPage.conversations:type_name -> ertext.v1.Conversation
+	20,  // 62: ertext.v1.ConversationPage.next:type_name -> ertext.v1.Cursor
+	72,  // 63: ertext.v1.MessagePage.messages:type_name -> ertext.v1.Message
+	20,  // 64: ertext.v1.MessagePage.next:type_name -> ertext.v1.Cursor
+	54,  // 65: ertext.v1.Thumbnails.thumbnails:type_name -> ertext.v1.Thumbnail
+	69,  // 66: ertext.v1.ConversationCreated.conversation:type_name -> ertext.v1.Conversation
+	57,  // 67: ertext.v1.Contacts.contacts:type_name -> ertext.v1.Contact
+	60,  // 68: ertext.v1.BlockedContacts.contacts:type_name -> ertext.v1.BlockedContact
+	61,  // 69: ertext.v1.RcsStatus.results:type_name -> ertext.v1.RcsCapability
+	3,   // 70: ertext.v1.GroupChanged.outcome:type_name -> ertext.v1.GroupOutcome
+	69,  // 71: ertext.v1.GroupChanged.conversation:type_name -> ertext.v1.Conversation
+	65,  // 72: ertext.v1.StickerPack.stickers:type_name -> ertext.v1.Sticker
+	66,  // 73: ertext.v1.StickerPacks.packs:type_name -> ertext.v1.StickerPack
+	4,   // 74: ertext.v1.Conversation.type:type_name -> ertext.v1.ConversationType
+	5,   // 75: ertext.v1.Conversation.status:type_name -> ertext.v1.ConversationStatus
+	68,  // 76: ertext.v1.Conversation.participants:type_name -> ertext.v1.Participant
+	6,   // 77: ertext.v1.Message.kind:type_name -> ertext.v1.MessageKind
+	7,   // 78: ertext.v1.Message.status:type_name -> ertext.v1.MessageStatus
+	71,  // 79: ertext.v1.Message.media:type_name -> ertext.v1.Media
+	70,  // 80: ertext.v1.Message.reactions:type_name -> ertext.v1.Reaction
+	8,   // 81: ertext.v1.Message.failure:type_name -> ertext.v1.MessageFailure
+	73,  // 82: ertext.v1.Message.link_preview:type_name -> ertext.v1.LinkPreview
+	23,  // 83: ertext.v1.SimCard.sim:type_name -> ertext.v1.Sim
+	76,  // 84: ertext.v1.Event.hello:type_name -> ertext.v1.Hello
+	77,  // 85: ertext.v1.Event.session_updated:type_name -> ertext.v1.SessionUpdated
+	78,  // 86: ertext.v1.Event.connection_state:type_name -> ertext.v1.ConnectionState
+	79,  // 87: ertext.v1.Event.pair_qr:type_name -> ertext.v1.PairQr
+	80,  // 88: ertext.v1.Event.pair_success:type_name -> ertext.v1.PairSuccess
+	81,  // 89: ertext.v1.Event.conversation_upserted:type_name -> ertext.v1.ConversationUpserted
+	82,  // 90: ertext.v1.Event.message_upserted:type_name -> ertext.v1.MessageUpserted
+	83,  // 91: ertext.v1.Event.message_deleted:type_name -> ertext.v1.MessageDeleted
+	85,  // 92: ertext.v1.Event.sims_updated:type_name -> ertext.v1.SimsUpdated
+	86,  // 93: ertext.v1.Event.resync_needed:type_name -> ertext.v1.ResyncNeeded
+	90,  // 94: ertext.v1.Event.pair_emoji:type_name -> ertext.v1.PairEmoji
+	84,  // 95: ertext.v1.Event.typing:type_name -> ertext.v1.Typing
+	87,  // 96: ertext.v1.Event.phone_alert:type_name -> ertext.v1.PhoneAlert
+	88,  // 97: ertext.v1.Event.rcs_settings:type_name -> ertext.v1.RcsSettings
+	9,   // 98: ertext.v1.ConnectionState.state:type_name -> ertext.v1.ConnState
+	69,  // 99: ertext.v1.ConversationUpserted.conversation:type_name -> ertext.v1.Conversation
+	72,  // 100: ertext.v1.MessageUpserted.message:type_name -> ertext.v1.Message
+	74,  // 101: ertext.v1.SimsUpdated.sims:type_name -> ertext.v1.SimCard
+	10,  // 102: ertext.v1.PhoneAlert.kind:type_name -> ertext.v1.PhoneAlertKind
+	91,  // 103: ertext.v1.StartGoogleLogin.cookies:type_name -> ertext.v1.StartGoogleLogin.CookiesEntry
+	104, // [104:104] is the sub-list for method output_type
+	104, // [104:104] is the sub-list for method input_type
+	104, // [104:104] is the sub-list for extension type_name
+	104, // [104:104] is the sub-list for extension extendee
+	0,   // [0:104] is the sub-list for field type_name
 }
 
 func init() { file_ertext_v1_ertext_proto_init() }
@@ -6183,10 +7007,16 @@ func file_ertext_v1_ertext_proto_init() {
 		(*Request_MarkUnread)(nil),
 		(*Request_DeleteMessage)(nil),
 		(*Request_SetTyping)(nil),
+		(*Request_RenameGroup)(nil),
+		(*Request_LeaveGroup)(nil),
+		(*Request_AddGroupMember)(nil),
+		(*Request_RemoveGroupMember)(nil),
+		(*Request_ListStickerPacks)(nil),
+		(*Request_DownloadSticker)(nil),
 		(*Request_ListBlockedContacts)(nil),
 		(*Request_ResendMessage)(nil),
 	}
-	file_ertext_v1_ertext_proto_msgTypes[31].OneofWrappers = []any{
+	file_ertext_v1_ertext_proto_msgTypes[37].OneofWrappers = []any{
 		(*Response_Error)(nil),
 		(*Response_Ack)(nil),
 		(*Response_Pong)(nil),
@@ -6197,9 +7027,11 @@ func file_ertext_v1_ertext_proto_init() {
 		(*Response_Contacts)(nil),
 		(*Response_RcsStatus)(nil),
 		(*Response_MediaUploaded)(nil),
+		(*Response_GroupChanged)(nil),
+		(*Response_StickerPacks)(nil),
 		(*Response_BlockedContacts)(nil),
 	}
-	file_ertext_v1_ertext_proto_msgTypes[54].OneofWrappers = []any{
+	file_ertext_v1_ertext_proto_msgTypes[64].OneofWrappers = []any{
 		(*Event_Hello)(nil),
 		(*Event_SessionUpdated)(nil),
 		(*Event_ConnectionState)(nil),
@@ -6215,14 +7047,14 @@ func file_ertext_v1_ertext_proto_init() {
 		(*Event_PhoneAlert)(nil),
 		(*Event_RcsSettings)(nil),
 	}
-	file_ertext_v1_ertext_proto_msgTypes[67].OneofWrappers = []any{}
+	file_ertext_v1_ertext_proto_msgTypes[77].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ertext_v1_ertext_proto_rawDesc), len(file_ertext_v1_ertext_proto_rawDesc)),
-			NumEnums:      10,
-			NumMessages:   71,
+			NumEnums:      11,
+			NumMessages:   81,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

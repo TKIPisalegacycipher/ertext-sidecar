@@ -2,10 +2,12 @@ package server
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gm"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
 
@@ -39,7 +41,11 @@ func TestResendMessageReportsAClientErrorWithoutRetrying(t *testing.T) {
 	h, f := connected(t)
 	f.setErr("resend", errors.New("boom"))
 	h.send(req(2, &pb.ResendMessage{MessageId: "m1", ConversationId: "c1"}))
-	require.NotNil(t, h.response(2).GetError())
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, h.response(2).GetError().GetCode())
 	require.Len(t, f.gotResend(), 1)
+	f.setErr("resend", fmt.Errorf("post: %w", gm.ErrRepeatBlocked))
+	h.send(req(3, &pb.ResendMessage{MessageId: "m1", ConversationId: "c1"}))
+	// INTERNAL reads as "unclear whether it was taken", never as a refusal.
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, h.response(3).GetError().GetCode())
 	require.NoError(t, h.close())
 }

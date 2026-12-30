@@ -8,8 +8,9 @@ import (
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
 
-// resendMessage asks the phone, exactly once, to try a failed message again. It is never repeated
-// here: a second request could send the message twice. Logs the id and outcome only.
+// resendMessage asks the phone to try a failed message again. A second request could send the
+// message twice, so this makes one client call, which posts to Google once at most. An error may
+// leave it unknown whether the request was taken. Logs the id and outcome only.
 func (s *Server) resendMessage(r *pb.ResendMessage) *pb.Response {
 	if r.GetMessageId() == "" || r.GetConversationId() == "" {
 		return errResp(badRequest("message_id and conversation_id required"))

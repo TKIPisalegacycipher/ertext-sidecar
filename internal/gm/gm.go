@@ -126,7 +126,7 @@ func NewFactory(log zerolog.Logger) Factory {
 			}
 		}
 		return &libgmClient{
-			Client: libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
+			Client: libgm.NewClient(ad, nil, libLog, mainClientSettings()),
 			dl:     exhttp.SensibleClientSettings.Compile(),
 			up:     libgm.NewClient(ad, nil, libLog, uploadSettings()),
 		}, nil

@@ -25,12 +25,19 @@ func IsCredentialError(err error) bool {
 		httpErr.Resp != nil && httpErr.Resp.StatusCode == http.StatusUnauthorized
 }
 
-// NeedsRelink reports libgm's errors for a link that keeps failing in a way only a new pairing
-// fixes: Google refuses request after request (403), or data from the phone keeps failing to
-// decrypt. mautrix-gmessages asks the user to re-link for both. They are kept apart from
-// IsCredentialError because they are inferred from repeated failures (see the server's relinkState).
-func NeedsRelink(err error) bool {
-	return errors.Is(err, libgm.ErrPairingPermissionDenied) || errors.Is(err, libgm.ErrPairingKeysRejected)
+// relinkDetail is what the user is told for libgm's errors about a link that keeps failing, "" for
+// any other error: Google refuses request after request (403), or data from the phone keeps failing
+// to decrypt. mautrix-gmessages asks the user to re-link for both. They must never be UNPAIRED:
+// libgm raises them after a few failures within seconds, which a short outage at Google could cause
+// too, and UNPAIRED makes Rust delete the session and every stored message.
+func relinkDetail(err error) string {
+	switch {
+	case errors.Is(err, libgm.ErrPairingPermissionDenied):
+		return "Google keeps refusing the link to your phone. If this continues, unpair and sign in again."
+	case errors.Is(err, libgm.ErrPairingKeysRejected):
+		return "Messages from your phone can't be decrypted. If this continues, unpair and sign in again."
+	}
+	return ""
 }
 
 // errText is err.Error(), or "" for a nil error (libgm events can carry one).
@@ -70,12 +77,9 @@ func resyncNeeded() []*pb.Event {
 	return []*pb.Event{{Body: &pb.Event_ResyncNeeded{ResyncNeeded: &pb.ResyncNeeded{}}}}
 }
 
-// State is a ConnectionState event.
-func State(s pb.ConnState, detail string) *pb.Event {
-	return &pb.Event{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}
+func state(s pb.ConnState, detail string) []*pb.Event {
+	return []*pb.Event{{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}}
 }
-
-func state(s pb.ConnState, detail string) []*pb.Event { return []*pb.Event{State(s, detail)} }
 
 func convUpserted(c *gmproto.Conversation) *pb.Event {
 	return &pb.Event{Body: &pb.Event_ConversationUpserted{ConversationUpserted: &pb.ConversationUpserted{Conversation: Conversation(c)}}}
@@ -130,6 +134,9 @@ func Event(evt any) []*pb.Event {
 	case *events.ListenRecovered:
 		return state(pb.ConnState_CONN_STATE_CONNECTED, "")
 	case *events.ListenFatalError:
+		if detail := relinkDetail(e.Error); detail != "" {
+			return state(pb.ConnState_CONN_STATE_ERROR, detail)
+		}
 		if IsCredentialError(e.Error) {
 			return state(pb.ConnState_CONN_STATE_UNPAIRED, errText(e.Error))
 		}

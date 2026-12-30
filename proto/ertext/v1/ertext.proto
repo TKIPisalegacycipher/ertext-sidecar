@@ -437,6 +437,17 @@ message Message {
   repeated Reaction reactions = 13;
   bool from_me = 14;
   MessageFailure failure = 15;
+  LinkPreview link_preview = 17; // absent when Google sent none; may come in a later update
+}
+
+// The preview Google Messages sends with a text that has a link. Untrusted: whoever wrote the
+// text may have chosen any of it, the URLs included.
+message LinkPreview {
+  string url = 1; // the link previewed
+  string title = 2;
+  string description = 3;
+  string image_url = 4;
+  string domain = 5;
 }
 
 message SimCard {

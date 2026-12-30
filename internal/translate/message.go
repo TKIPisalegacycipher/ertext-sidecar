@@ -23,6 +23,7 @@ func Message(m *gmproto.Message) *pb.Message {
 		Subject:             m.GetSubject(),
 		ReplyToId:           m.GetReplyMessage().GetMessageID(),
 		FromMe:              isOutgoing(st),
+		LinkPreview:         linkPreview(m.GetLinkPreview()),
 	}
 	var texts []string
 	for _, info := range m.GetMessageInfo() {
@@ -53,6 +54,21 @@ func Message(m *gmproto.Message) *pb.Message {
 	}
 	out.Failure = failure(out)
 	return out
+}
+
+// linkPreview passes on the preview Google sent with a text, as it came: nil when there was none, or
+// when it names no link or says nothing about it. The client decides what of it to trust.
+func linkPreview(p *gmproto.LinkPreview) *pb.LinkPreview {
+	if p.GetURL() == "" || (p.GetTitle() == "" && p.GetDescription() == "") {
+		return nil
+	}
+	return &pb.LinkPreview{
+		Url:         p.GetURL(),
+		Title:       p.GetTitle(),
+		Description: p.GetDescription(),
+		ImageUrl:    p.GetImageURL(),
+		Domain:      p.GetDomain(),
+	}
 }
 
 // isBotJSON reports the JSON of a business chat's card or suggested reply, which the phone lists as

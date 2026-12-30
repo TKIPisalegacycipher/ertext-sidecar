@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net/http"
 	"runtime/debug"
 	"time"
 
@@ -16,7 +15,6 @@ import (
 
 	"go.mau.fi/mautrix-gmessages/pkg/libgm"
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
-	"go.mau.fi/mautrix-gmessages/pkg/libgm/util"
 
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gmext"
 )
@@ -44,10 +42,13 @@ type Client interface {
 	SendMessage(ctx context.Context, req *gmproto.SendMessageRequest) (*gmproto.SendMessageResponse, error)
 	SendReaction(ctx context.Context, req *gmproto.SendReactionRequest) (*gmproto.SendReactionResponse, error)
 	MarkRead(ctx context.Context, conversationID, messageID string) error
+	SetTyping(ctx context.Context, conversationID string, typing bool, sim *gmproto.SIMPayload) error
 	UpdateConversation(ctx context.Context, req *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error)
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
+	DeleteMessage(ctx context.Context, messageID string) (*gmproto.DeleteMessageResponse, error)
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
-	ListContacts(ctx context.Context) (*gmproto.ListContactsResponse, error)
+	// ListContacts answers one page; an empty pageToken asks for the first.
+	ListContacts(ctx context.Context, pageToken string) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)
 	// GetContactRCSGroupStatus is ActionType 26, sent through libgm's internals (rcs.go).
 	GetContactRCSGroupStatus(ctx context.Context, req *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error)
@@ -55,7 +56,9 @@ type Client interface {
 	FetchBlockedContacts(ctx context.Context) (*gmext.FetchBlockedContactsResponse, error)
 	DownloadMedia(ctx context.Context, mediaID string, key []byte) (io.ReadCloser, error)
 	UploadMedia(ctx context.Context, data []byte, fileName, mime string) (*gmproto.MediaContent, error)
-	GetFullSizeImage(ctx context.Context, messageID, actionMessageID string) (*gmproto.GetFullSizeImageResponse, error)
+	// GetFullSizeImage asks the phone to upload the original. The message is nil unless the phone
+	// answered with one.
+	GetFullSizeImage(ctx context.Context, messageID, actionMessageID string) (*gmproto.Message, error)
 	GetParticipantThumbnail(ctx context.Context, participantIDs ...string) (*gmproto.GetThumbnailResponse, error)
 	GetContactThumbnail(ctx context.Context, contactIDs ...string) (*gmproto.GetThumbnailResponse, error)
 }
@@ -66,14 +69,13 @@ type Factory func(session []byte) (Client, error)
 
 type libgmClient struct {
 	*libgm.Client
-	dl *http.Client  // media downloads
 	up *libgm.Client // media uploads only (see uploadSettings); shares Client's AuthData
 }
 
-// DownloadMedia shadows libgm's so a non-2xx response is reported as one (see fetchMedia). libgm
-// builds its own HTTP client from the same settings, with no cookies or other state.
+// DownloadMedia is libgm's without the decrypted size.
 func (c *libgmClient) DownloadMedia(ctx context.Context, mediaID string, key []byte) (io.ReadCloser, error) {
-	return fetchMedia(ctx, c.dl, util.UploadMediaURL, c.AuthData, mediaID, key)
+	rc, _, err := c.Client.DownloadMedia(ctx, mediaID, key)
+	return rc, err
 }
 
 // uploadSettings are the HTTP settings for media uploads. libgm's client gives a whole request 5
@@ -93,18 +95,33 @@ func (c *libgmClient) SetPairCallback(fn func(*gmproto.PairedData)) { c.PairCall
 
 func (c *libgmClient) SetCookies(cookies map[string]string) { c.AuthData.SetCookies(cookies) }
 
-// DoGaiaPairing is libgm's DoGaiaPairing minus its tail, which fires PairSuccessful and starts a
-// background Reconnect on context.TODO(). The server disconnects the pairing client and Rust
-// reconnects from the session blob (as mautrix-gmessages' finishLogin does), so that Reconnect
-// would only race the Disconnect and could leave a long poll running. The long poll that pairing
-// needs lives on ctx, like the bridge's bgCtx.
+// DoGaiaPairing starts and finishes Google-account pairing. It doesn't reconnect: the server
+// disconnects the pairing client and Rust reconnects from the session blob (as mautrix-gmessages'
+// finishLogin does). The long poll that pairing needs lives on ctx, like the bridge's bgCtx.
+//
+// It sends no BotGuard token: only a browser can make one. When Google insists on one, pairing
+// fails with events.ErrAttestationRequired.
 func (c *libgmClient) DoGaiaPairing(ctx context.Context, emojiCallback func(string)) error {
-	emoji, ps, err := c.StartGaiaPairing(ctx, ctx)
+	return pairGaia(ctx, c.Client, emojiCallback)
+}
+
+// gaiaPairer is the part of libgm's client that pairGaia uses.
+type gaiaPairer interface {
+	StartGaiaPairing(ctx, bgCtx context.Context, token *libgm.BotGuardToken) (string, *libgm.PairingSession, error)
+	FinishGaiaPairing(ctx context.Context, ps *libgm.PairingSession) (string, error)
+	CancelGaiaPairing(ctx context.Context, ps *libgm.PairingSession) error
+}
+
+func pairGaia(ctx context.Context, c gaiaPairer, emojiCallback func(string)) error {
+	emoji, ps, err := c.StartGaiaPairing(ctx, ctx, nil)
 	if err != nil {
 		return err
 	}
 	emojiCallback(emoji)
-	_, err = c.FinishGaiaPairing(ctx, ps)
+	if _, err = c.FinishGaiaPairing(ctx, ps); err != nil {
+		// Takes the prompt off the phone when we gave up first. Does nothing if the phone answered.
+		_ = c.CancelGaiaPairing(ctx, ps)
+	}
 	return err
 }
 
@@ -127,7 +144,6 @@ func NewFactory(log zerolog.Logger) Factory {
 		}
 		return &libgmClient{
 			Client: libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
-			dl:     exhttp.SensibleClientSettings.Compile(),
 			up:     libgm.NewClient(ad, nil, libLog, uploadSettings()),
 		}, nil
 	}

@@ -42,15 +42,35 @@ func TestGetOrCreateConversationGroupTakesTheRCSOffer(t *testing.T) {
 			Status: gmproto.GetOrCreateConversationResponse_SUCCESS, Conversation: gmConversation("g1"),
 		},
 	)
-	h.send(req(2, &pb.GetOrCreateConversation{Numbers: []string{"+15550100", "+15550101"}, AllowRcsGroup: true}))
+	h.send(req(2, &pb.GetOrCreateConversation{
+		Numbers: []string{"+15550100", "+15550101"}, AllowRcsGroup: true, RcsGroupName: " Hikers ",
+	}))
 	require.Equal(t, "g1", h.response(2).GetConversationCreated().GetConversation().GetId())
 	reqs := f.gotCreate()
 	require.Len(t, reqs, 2, "CREATE_RCS: asked again")
 	require.Nil(t, reqs[0].CreateRCSGroup)
 	require.True(t, reqs[1].GetCreateRCSGroup())
+	require.Nil(t, reqs[0].RCSGroupName, "the name goes only with the create")
+	require.NotNil(t, reqs[1].RCSGroupName)
+	require.Equal(t, "Hikers", reqs[1].GetRCSGroupName(), "trimmed")
+	require.Len(t, reqs[1].GetNumbers(), 2)
+	require.NoError(t, h.close())
+}
+
+func TestGetOrCreateConversationGroupWithoutAName(t *testing.T) {
+	h, f := connected(t)
+	f.setCreate(
+		&gmproto.GetOrCreateConversationResponse{Status: gmproto.GetOrCreateConversationResponse_CREATE_RCS},
+		&gmproto.GetOrCreateConversationResponse{
+			Status: gmproto.GetOrCreateConversationResponse_SUCCESS, Conversation: gmConversation("g1"),
+		},
+	)
+	h.send(req(2, &pb.GetOrCreateConversation{Numbers: []string{"+15550100", "+15550101"}, AllowRcsGroup: true}))
+	require.NotNil(t, h.response(2).GetConversationCreated())
+	reqs := f.gotCreate()
+	require.Len(t, reqs, 2)
 	require.NotNil(t, reqs[1].RCSGroupName)
 	require.Equal(t, "", reqs[1].GetRCSGroupName())
-	require.Len(t, reqs[1].GetNumbers(), 2)
 	require.NoError(t, h.close())
 }
 

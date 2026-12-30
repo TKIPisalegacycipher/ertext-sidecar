@@ -74,10 +74,21 @@ type fakeClient struct {
 
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
+	rcsErr      error                                      // for a request to create an RCS group
 	contacts    *gmproto.ListContactsResponse
 	pages       func(token string) (*gmproto.ListContactsResponse, error) // when set, instead of contacts
 	pageTokens  []string                                                  // the tokens asked for
 	topContacts *gmproto.ListTopContactsResponse
+
+	leaveReq   *gmproto.LeaveRCSGroupRequest
+	leaveResp  *gmproto.LeaveRCSGroupResponse
+	addReq     *gmproto.AddParticipantToRCSGroupRequest
+	addResp    *gmproto.AddParticipantToRCSGroupResponse
+	removeReq  *gmproto.RemoveParticipantFromRCSGroupRequest
+	removeResp *gmproto.RemoveParticipantFromRCSGroupResponse
+	getConvID  string
+	conv       *gmproto.Conversation
+	convHangs  bool // GetConversation blocks until its context ends
 
 	rcsReqs []*gmext.GetContactRcsGroupStatusRequest
 	rcs     map[string]*gmext.GetContactRcsGroupStatusResponse // by number; missing: an error
@@ -259,8 +270,12 @@ func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOr
 			f.createResps = f.createResps[1:]
 		}
 	}
+	rcsErr := f.rcsErr
 	f.mu.Unlock()
-	return resp, f.record("create")
+	if err := f.record("create"); err != nil || !r.GetCreateRCSGroup() {
+		return resp, err
+	}
+	return resp, rcsErr
 }
 func (f *fakeClient) ListContacts(_ context.Context, token string) (*gmproto.ListContactsResponse, error) {
 	f.mu.Lock()
@@ -322,6 +337,69 @@ func (f *fakeClient) UpdateConversation(_ context.Context, r *gmproto.UpdateConv
 	resp := f.updateResp
 	f.mu.Unlock()
 	return resp, f.record("update")
+}
+func (f *fakeClient) LeaveRCSGroup(_ context.Context, r *gmproto.LeaveRCSGroupRequest) (*gmproto.LeaveRCSGroupResponse, error) {
+	f.mu.Lock()
+	f.leaveReq = r
+	resp := f.leaveResp
+	f.mu.Unlock()
+	return resp, f.record("leave")
+}
+func (f *fakeClient) AddParticipantToRCSGroup(_ context.Context, r *gmproto.AddParticipantToRCSGroupRequest) (*gmproto.AddParticipantToRCSGroupResponse, error) {
+	f.mu.Lock()
+	f.addReq = r
+	resp := f.addResp
+	f.mu.Unlock()
+	return resp, f.record("add")
+}
+func (f *fakeClient) RemoveParticipantFromRCSGroup(_ context.Context, r *gmproto.RemoveParticipantFromRCSGroupRequest) (*gmproto.RemoveParticipantFromRCSGroupResponse, error) {
+	f.mu.Lock()
+	f.removeReq = r
+	resp := f.removeResp
+	f.mu.Unlock()
+	return resp, f.record("remove")
+}
+func (f *fakeClient) GetConversation(ctx context.Context, id string) (*gmproto.Conversation, error) {
+	f.mu.Lock()
+	f.getConvID = id
+	resp, hangs := f.conv, f.convHangs
+	f.mu.Unlock()
+	if hangs {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	return resp, f.record("getconversation")
+}
+func (f *fakeClient) setGroup(leave *gmproto.LeaveRCSGroupResponse, add *gmproto.AddParticipantToRCSGroupResponse,
+	remove *gmproto.RemoveParticipantFromRCSGroupResponse, conv *gmproto.Conversation) {
+	f.mu.Lock()
+	f.leaveResp, f.addResp, f.removeResp, f.conv = leave, add, remove, conv
+	f.mu.Unlock()
+}
+func (f *fakeClient) setErr(call string, err error) {
+	f.mu.Lock()
+	f.err[call] = err
+	f.mu.Unlock()
+}
+func (f *fakeClient) gotLeave() *gmproto.LeaveRCSGroupRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.leaveReq
+}
+func (f *fakeClient) gotAdd() *gmproto.AddParticipantToRCSGroupRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.addReq
+}
+func (f *fakeClient) gotRemove() *gmproto.RemoveParticipantFromRCSGroupRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.removeReq
+}
+func (f *fakeClient) gotConversationID() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.getConvID
 }
 func (f *fakeClient) DeleteConversation(_ context.Context, c, phone string) error {
 	f.mu.Lock()
@@ -427,12 +505,15 @@ type harness struct {
 	events []*pb.Event
 }
 
-func start(t *testing.T, f gm.Factory) *harness {
+func start(t *testing.T, f gm.Factory, opts ...func(*Server)) *harness {
 	t.Helper()
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
 	srv := New(f, zerolog.Nop(), "test", "libgm-test")
 	srv.PairSettle = 0
+	for _, o := range opts {
+		o(srv)
+	}
 	h := &harness{t: t, in: inW, envs: make(chan *pb.Envelope, 64), done: make(chan error, 1)}
 	go func() {
 		err := srv.Run(context.Background(), inR, outW)

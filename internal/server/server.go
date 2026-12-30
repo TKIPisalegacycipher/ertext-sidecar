@@ -26,6 +26,9 @@ const (
 	requestTimeout  = 2 * time.Minute
 	downloadTimeout = 10 * time.Minute
 	uploadTimeout   = 10 * time.Minute
+	// reReadTimeout bounds reading a group again after an add: the add has already happened, so its
+	// answer mustn't wait out requestTimeout on a read that hangs.
+	reReadTimeout = 10 * time.Second
 )
 
 type Server struct {
@@ -37,6 +40,8 @@ type Server struct {
 	// PairSettle is how long to wait after pairing before reporting success, so the phone saves
 	// the pairing first (mautrix-gmessages waits 2 s for the same reason).
 	PairSettle time.Duration
+	// ReReadTimeout is reReadTimeout; tests shorten it.
+	ReReadTimeout time.Duration
 
 	ctx        context.Context // work context: canceled at shutdown; libgm long-poll lives on it
 	out        chan *pb.Envelope
@@ -56,7 +61,8 @@ type Server struct {
 }
 
 func New(f gm.Factory, log zerolog.Logger, sidecarVersion, libgmVersion string) *Server {
-	return &Server{newClient: f, log: log, sidecarVersion: sidecarVersion, libgmVersion: libgmVersion, PairSettle: 2 * time.Second}
+	return &Server{newClient: f, log: log, sidecarVersion: sidecarVersion, libgmVersion: libgmVersion, PairSettle: 2 * time.Second,
+		ReReadTimeout: reReadTimeout}
 }
 
 // Run serves until r reaches EOF (nil), ctx is canceled (nil), a frame can't be decoded, or w

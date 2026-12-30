@@ -96,6 +96,7 @@ func TestCursorAndFolder(t *testing.T) {
 	require.Equal(t, gmproto.ListConversationsRequest_INBOX, translate.Folder(pb.Folder_FOLDER_UNSPECIFIED))
 	require.Equal(t, gmproto.ListConversationsRequest_INBOX, translate.Folder(pb.Folder_FOLDER_INBOX))
 	require.Equal(t, gmproto.ListConversationsRequest_ARCHIVE, translate.Folder(pb.Folder_FOLDER_ARCHIVE))
+	require.Equal(t, gmproto.ListConversationsRequest_SPAM_BLOCKED, translate.Folder(pb.Folder_FOLDER_SPAM_BLOCKED))
 }
 
 func TestSims(t *testing.T) {

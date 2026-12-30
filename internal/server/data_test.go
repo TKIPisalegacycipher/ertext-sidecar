@@ -147,6 +147,43 @@ func TestArchiveConversation(t *testing.T) {
 	require.NoError(t, h.close())
 }
 
+func TestSetConversationBlocked(t *testing.T) {
+	h, f := connected(t)
+	cases := []struct {
+		req    *pb.SetConversationBlocked
+		action gmproto.ConversationActionStatus
+		field5 bool
+	}{
+		{&pb.SetConversationBlocked{ConversationId: "c1", Blocked: true, Number: "+15550100"}, 7, true},
+		{&pb.SetConversationBlocked{ConversationId: "c1", Blocked: true, ReportSpam: true, Number: "+15550100"}, 8, true},
+		{&pb.SetConversationBlocked{ConversationId: "c1", Number: "+15550100"}, 2, false},
+		{&pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, 7, true},
+	}
+	for i, c := range cases {
+		id := uint64(i + 2)
+		h.send(req(id, c.req))
+		require.NotNil(t, h.response(id).GetAck())
+		got := f.gotUpdate()
+		require.Equal(t, c.action, got.GetAction())
+		require.Equal(t, "c1", got.GetConversationID())
+		require.Equal(t, "c1", got.GetDeleteData().GetConversationID())
+		require.Equal(t, c.req.GetNumber() != "", got.GetDeleteData().Phone != nil)
+		require.Equal(t, c.req.GetNumber(), got.GetDeleteData().GetPhone())
+		require.Equal(t, c.field5, got.GetAction5() != nil)
+		require.Equal(t, c.field5, got.GetAction5().GetField2())
+	}
+
+	h.send(req(10, &pb.SetConversationBlocked{Blocked: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(10).GetError().GetCode())
+	h.send(req(11, &pb.SetConversationBlocked{ConversationId: "c1", ReportSpam: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(11).GetError().GetCode())
+
+	f.setUpdate(&gmproto.UpdateConversationResponse{Success: false})
+	h.send(req(12, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(12).GetError().GetCode())
+	require.NoError(t, h.close())
+}
+
 func TestDeleteConversation(t *testing.T) {
 	h, f := connected(t)
 	h.send(req(2, &pb.DeleteConversation{ConversationId: "c1"}))

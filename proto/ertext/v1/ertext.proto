@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    SetConversationBlocked set_conversation_blocked = 33;
     SetTyping set_typing = 36;
   }
 }
@@ -61,6 +62,7 @@ enum Folder {
   FOLDER_UNSPECIFIED = 0; // treated as INBOX
   FOLDER_INBOX = 1;
   FOLDER_ARCHIVE = 2;
+  FOLDER_SPAM_BLOCKED = 3; // spam and blocked conversations
 }
 
 message Cursor {
@@ -142,6 +144,16 @@ message RequestFullMedia {
 message ArchiveConversation {
   string conversation_id = 1;
   bool archived = 2;
+}
+
+// Blocks (blocked = true) or unblocks a 1:1 conversation's other person on the phone. With
+// report_spam, which needs blocked, it also reports them to Google as spam. Acks once the phone
+// accepted it. Mirrors mautrix-gmessages.
+message SetConversationBlocked {
+  string conversation_id = 1;
+  bool blocked = 2;
+  bool report_spam = 3;
+  string number = 4; // the other person's, as Participant has it; empty when unknown
 }
 
 // Tells the conversation that we started (typing = true) or stopped typing. RCS only: the caller

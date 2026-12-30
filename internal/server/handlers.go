@@ -54,6 +54,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.setTyping(b.SetTyping)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
+	case *pb.Request_SetConversationBlocked:
+		return s.setConversationBlocked(b.SetConversationBlocked)
 	case *pb.Request_DeleteConversation:
 		return s.deleteConversation(b.DeleteConversation)
 	case *pb.Request_GetOrCreateConversation:
@@ -441,6 +443,45 @@ func (s *Server) archiveConversation(r *pb.ArchiveConversation) *pb.Response {
 		}
 		if !resp.GetSuccess() {
 			return errResp(fmt.Errorf("%w: archive rejected", errSendFailed))
+		}
+		return ack()
+	})
+}
+
+// setConversationBlocked blocks (and reports) or unblocks a conversation the way mautrix-gmessages'
+// HandleMatrixBlockUser does: the action, the conversation reference with the phone number when
+// it is known, and, for a block, field 5. A rejected update comes back as SEND_FAILED.
+func (s *Server) setConversationBlocked(r *pb.SetConversationBlocked) *pb.Response {
+	id := r.GetConversationId()
+	switch {
+	case id == "":
+		return errResp(badRequest("conversation_id required"))
+	case r.GetReportSpam() && !r.GetBlocked():
+		return errResp(badRequest("report_spam needs blocked"))
+	}
+	ref := &gmproto.DeleteConversationData{ConversationID: id}
+	if number := r.GetNumber(); number != "" {
+		ref.Phone = &number
+	}
+	update := &gmproto.UpdateConversationRequest{
+		Action:         gmproto.ConversationActionStatus_UNBLOCK,
+		ConversationID: id,
+		Data:           &gmproto.UpdateConversationRequest_DeleteData{DeleteData: ref},
+	}
+	if r.GetBlocked() {
+		update.Action = gmproto.ConversationActionStatus_BLOCK
+		if r.GetReportSpam() {
+			update.Action = gmproto.ConversationActionStatus_BLOCK_AND_REPORT
+		}
+		update.Action5 = &gmproto.ConversationAction5{Field2: true}
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		resp, err := c.UpdateConversation(ctx, update)
+		if err != nil {
+			return errResp(err)
+		}
+		if !resp.GetSuccess() {
+			return errResp(fmt.Errorf("%w: block rejected", errSendFailed))
 		}
 		return ack()
 	})

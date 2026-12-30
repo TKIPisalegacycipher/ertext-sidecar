@@ -50,7 +50,7 @@ func TestEventConnectionStates(t *testing.T) {
 
 func TestEventIgnored(t *testing.T) {
 	require.Nil(t, translate.Event(&events.PingFailed{Error: errors.New("timeout"), ErrorCount: 3}))
-	require.Nil(t, translate.Event(&gmproto.UserAlertEvent{AlertType: gmproto.AlertType_MOBILE_BATTERY_LOW}))
+	require.Nil(t, translate.Event(&gmproto.UserAlertEvent{AlertType: gmproto.AlertType_CONTACTS_REFRESH_STARTED}))
 	require.Nil(t, translate.Event(&gmproto.TypingData{}))
 	require.Nil(t, translate.Event("something unknown"))
 }
@@ -93,6 +93,49 @@ func TestEventSimsAndResync(t *testing.T) {
 	require.Equal(t, "p-me", sims[0].GetSimsUpdated().GetSims()[0].GetParticipantId())
 	resync := translate.Event(&events.NoDataReceived{})
 	require.NotNil(t, resync[0].GetResyncNeeded())
+}
+
+func TestEventPhoneAlerts(t *testing.T) {
+	for in, want := range map[gmproto.AlertType]pb.PhoneAlertKind{
+		gmproto.AlertType_MOBILE_BATTERY_LOW:      pb.PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_LOW,
+		gmproto.AlertType_MOBILE_BATTERY_RESTORED: pb.PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_RESTORED,
+		gmproto.AlertType_MOBILE_WIFI_CONNECTION:  pb.PhoneAlertKind_PHONE_ALERT_KIND_WIFI,
+		gmproto.AlertType_MOBILE_DATA_CONNECTION:  pb.PhoneAlertKind_PHONE_ALERT_KIND_MOBILE_DATA,
+		gmproto.AlertType_RCS_CONNECTION:          pb.PhoneAlertKind_PHONE_ALERT_KIND_RCS_CONNECTED,
+	} {
+		evts := translate.Event(&gmproto.UserAlertEvent{AlertType: in})
+		require.Len(t, evts, 1, in.String())
+		require.NotNil(t, evts[0].GetPhoneAlert(), in.String())
+		require.Equal(t, want, evts[0].GetPhoneAlert().GetKind(), in.String())
+	}
+}
+
+func TestEventRcsSettings(t *testing.T) {
+	no := false
+	evts := translate.Event(&gmproto.Settings{
+		SIMCards: []*gmproto.SIMCard{{}},
+		RCSSettings: &gmproto.RCSSettings{
+			IsEnabled: true, ShowTypingIndicators: true, IsDefaultSMSApp: &no,
+		},
+	})
+	require.Len(t, evts, 2)
+	require.NotNil(t, evts[0].GetSimsUpdated())
+	got := evts[1].GetRcsSettings()
+	require.NotNil(t, got)
+	require.True(t, got.GetEnabled())
+	require.False(t, got.GetSendReadReceipts())
+	require.True(t, got.GetShowTypingIndicators())
+	require.NotNil(t, got.DefaultSmsApp)
+	require.False(t, got.GetDefaultSmsApp())
+
+	// Not said is not "no".
+	evts = translate.Event(&gmproto.Settings{RCSSettings: &gmproto.RCSSettings{SendReadReceipts: true}})
+	require.Len(t, evts, 2)
+	require.Nil(t, evts[1].GetRcsSettings().DefaultSmsApp)
+	require.True(t, evts[1].GetRcsSettings().GetSendReadReceipts())
+
+	// A settings event without RCS settings says nothing about them.
+	require.Len(t, translate.Event(&gmproto.Settings{}), 1)
 }
 
 func TestIsCredentialError(t *testing.T) {

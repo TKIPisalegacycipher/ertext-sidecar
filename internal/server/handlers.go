@@ -50,6 +50,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.sendReaction(b.SendReaction)
 	case *pb.Request_MarkRead:
 		return s.markRead(b.MarkRead)
+	case *pb.Request_SetTyping:
+		return s.setTyping(b.SetTyping)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_DeleteConversation:
@@ -420,6 +422,16 @@ func (s *Server) markRead(r *pb.MarkRead) *pb.Response {
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		return ackOr(c.MarkRead(ctx, r.GetConversationId(), r.GetMessageId()))
+	})
+}
+
+// setTyping tells the conversation we started or stopped typing. libgm doesn't wait for the phone.
+func (s *Server) setTyping(r *pb.SetTyping) *pb.Response {
+	if r.GetConversationId() == "" {
+		return errResp(badRequest("conversation_id required"))
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		return ackOr(c.SetTyping(ctx, r.GetConversationId(), r.GetTyping(), translate.SIMPayload(r.GetSim())))
 	})
 }
 

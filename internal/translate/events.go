@@ -86,7 +86,7 @@ func convUpserted(c *gmproto.Conversation) *pb.Event {
 }
 
 // Event converts one libgm event into zero or more protocol events. Anything Ertext doesn't use
-// (typing, other alerts, account changes...) returns nil.
+// (other alerts, account changes...) returns nil.
 func Event(evt any) []*pb.Event {
 	switch e := evt.(type) {
 	case *events.ClientReady:
@@ -108,6 +108,14 @@ func Event(evt any) []*pb.Event {
 		}
 		return []*pb.Event{{Body: &pb.Event_MessageUpserted{MessageUpserted: &pb.MessageUpserted{
 			Message: Message(e.Message), IsOld: e.IsOld,
+		}}}}
+	case *gmproto.TypingData:
+		if e.GetConversationID() == "" {
+			return nil
+		}
+		return []*pb.Event{{Body: &pb.Event_Typing{Typing: &pb.Typing{
+			ConversationId: e.GetConversationID(), Number: e.GetUser().GetNumber(),
+			Typing: e.GetType() == gmproto.TypingTypes_STARTED_TYPING,
 		}}}}
 	case *gmproto.Settings:
 		out := []*pb.Event{{Body: &pb.Event_SimsUpdated{SimsUpdated: Sims(e)}}}

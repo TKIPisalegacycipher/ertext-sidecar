@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    SetTyping set_typing = 36;
   }
 }
 
@@ -141,6 +142,15 @@ message RequestFullMedia {
 message ArchiveConversation {
   string conversation_id = 1;
   bool archived = 2;
+}
+
+// Tells the conversation that we started (typing = true) or stopped typing. RCS only: the caller
+// decides whether to ask. Acks once Google took it; the phone never answers, so an Ack says nothing
+// about the link to it.
+message SetTyping {
+  string conversation_id = 1;
+  bool typing = 2;
+  Sim sim = 3;
 }
 
 // Deletes a conversation (and its messages) on the phone. Acks once the phone accepted it.
@@ -403,6 +413,7 @@ message Event {
     SimsUpdated sims_updated = 9;
     ResyncNeeded resync_needed = 10;
     PairEmoji pair_emoji = 11;
+    Typing typing = 12;
     PhoneAlert phone_alert = 13;
     RcsSettings rcs_settings = 14;
   }
@@ -454,6 +465,14 @@ message MessageUpserted {
 message MessageDeleted {
   string conversation_id = 1;
   string message_id = 2;
+}
+
+// Someone started (typing = true) or stopped typing. The phone names them by number, not by
+// participant id. "Stopped" may never come, so let it expire. Never log the number.
+message Typing {
+  string conversation_id = 1;
+  string number = 2;
+  bool typing = 3;
 }
 
 message SimsUpdated {

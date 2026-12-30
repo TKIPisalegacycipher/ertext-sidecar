@@ -42,6 +42,7 @@ type Client interface {
 	SendMessage(ctx context.Context, req *gmproto.SendMessageRequest) (*gmproto.SendMessageResponse, error)
 	SendReaction(ctx context.Context, req *gmproto.SendReactionRequest) (*gmproto.SendReactionResponse, error)
 	MarkRead(ctx context.Context, conversationID, messageID string) error
+	SetTyping(ctx context.Context, conversationID string, typing bool, sim *gmproto.SIMPayload) error
 	UpdateConversation(ctx context.Context, req *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error)
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)

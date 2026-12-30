@@ -90,6 +90,36 @@ func TestMarkRead(t *testing.T) {
 	require.NoError(t, h.close())
 }
 
+func TestSetTyping(t *testing.T) {
+	h, f := connected(t)
+	h.send(req(2, &pb.SetTyping{ConversationId: "c1", Typing: true, Sim: &pb.Sim{SimNumber: 2, PayloadKind: 1}}))
+	require.NotNil(t, h.response(2).GetAck())
+	got := f.gotTyping()
+	require.Equal(t, []any{"c1", true}, got[:2])
+	sim := got[2].(*gmproto.SIMPayload)
+	require.EqualValues(t, 2, sim.GetSIMNumber())
+	require.EqualValues(t, 1, sim.GetTwo())
+
+	h.send(req(3, &pb.SetTyping{ConversationId: "c1"}))
+	require.NotNil(t, h.response(3).GetAck())
+	require.Equal(t, []any{"c1", false, (*gmproto.SIMPayload)(nil)}, f.gotTyping())
+	require.NoError(t, h.close())
+}
+
+func TestSetTypingErrors(t *testing.T) {
+	h, f := connected(t)
+	h.send(req(2, &pb.SetTyping{Typing: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(2).GetError().GetCode())
+	require.NotContains(t, f.Calls(), "typing")
+
+	f.mu.Lock()
+	f.err["typing"] = errors.New("google said no")
+	f.mu.Unlock()
+	h.send(req(3, &pb.SetTyping{ConversationId: "c1", Typing: true}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, h.response(3).GetError().GetCode())
+	require.NoError(t, h.close())
+}
+
 func TestArchiveConversation(t *testing.T) {
 	h, f := connected(t)
 	h.send(req(2, &pb.ArchiveConversation{ConversationId: "c1", Archived: true}))

@@ -138,6 +138,22 @@ func TestEventRcsSettings(t *testing.T) {
 	require.Len(t, translate.Event(&gmproto.Settings{}), 1)
 }
 
+func TestTyping(t *testing.T) {
+	for _, tc := range []struct {
+		kind gmproto.TypingTypes
+		want bool
+	}{{gmproto.TypingTypes_STARTED_TYPING, true}, {gmproto.TypingTypes_STOPPED_TYPING, false}} {
+		out := translate.Event(&gmproto.TypingData{
+			ConversationID: "c1", User: &gmproto.User{Number: "+15550100"}, Type: tc.kind,
+		})
+		require.Len(t, out, 1)
+		got := out[0].GetTyping()
+		require.Equal(t, "c1", got.GetConversationId())
+		require.Equal(t, "+15550100", got.GetNumber())
+		require.Equal(t, tc.want, got.GetTyping())
+	}
+}
+
 func TestIsCredentialError(t *testing.T) {
 	require.True(t, translate.IsCredentialError(fmt.Errorf("wrap: %w", events.ErrInvalidCredentials)))
 	require.True(t, translate.IsCredentialError(events.ErrRequestedEntityNotFound))

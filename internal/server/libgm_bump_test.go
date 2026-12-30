@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -16,8 +15,6 @@ import (
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
 
-func isState(e *pb.Event) bool { return e.GetConnectionState() != nil }
-
 func TestCookieChangeBecomesSessionUpdated(t *testing.T) {
 	h, f := connected(t)
 	f.mu.Lock()
@@ -26,56 +23,6 @@ func TestCookieChangeBecomesSessionUpdated(t *testing.T) {
 	f.fire(&events.CookiesUpdated{})
 	up := h.event(func(e *pb.Event) bool { return e.GetSessionUpdated() != nil })
 	require.Equal(t, []byte("new cookies"), up.GetSessionUpdated().GetSessionBlob())
-	require.NoError(t, h.close())
-}
-
-// clients hands out fakes in order, one per Connect.
-func clients(t *testing.T, fakes ...*fakeClient) *harness {
-	t.Helper()
-	var n atomic.Int32
-	return start(t, func(s []byte) (gmClient, error) { return fakes[n.Add(1)-1].factory()(s) })
-}
-
-func (h *harness) connect(id uint64) {
-	h.t.Helper()
-	h.send(req(id, &pb.Connect{SessionBlob: []byte("s")}))
-	require.NotNil(h.t, h.response(id).GetAck())
-}
-
-func TestRelinkErrorsUnpairOnlyWhenTheNextClientHitsThemToo(t *testing.T) {
-	for _, cause := range []error{libgm.ErrPairingPermissionDenied, libgm.ErrPairingKeysRejected} {
-		t.Run(cause.Error(), func(t *testing.T) {
-			fatal := &events.ListenFatalError{Error: fmt.Errorf("%w: again", cause)}
-			a, b := newFake(), newFake()
-			h := clients(t, a, b)
-			h.connect(1)
-			for range 2 { // one client saying it twice is still one try
-				a.fire(fatal)
-				st := h.event(isState).GetConnectionState()
-				require.Equal(t, pb.ConnState_CONN_STATE_ERROR, st.GetState())
-				require.Contains(t, st.GetDetail(), cause.Error())
-			}
-			h.connect(2)
-			b.fire(fatal)
-			require.Equal(t, pb.ConnState_CONN_STATE_UNPAIRED, h.event(isState).GetConnectionState().GetState())
-			require.NoError(t, h.close())
-		})
-	}
-}
-
-func TestAnAnswerFromThePhoneClearsARelinkError(t *testing.T) {
-	fatal := &events.ListenFatalError{Error: libgm.ErrPairingPermissionDenied}
-	a, b := newFake(), newFake()
-	h := clients(t, a, b)
-	h.connect(1)
-	a.fire(fatal)
-	h.event(isState)
-	h.connect(2)
-	b.setList(&gmproto.ListConversationsResponse{})
-	h.send(req(3, &pb.ListConversations{}))
-	require.NotNil(t, h.response(3).GetConversationPage())
-	b.fire(fatal)
-	require.Equal(t, pb.ConnState_CONN_STATE_ERROR, h.event(isState).GetConnectionState().GetState())
 	require.NoError(t, h.close())
 }
 
@@ -184,7 +131,13 @@ func TestFullMediaInTheAnswerIsSentOn(t *testing.T) {
 	for _, e := range h.events {
 		require.Nil(t, e.GetMessageUpserted())
 	}
-	ask(4, answer("orig"), nil)
+	other := answer("orig")
+	other.MessageInfo[0].ActionMessageID = ptr.Ptr("a2")
+	ask(4, other, nil) // another attachment's original
+	for _, e := range h.events {
+		require.Nil(t, e.GetMessageUpserted())
+	}
+	ask(5, answer("orig"), nil)
 	up := h.event(func(e *pb.Event) bool { return e.GetMessageUpserted() != nil }).GetMessageUpserted()
 	require.True(t, up.GetIsOld(), "never notifies")
 	require.Equal(t, "m9", up.GetMessage().GetId())

@@ -1796,7 +1796,7 @@ func (x *MarkRead) GetMessageId() string {
 }
 
 // Marks a conversation unread on the phone, as Google Messages' "Mark as unread" does. Acks once
-// the phone accepted it; the phone then reports it with marked_unread. MarkRead clears the mark.
+// the phone accepted it; the phone then reports it with marked_unread_ts_us. MarkRead clears the mark.
 type MarkUnread struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
@@ -3278,10 +3278,11 @@ type Conversation struct {
 	SnippetSender     string                 `protobuf:"bytes,15,opt,name=snippet_sender,json=snippetSender,proto3" json:"snippet_sender,omitempty"`
 	AvatarHexColor    string                 `protobuf:"bytes,16,opt,name=avatar_hex_color,json=avatarHexColor,proto3" json:"avatar_hex_color,omitempty"`
 	GroupAvatarUrl    string                 `protobuf:"bytes,17,opt,name=group_avatar_url,json=groupAvatarUrl,proto3" json:"group_avatar_url,omitempty"`
-	// Marked unread by hand, with no newer message since; unread is then true too.
-	MarkedUnread  bool `protobuf:"varint,18,opt,name=marked_unread,json=markedUnread,proto3" json:"marked_unread,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// When it was marked unread by hand, with no newer message since (unread is then true too);
+	// 0: not marked. The same value again is the same mark.
+	MarkedUnreadTsUs int64 `protobuf:"varint,18,opt,name=marked_unread_ts_us,json=markedUnreadTsUs,proto3" json:"marked_unread_ts_us,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Conversation) Reset() {
@@ -3433,11 +3434,11 @@ func (x *Conversation) GetGroupAvatarUrl() string {
 	return ""
 }
 
-func (x *Conversation) GetMarkedUnread() bool {
+func (x *Conversation) GetMarkedUnreadTsUs() int64 {
 	if x != nil {
-		return x.MarkedUnread
+		return x.MarkedUnreadTsUs
 	}
-	return false
+	return 0
 }
 
 type Reaction struct {
@@ -4816,7 +4817,7 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\n" +
 	"contact_id\x18\a \x01(\tR\tcontactId\x12\x1d\n" +
 	"\n" +
-	"is_visible\x18\b \x01(\bR\tisVisible\"\xa9\x05\n" +
+	"is_visible\x18\b \x01(\bR\tisVisible\"\xb3\x05\n" +
 	"\fConversation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
@@ -4835,8 +4836,8 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x0fsnippet_from_me\x18\x0e \x01(\bR\rsnippetFromMe\x12%\n" +
 	"\x0esnippet_sender\x18\x0f \x01(\tR\rsnippetSender\x12(\n" +
 	"\x10avatar_hex_color\x18\x10 \x01(\tR\x0eavatarHexColor\x12(\n" +
-	"\x10group_avatar_url\x18\x11 \x01(\tR\x0egroupAvatarUrl\x12#\n" +
-	"\rmarked_unread\x18\x12 \x01(\bR\fmarkedUnread\"I\n" +
+	"\x10group_avatar_url\x18\x11 \x01(\tR\x0egroupAvatarUrl\x12-\n" +
+	"\x13marked_unread_ts_us\x18\x12 \x01(\x03R\x10markedUnreadTsUs\"I\n" +
 	"\bReaction\x12\x14\n" +
 	"\x05emoji\x18\x01 \x01(\tR\x05emoji\x12'\n" +
 	"\x0fparticipant_ids\x18\x02 \x03(\tR\x0eparticipantIds\"\xa1\x02\n" +

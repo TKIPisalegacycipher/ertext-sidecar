@@ -125,7 +125,7 @@ message MarkRead {
 }
 
 // Marks a conversation unread on the phone, as Google Messages' "Mark as unread" does. Acks once
-// the phone accepted it; the phone then reports it with marked_unread. MarkRead clears the mark.
+// the phone accepted it; the phone then reports it with marked_unread_ts_us. MarkRead clears the mark.
 message MarkUnread {
   string conversation_id = 1;
 }
@@ -328,8 +328,9 @@ message Conversation {
   string snippet_sender = 15;
   string avatar_hex_color = 16;
   string group_avatar_url = 17;
-  // Marked unread by hand, with no newer message since; unread is then true too.
-  bool marked_unread = 18;
+  // When it was marked unread by hand, with no newer message since (unread is then true too);
+  // 0: not marked. The same value again is the same mark.
+  int64 marked_unread_ts_us = 18;
 }
 
 enum MessageKind {

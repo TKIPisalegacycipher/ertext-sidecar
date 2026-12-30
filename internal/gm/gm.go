@@ -38,6 +38,7 @@ type Client interface {
 	Unpair(ctx context.Context) error
 	SetActiveSession(ctx context.Context) error
 	ListConversations(ctx context.Context, req *gmproto.ListConversationsRequest) (*gmproto.ListConversationsResponse, error)
+	GetConversation(ctx context.Context, conversationID string) (*gmproto.Conversation, error)
 	FetchMessages(ctx context.Context, conversationID string, count int64, cursor *gmproto.Cursor) (*gmproto.ListMessagesResponse, error)
 	SendMessage(ctx context.Context, req *gmproto.SendMessageRequest) (*gmproto.SendMessageResponse, error)
 	SendReaction(ctx context.Context, req *gmproto.SendReactionRequest) (*gmproto.SendReactionResponse, error)

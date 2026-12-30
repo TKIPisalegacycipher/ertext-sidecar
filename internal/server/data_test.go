@@ -149,38 +149,58 @@ func TestArchiveConversation(t *testing.T) {
 
 func TestSetConversationBlocked(t *testing.T) {
 	h, f := connected(t)
+	person := func(number string, me, visible bool) *gmproto.Participant {
+		return &gmproto.Participant{ID: &gmproto.SmallInfo{Number: number}, FormattedNumber: "formatted", IsMe: me, IsVisible: visible}
+	}
+	known := &gmproto.Conversation{ConversationID: "c1", Participants: []*gmproto.Participant{
+		person("+15550199", true, true), person("+15550198", false, false), person("+15550100", false, true),
+	}}
+	unknown := &gmproto.Conversation{ConversationID: "c1"}
 	cases := []struct {
+		conv   *gmproto.Conversation
 		req    *pb.SetConversationBlocked
 		action gmproto.ConversationActionStatus
-		field5 bool
+		number string
 	}{
-		{&pb.SetConversationBlocked{ConversationId: "c1", Blocked: true, Number: "+15550100"}, 7, true},
-		{&pb.SetConversationBlocked{ConversationId: "c1", Blocked: true, ReportSpam: true, Number: "+15550100"}, 8, true},
-		{&pb.SetConversationBlocked{ConversationId: "c1", Number: "+15550100"}, 2, false},
-		{&pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, 7, true},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, 7, "+15550100"},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true, ReportSpam: true}, 8, "+15550100"},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1"}, 2, "+15550100"},
+		{unknown, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, 7, ""},
 	}
-	for i, c := range cases {
-		id := uint64(i + 2)
+	id := uint64(2)
+	for _, c := range cases {
+		f.setConversation(c.conv)
 		h.send(req(id, c.req))
 		require.NotNil(t, h.response(id).GetAck())
+		id++
 		got := f.gotUpdate()
 		require.Equal(t, c.action, got.GetAction())
 		require.Equal(t, "c1", got.GetConversationID())
 		require.Equal(t, "c1", got.GetDeleteData().GetConversationID())
-		require.Equal(t, c.req.GetNumber() != "", got.GetDeleteData().Phone != nil)
-		require.Equal(t, c.req.GetNumber(), got.GetDeleteData().GetPhone())
-		require.Equal(t, c.field5, got.GetAction5() != nil)
-		require.Equal(t, c.field5, got.GetAction5().GetField2())
+		require.Equal(t, c.number, got.GetDeleteData().GetPhone())
+		require.Equal(t, c.number != "", got.GetDeleteData().Phone != nil)
+		require.Equal(t, c.req.GetBlocked(), got.GetAction5() != nil)
+		require.Equal(t, c.req.GetBlocked(), got.GetAction5().GetField2())
 	}
 
-	h.send(req(10, &pb.SetConversationBlocked{Blocked: true}))
-	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(10).GetError().GetCode())
-	h.send(req(11, &pb.SetConversationBlocked{ConversationId: "c1", ReportSpam: true}))
-	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(11).GetError().GetCode())
-
 	f.setUpdate(&gmproto.UpdateConversationResponse{Success: false})
-	h.send(req(12, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}))
-	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(12).GetError().GetCode())
+	refused := []struct {
+		conv *gmproto.Conversation
+		req  *pb.SetConversationBlocked
+		code pb.ErrorCode
+	}{
+		{known, &pb.SetConversationBlocked{Blocked: true}, pb.ErrorCode_ERROR_CODE_BAD_REQUEST},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", ReportSpam: true}, pb.ErrorCode_ERROR_CODE_BAD_REQUEST},
+		{&gmproto.Conversation{IsGroupChat: true}, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, pb.ErrorCode_ERROR_CODE_BAD_REQUEST},
+		{nil, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, pb.ErrorCode_ERROR_CODE_SEND_FAILED},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, pb.ErrorCode_ERROR_CODE_SEND_FAILED},
+	}
+	for _, c := range refused {
+		f.setConversation(c.conv)
+		h.send(req(id, c.req))
+		require.Equal(t, c.code, h.response(id).GetError().GetCode())
+		id++
+	}
 	require.NoError(t, h.close())
 }
 

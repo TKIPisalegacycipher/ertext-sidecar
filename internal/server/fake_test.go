@@ -53,6 +53,7 @@ type fakeClient struct {
 	reactResp  *gmproto.SendReactionResponse
 	readArgs   [2]string
 	typingArgs []any // conversation id, typing, SIM payload
+	conv       *gmproto.Conversation
 	updateReq  *gmproto.UpdateConversationRequest
 	updateResp *gmproto.UpdateConversationResponse
 	deleteArgs [2]string
@@ -307,6 +308,16 @@ func (f *fakeClient) gotCreate() []*gmproto.GetOrCreateConversationRequest {
 func (f *fakeClient) setContacts(all *gmproto.ListContactsResponse, top *gmproto.ListTopContactsResponse) {
 	f.mu.Lock()
 	f.contacts, f.topContacts = all, top
+	f.mu.Unlock()
+}
+func (f *fakeClient) GetConversation(context.Context, string) (*gmproto.Conversation, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.conv, nil
+}
+func (f *fakeClient) setConversation(c *gmproto.Conversation) {
+	f.mu.Lock()
+	f.conv = c
 	f.mu.Unlock()
 }
 func (f *fakeClient) UpdateConversation(_ context.Context, r *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error) {

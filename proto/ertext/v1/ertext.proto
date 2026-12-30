@@ -148,12 +148,11 @@ message ArchiveConversation {
 
 // Blocks (blocked = true) or unblocks a 1:1 conversation's other person on the phone. With
 // report_spam, which needs blocked, it also reports them to Google as spam. Acks once the phone
-// accepted it. Mirrors mautrix-gmessages.
+// accepted it. BAD_REQUEST for a group. Mirrors mautrix-gmessages.
 message SetConversationBlocked {
   string conversation_id = 1;
   bool blocked = 2;
   bool report_spam = 3;
-  string number = 4; // the other person's, as Participant has it; empty when unknown
 }
 
 // Tells the conversation that we started (typing = true) or stopped typing. RCS only: the caller

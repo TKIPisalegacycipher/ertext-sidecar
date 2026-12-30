@@ -2042,13 +2042,12 @@ func (x *ArchiveConversation) GetArchived() bool {
 
 // Blocks (blocked = true) or unblocks a 1:1 conversation's other person on the phone. With
 // report_spam, which needs blocked, it also reports them to Google as spam. Acks once the phone
-// accepted it. Mirrors mautrix-gmessages.
+// accepted it. BAD_REQUEST for a group. Mirrors mautrix-gmessages.
 type SetConversationBlocked struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
 	Blocked        bool                   `protobuf:"varint,2,opt,name=blocked,proto3" json:"blocked,omitempty"`
 	ReportSpam     bool                   `protobuf:"varint,3,opt,name=report_spam,json=reportSpam,proto3" json:"report_spam,omitempty"`
-	Number         string                 `protobuf:"bytes,4,opt,name=number,proto3" json:"number,omitempty"` // the other person's, as Participant has it; empty when unknown
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -2102,13 +2101,6 @@ func (x *SetConversationBlocked) GetReportSpam() bool {
 		return x.ReportSpam
 	}
 	return false
-}
-
-func (x *SetConversationBlocked) GetNumber() string {
-	if x != nil {
-		return x.Number
-	}
-	return ""
 }
 
 // Tells the conversation that we started (typing = true) or stopped typing. RCS only: the caller
@@ -5117,13 +5109,12 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x11action_message_id\x18\x02 \x01(\tR\x0factionMessageId\"Z\n" +
 	"\x13ArchiveConversation\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x1a\n" +
-	"\barchived\x18\x02 \x01(\bR\barchived\"\x94\x01\n" +
+	"\barchived\x18\x02 \x01(\bR\barchived\"|\n" +
 	"\x16SetConversationBlocked\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x18\n" +
 	"\ablocked\x18\x02 \x01(\bR\ablocked\x12\x1f\n" +
 	"\vreport_spam\x18\x03 \x01(\bR\n" +
-	"reportSpam\x12\x16\n" +
-	"\x06number\x18\x04 \x01(\tR\x06number\"n\n" +
+	"reportSpam\"n\n" +
 	"\tSetTyping\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x16\n" +
 	"\x06typing\x18\x02 \x01(\bR\x06typing\x12 \n" +

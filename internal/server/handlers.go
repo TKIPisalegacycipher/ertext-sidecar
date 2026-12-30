@@ -449,8 +449,8 @@ func (s *Server) archiveConversation(r *pb.ArchiveConversation) *pb.Response {
 }
 
 // setConversationBlocked blocks (and reports) or unblocks a conversation the way mautrix-gmessages'
-// HandleMatrixBlockUser does: the action, the conversation reference with the phone number when
-// it is known, and, for a block, field 5. A rejected update comes back as SEND_FAILED.
+// HandleMatrixBlockUser does: the action, the conversation reference with the other person's number
+// when the phone gives one, and, for a block, field 5. A rejected update comes back as SEND_FAILED.
 func (s *Server) setConversationBlocked(r *pb.SetConversationBlocked) *pb.Response {
 	id := r.GetConversationId()
 	switch {
@@ -460,9 +460,6 @@ func (s *Server) setConversationBlocked(r *pb.SetConversationBlocked) *pb.Respon
 		return errResp(badRequest("report_spam needs blocked"))
 	}
 	ref := &gmproto.DeleteConversationData{ConversationID: id}
-	if number := r.GetNumber(); number != "" {
-		ref.Phone = &number
-	}
 	update := &gmproto.UpdateConversationRequest{
 		Action:         gmproto.ConversationActionStatus_UNBLOCK,
 		ConversationID: id,
@@ -476,6 +473,21 @@ func (s *Server) setConversationBlocked(r *pb.SetConversationBlocked) *pb.Respon
 		update.Action5 = &gmproto.ConversationAction5{Field2: true}
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		conv, err := c.GetConversation(ctx, id)
+		switch {
+		case err != nil:
+			return errResp(err)
+		case conv == nil || conv.GetStatus() == gmproto.ConversationStatus_DELETED:
+			return errResp(fmt.Errorf("%w: not on the phone", errSendFailed))
+		case conv.GetIsGroupChat():
+			return errResp(badRequest("a group can't be blocked"))
+		}
+		for _, p := range conv.GetParticipants() {
+			if number := p.GetID().GetNumber(); p.GetIsVisible() && !p.GetIsMe() && number != "" {
+				ref.Phone = &number
+				break
+			}
+		}
 		resp, err := c.UpdateConversation(ctx, update)
 		if err != nil {
 			return errResp(err)

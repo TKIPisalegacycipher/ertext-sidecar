@@ -40,6 +40,17 @@ func golden() map[string]*pb.Envelope {
 				Reactions: []*pb.Reaction{{Emoji: "👍", ParticipantIds: []string{"p2"}}},
 			},
 		}}}}},
+		"message_link_preview": {Kind: &pb.Envelope_Event{Event: &pb.Event{Body: &pb.Event_MessageUpserted{MessageUpserted: &pb.MessageUpserted{
+			Message: &pb.Message{
+				Id: "m2", ConversationId: "c1", SenderParticipantId: "p2",
+				TimestampUs: 1761300000000000, Kind: pb.MessageKind_MESSAGE_KIND_RCS,
+				Status: pb.MessageStatus_MESSAGE_STATUS_INCOMING, Text: "https://example.com/a",
+				LinkPreview: &pb.LinkPreview{
+					Url: "https://example.com/a", Title: "A page", Description: "About it",
+					ImageUrl: "https://img.example.com/a.png", Domain: "example.com",
+				},
+			},
+		}}}}},
 		"upload_media": {Kind: &pb.Envelope_Request{Request: &pb.Request{Id: 10, Body: &pb.Request_UploadMedia{UploadMedia: &pb.UploadMedia{
 			Path: `C:\outbox\pic.jpg`, Name: "pic.jpg", Mime: "image/jpeg",
 		}}}}},

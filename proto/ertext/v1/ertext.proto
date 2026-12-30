@@ -43,6 +43,8 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    MarkUnread mark_unread = 34;
+    DeleteMessage delete_message = 35;
     SetTyping set_typing = 36;
     ListStickerPacks list_sticker_packs = 42;
     DownloadSticker download_sticker = 43;
@@ -126,6 +128,12 @@ message MarkRead {
   string message_id = 2;
 }
 
+// Marks a conversation unread on the phone, as Google Messages' "Mark as unread" does. Acks once
+// the phone accepted it; the phone then reports it with marked_unread_ts_us. MarkRead clears the mark.
+message MarkUnread {
+  string conversation_id = 1;
+}
+
 message DownloadMedia {
   string media_id = 1;
   bytes key = 2;
@@ -158,6 +166,12 @@ message SetTyping {
 // Deletes a conversation (and its messages) on the phone. Acks once the phone accepted it.
 message DeleteConversation {
   string conversation_id = 1;
+}
+
+// Deletes one message on the phone: the user's own copy, not anyone else's. Acks once the phone
+// accepted it; a refusal is SEND_FAILED.
+message DeleteMessage {
+  string message_id = 1;
 }
 
 // Finds or creates the conversation with these numbers on the phone: one number is a 1:1, more
@@ -238,6 +252,8 @@ enum ErrorCode {
 message RpcError {
   ErrorCode code = 1;
   string message = 2;
+  // Why the phone refused a SendMessage, when it said (code SEND_FAILED only).
+  MessageFailure failure = 3;
 }
 
 message Ack {}
@@ -362,6 +378,9 @@ message Conversation {
   string snippet_sender = 15;
   string avatar_hex_color = 16;
   string group_avatar_url = 17;
+  // When it was marked unread by hand, with no newer message since (unread is then true too);
+  // 0: not marked. The same value again is the same mark.
+  int64 marked_unread_ts_us = 18;
 }
 
 enum MessageKind {
@@ -382,6 +401,36 @@ enum MessageStatus {
   MESSAGE_STATUS_INCOMING = 6;
   MESSAGE_STATUS_INCOMING_DOWNLOADING = 7; // MMS content still downloading on the phone
   MESSAGE_STATUS_DELETED = 8;
+}
+
+// Why a message wasn't sent, or why an incoming one couldn't be fetched or read. A client words it
+// itself: the phone's own text for it is in the phone's language and can hold names or numbers, so
+// it is never passed on.
+enum MessageFailure {
+  MESSAGE_FAILURE_UNSPECIFIED = 0; // didn't fail, or the phone gave no reason we know
+  // Outgoing (MESSAGE_STATUS_FAILED, or RpcError.failure).
+  MESSAGE_FAILURE_TOO_LARGE = 1;
+  // An MMS failed with no reason, and holds a file larger than carriers usually take.
+  MESSAGE_FAILURE_MMS_PROBABLY_TOO_LARGE = 2;
+  MESSAGE_FAILURE_EMERGENCY_NUMBER = 3;
+  MESSAGE_FAILURE_RECIPIENT_LOST_RCS = 4;
+  MESSAGE_FAILURE_RECIPIENT_LOST_ENCRYPTION = 5;
+  MESSAGE_FAILURE_RECIPIENT_COULD_NOT_DECRYPT = 6;
+  MESSAGE_FAILURE_COULD_NOT_ENCRYPT = 7;
+  MESSAGE_FAILURE_RESTRICTED = 8;
+  MESSAGE_FAILURE_CANCELED = 9;
+  MESSAGE_FAILURE_NOT_DELIVERED = 10; // sent, but reported back as undeliverable
+  MESSAGE_FAILURE_NOT_DEFAULT_SMS_APP = 11; // Google Messages isn't the phone's SMS app
+  MESSAGE_FAILURE_NO_SIM = 12;
+  MESSAGE_FAILURE_TEMPORARY = 13; // the phone couldn't take it just now
+  // Incoming (MESSAGE_STATUS_INCOMING).
+  MESSAGE_FAILURE_DOWNLOAD_FAILED = 20;
+  MESSAGE_FAILURE_DOWNLOAD_EXPIRED = 21; // expired, or no longer available
+  MESSAGE_FAILURE_DOWNLOAD_CANCELED = 22;
+  MESSAGE_FAILURE_DOWNLOAD_TOO_LARGE = 23;
+  MESSAGE_FAILURE_DOWNLOAD_NO_MOBILE_DATA = 24; // the SIM has no data
+  MESSAGE_FAILURE_DOWNLOAD_RESTRICTED = 25;
+  MESSAGE_FAILURE_COULD_NOT_DECRYPT = 26;
 }
 
 message Reaction {
@@ -419,6 +468,18 @@ message Message {
   repeated Media media = 12;
   repeated Reaction reactions = 13;
   bool from_me = 14;
+  MessageFailure failure = 15;
+  LinkPreview link_preview = 17; // absent when Google sent none; may come in a later update
+}
+
+// The preview Google Messages sends with a text that has a link. Untrusted: whoever wrote the
+// text may have chosen any of it, the URLs included.
+message LinkPreview {
+  string url = 1; // the link previewed
+  string title = 2;
+  string description = 3;
+  string image_url = 4;
+  string domain = 5;
 }
 
 message SimCard {

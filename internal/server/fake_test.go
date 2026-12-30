@@ -74,6 +74,7 @@ type fakeClient struct {
 
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
+	rcsErr      error                                      // for a request to create an RCS group
 	contacts    *gmproto.ListContactsResponse
 	pages       func(token string) (*gmproto.ListContactsResponse, error) // when set, instead of contacts
 	pageTokens  []string                                                  // the tokens asked for
@@ -269,8 +270,12 @@ func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOr
 			f.createResps = f.createResps[1:]
 		}
 	}
+	rcsErr := f.rcsErr
 	f.mu.Unlock()
-	return resp, f.record("create")
+	if err := f.record("create"); err != nil || !r.GetCreateRCSGroup() {
+		return resp, err
+	}
+	return resp, rcsErr
 }
 func (f *fakeClient) ListContacts(_ context.Context, token string) (*gmproto.ListContactsResponse, error) {
 	f.mu.Lock()

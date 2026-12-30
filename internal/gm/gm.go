@@ -150,7 +150,7 @@ func NewFactory(log zerolog.Logger) Factory {
 			}
 		}
 		return &libgmClient{
-			Client:   libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
+			Client:   libgm.NewClient(ad, nil, libLog, mainClientSettings()),
 			up:       libgm.NewClient(ad, nil, libLog, uploadSettings()),
 			stickers: libgm.NewClient(ad, nil, libLog, httpsOnly(exhttp.SensibleClientSettings)),
 		}, nil

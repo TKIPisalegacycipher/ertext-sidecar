@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gm"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
 
@@ -289,6 +291,48 @@ func TestGroupChangesWithoutAnAnswerAreErrors(t *testing.T) {
 		h.send(req(2, tc.body))
 		e := h.response(2).GetError()
 		require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, e.GetCode(), tc.call)
+		require.NoError(t, h.close())
+	}
+}
+
+// Google answered a change with a 5xx, so the client didn't post it again (gm.ErrRepeatBlocked).
+// INTERNAL reads as "may have happened", never as a refusal, and the server doesn't ask again.
+func TestGroupChangesThatMayHaveHappenedAreInternal(t *testing.T) {
+	blocked := fmt.Errorf("post: %w", gm.ErrRepeatBlocked)
+	for _, tc := range []struct {
+		call  string
+		body  any
+		calls int
+	}{
+		{"update", &pb.RenameGroup{ConversationId: "g1", Name: "Hikers"}, 1},
+		{"leave", &pb.LeaveGroup{ConversationId: "g1"}, 1},
+		{"add", &pb.AddGroupMember{ConversationId: "g1", Number: "+15550102"}, 1},
+		{"remove", &pb.RemoveGroupMember{ConversationId: "g1", ParticipantId: "p2"}, 1},
+		// The phone's offer of an RCS group, then the create itself.
+		{"create", &pb.GetOrCreateConversation{Numbers: []string{"+15550100", "+15550101"}, AllowRcsGroup: true}, 2},
+	} {
+		h, f := connected(t)
+		f.setGroup(nil, nil, nil, group(nil))
+		f.setCreate(&gmproto.GetOrCreateConversationResponse{Status: gmproto.GetOrCreateConversationResponse_CREATE_RCS})
+		if tc.call == "create" {
+			f.mu.Lock()
+			f.rcsErr = blocked
+			f.mu.Unlock()
+		} else {
+			f.setErr(tc.call, blocked)
+		}
+		h.send(req(2, tc.body))
+		e := h.response(2).GetError()
+		require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, e.GetCode(), tc.call)
+		require.Contains(t, e.GetMessage(), "may or may not have taken", tc.call)
+		require.NotContains(t, e.GetMessage(), "nothing was changed", tc.call)
+		got := 0
+		for _, call := range f.Calls() {
+			if call == tc.call {
+				got++
+			}
+		}
+		require.Equal(t, tc.calls, got, tc.call)
 		require.NoError(t, h.close())
 	}
 }

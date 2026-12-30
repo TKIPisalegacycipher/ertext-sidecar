@@ -402,6 +402,8 @@ message Event {
     SimsUpdated sims_updated = 9;
     ResyncNeeded resync_needed = 10;
     PairEmoji pair_emoji = 11;
+    PhoneAlert phone_alert = 13;
+    RcsSettings rcs_settings = 14;
   }
 }
 
@@ -458,6 +460,32 @@ message SimsUpdated {
 }
 
 message ResyncNeeded {}
+
+// The phone said something about itself changed. These are events, not state: the phone can't be
+// asked, so until one arrives (and after a gap in the connection) the value is unknown.
+message PhoneAlert {
+  PhoneAlertKind kind = 1;
+}
+
+enum PhoneAlertKind {
+  PHONE_ALERT_KIND_UNSPECIFIED = 0;
+  PHONE_ALERT_KIND_BATTERY_LOW = 1;
+  PHONE_ALERT_KIND_BATTERY_RESTORED = 2; // charged enough not to be low any more
+  PHONE_ALERT_KIND_WIFI = 3; // the phone is now on Wi-Fi
+  PHONE_ALERT_KIND_MOBILE_DATA = 4; // the phone is now on mobile data
+  PHONE_ALERT_KIND_RCS_CONNECTED = 5; // RCS connected; the phone never says when it disconnects
+}
+
+// The phone's RCS settings in Google Messages, sent with SimsUpdated whenever the phone's settings
+// event has them. Read-only: they can only be changed on the phone.
+message RcsSettings {
+  bool enabled = 1; // RCS chats are on
+  bool send_read_receipts = 2;
+  bool show_typing_indicators = 3;
+  // Google Messages is the phone's default SMS app. The phone leaves this out of some events:
+  // absent means not said, never false, so keep the last value.
+  optional bool default_sms_app = 4;
+}
 
 // Google-account ("gaia") pairing. Cookies come from a signed-in messages.google.com session:
 // SID, HSID, SSID, APISID, SAPISID, OSID are required; __Secure-1PSIDTS is optional.

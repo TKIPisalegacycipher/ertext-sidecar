@@ -495,6 +495,64 @@ func (ConnState) EnumDescriptor() ([]byte, []int) {
 	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{7}
 }
 
+type PhoneAlertKind int32
+
+const (
+	PhoneAlertKind_PHONE_ALERT_KIND_UNSPECIFIED      PhoneAlertKind = 0
+	PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_LOW      PhoneAlertKind = 1
+	PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_RESTORED PhoneAlertKind = 2 // charged enough not to be low any more
+	PhoneAlertKind_PHONE_ALERT_KIND_WIFI             PhoneAlertKind = 3 // the phone is now on Wi-Fi
+	PhoneAlertKind_PHONE_ALERT_KIND_MOBILE_DATA      PhoneAlertKind = 4 // the phone is now on mobile data
+	PhoneAlertKind_PHONE_ALERT_KIND_RCS_CONNECTED    PhoneAlertKind = 5 // RCS connected; the phone never says when it disconnects
+)
+
+// Enum value maps for PhoneAlertKind.
+var (
+	PhoneAlertKind_name = map[int32]string{
+		0: "PHONE_ALERT_KIND_UNSPECIFIED",
+		1: "PHONE_ALERT_KIND_BATTERY_LOW",
+		2: "PHONE_ALERT_KIND_BATTERY_RESTORED",
+		3: "PHONE_ALERT_KIND_WIFI",
+		4: "PHONE_ALERT_KIND_MOBILE_DATA",
+		5: "PHONE_ALERT_KIND_RCS_CONNECTED",
+	}
+	PhoneAlertKind_value = map[string]int32{
+		"PHONE_ALERT_KIND_UNSPECIFIED":      0,
+		"PHONE_ALERT_KIND_BATTERY_LOW":      1,
+		"PHONE_ALERT_KIND_BATTERY_RESTORED": 2,
+		"PHONE_ALERT_KIND_WIFI":             3,
+		"PHONE_ALERT_KIND_MOBILE_DATA":      4,
+		"PHONE_ALERT_KIND_RCS_CONNECTED":    5,
+	}
+)
+
+func (x PhoneAlertKind) Enum() *PhoneAlertKind {
+	p := new(PhoneAlertKind)
+	*p = x
+	return p
+}
+
+func (x PhoneAlertKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PhoneAlertKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_ertext_v1_ertext_proto_enumTypes[8].Descriptor()
+}
+
+func (PhoneAlertKind) Type() protoreflect.EnumType {
+	return &file_ertext_v1_ertext_proto_enumTypes[8]
+}
+
+func (x PhoneAlertKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PhoneAlertKind.Descriptor instead.
+func (PhoneAlertKind) EnumDescriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{8}
+}
+
 type Envelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Kind:
@@ -3784,6 +3842,8 @@ type Event struct {
 	//	*Event_SimsUpdated
 	//	*Event_ResyncNeeded
 	//	*Event_PairEmoji
+	//	*Event_PhoneAlert
+	//	*Event_RcsSettings
 	Body          isEvent_Body `protobuf_oneof:"body"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3925,6 +3985,24 @@ func (x *Event) GetPairEmoji() *PairEmoji {
 	return nil
 }
 
+func (x *Event) GetPhoneAlert() *PhoneAlert {
+	if x != nil {
+		if x, ok := x.Body.(*Event_PhoneAlert); ok {
+			return x.PhoneAlert
+		}
+	}
+	return nil
+}
+
+func (x *Event) GetRcsSettings() *RcsSettings {
+	if x != nil {
+		if x, ok := x.Body.(*Event_RcsSettings); ok {
+			return x.RcsSettings
+		}
+	}
+	return nil
+}
+
 type isEvent_Body interface {
 	isEvent_Body()
 }
@@ -3973,6 +4051,14 @@ type Event_PairEmoji struct {
 	PairEmoji *PairEmoji `protobuf:"bytes,11,opt,name=pair_emoji,json=pairEmoji,proto3,oneof"`
 }
 
+type Event_PhoneAlert struct {
+	PhoneAlert *PhoneAlert `protobuf:"bytes,13,opt,name=phone_alert,json=phoneAlert,proto3,oneof"`
+}
+
+type Event_RcsSettings struct {
+	RcsSettings *RcsSettings `protobuf:"bytes,14,opt,name=rcs_settings,json=rcsSettings,proto3,oneof"`
+}
+
 func (*Event_Hello) isEvent_Body() {}
 
 func (*Event_SessionUpdated) isEvent_Body() {}
@@ -3994,6 +4080,10 @@ func (*Event_SimsUpdated) isEvent_Body() {}
 func (*Event_ResyncNeeded) isEvent_Body() {}
 
 func (*Event_PairEmoji) isEvent_Body() {}
+
+func (*Event_PhoneAlert) isEvent_Body() {}
+
+func (*Event_RcsSettings) isEvent_Body() {}
 
 type Hello struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -4467,6 +4557,124 @@ func (*ResyncNeeded) Descriptor() ([]byte, []int) {
 	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{56}
 }
 
+// The phone said something about itself changed. These are events, not state: the phone can't be
+// asked, so until one arrives (and after a gap in the connection) the value is unknown.
+type PhoneAlert struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          PhoneAlertKind         `protobuf:"varint,1,opt,name=kind,proto3,enum=ertext.v1.PhoneAlertKind" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PhoneAlert) Reset() {
+	*x = PhoneAlert{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhoneAlert) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhoneAlert) ProtoMessage() {}
+
+func (x *PhoneAlert) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PhoneAlert.ProtoReflect.Descriptor instead.
+func (*PhoneAlert) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *PhoneAlert) GetKind() PhoneAlertKind {
+	if x != nil {
+		return x.Kind
+	}
+	return PhoneAlertKind_PHONE_ALERT_KIND_UNSPECIFIED
+}
+
+// The phone's RCS settings in Google Messages, sent with SimsUpdated whenever the phone's settings
+// event has them. Read-only: they can only be changed on the phone.
+type RcsSettings struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Enabled              bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"` // RCS chats are on
+	SendReadReceipts     bool                   `protobuf:"varint,2,opt,name=send_read_receipts,json=sendReadReceipts,proto3" json:"send_read_receipts,omitempty"`
+	ShowTypingIndicators bool                   `protobuf:"varint,3,opt,name=show_typing_indicators,json=showTypingIndicators,proto3" json:"show_typing_indicators,omitempty"`
+	// Google Messages is the phone's default SMS app. The phone leaves this out of some events:
+	// absent means not said, never false, so keep the last value.
+	DefaultSmsApp *bool `protobuf:"varint,4,opt,name=default_sms_app,json=defaultSmsApp,proto3,oneof" json:"default_sms_app,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RcsSettings) Reset() {
+	*x = RcsSettings{}
+	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RcsSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RcsSettings) ProtoMessage() {}
+
+func (x *RcsSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RcsSettings.ProtoReflect.Descriptor instead.
+func (*RcsSettings) Descriptor() ([]byte, []int) {
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *RcsSettings) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *RcsSettings) GetSendReadReceipts() bool {
+	if x != nil {
+		return x.SendReadReceipts
+	}
+	return false
+}
+
+func (x *RcsSettings) GetShowTypingIndicators() bool {
+	if x != nil {
+		return x.ShowTypingIndicators
+	}
+	return false
+}
+
+func (x *RcsSettings) GetDefaultSmsApp() bool {
+	if x != nil && x.DefaultSmsApp != nil {
+		return *x.DefaultSmsApp
+	}
+	return false
+}
+
 // Google-account ("gaia") pairing. Cookies come from a signed-in messages.google.com session:
 // SID, HSID, SSID, APISID, SAPISID, OSID are required; __Secure-1PSIDTS is optional.
 // The response arrives only when pairing has finished: Ack after PairSuccess was emitted, or
@@ -4481,7 +4689,7 @@ type StartGoogleLogin struct {
 
 func (x *StartGoogleLogin) Reset() {
 	*x = StartGoogleLogin{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4493,7 +4701,7 @@ func (x *StartGoogleLogin) String() string {
 func (*StartGoogleLogin) ProtoMessage() {}
 
 func (x *StartGoogleLogin) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[57]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4506,7 +4714,7 @@ func (x *StartGoogleLogin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGoogleLogin.ProtoReflect.Descriptor instead.
 func (*StartGoogleLogin) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{57}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *StartGoogleLogin) GetCookies() map[string]string {
@@ -4525,7 +4733,7 @@ type PairEmoji struct {
 
 func (x *PairEmoji) Reset() {
 	*x = PairEmoji{}
-	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4537,7 +4745,7 @@ func (x *PairEmoji) String() string {
 func (*PairEmoji) ProtoMessage() {}
 
 func (x *PairEmoji) ProtoReflect() protoreflect.Message {
-	mi := &file_ertext_v1_ertext_proto_msgTypes[58]
+	mi := &file_ertext_v1_ertext_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4550,7 +4758,7 @@ func (x *PairEmoji) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairEmoji.ProtoReflect.Descriptor instead.
 func (*PairEmoji) Descriptor() ([]byte, []int) {
-	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{58}
+	return file_ertext_v1_ertext_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *PairEmoji) GetEmoji() string {
@@ -4797,7 +5005,7 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x0eparticipant_id\x18\x02 \x01(\tR\rparticipantId\x12!\n" +
 	"\fcarrier_name\x18\x03 \x01(\tR\vcarrierName\x12)\n" +
 	"\x10formatted_number\x18\x04 \x01(\tR\x0fformattedNumber\x12\x1b\n" +
-	"\tcolor_hex\x18\x05 \x01(\tR\bcolorHex\"\xce\x05\n" +
+	"\tcolor_hex\x18\x05 \x01(\tR\bcolorHex\"\xc5\x06\n" +
 	"\x05Event\x12(\n" +
 	"\x05hello\x18\x01 \x01(\v2\x10.ertext.v1.HelloH\x00R\x05hello\x12D\n" +
 	"\x0fsession_updated\x18\x02 \x01(\v2\x19.ertext.v1.SessionUpdatedH\x00R\x0esessionUpdated\x12G\n" +
@@ -4811,7 +5019,10 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\rresync_needed\x18\n" +
 	" \x01(\v2\x17.ertext.v1.ResyncNeededH\x00R\fresyncNeeded\x125\n" +
 	"\n" +
-	"pair_emoji\x18\v \x01(\v2\x14.ertext.v1.PairEmojiH\x00R\tpairEmojiB\x06\n" +
+	"pair_emoji\x18\v \x01(\v2\x14.ertext.v1.PairEmojiH\x00R\tpairEmoji\x128\n" +
+	"\vphone_alert\x18\r \x01(\v2\x15.ertext.v1.PhoneAlertH\x00R\n" +
+	"phoneAlert\x12;\n" +
+	"\frcs_settings\x18\x0e \x01(\v2\x16.ertext.v1.RcsSettingsH\x00R\vrcsSettingsB\x06\n" +
 	"\x04body\"\x80\x01\n" +
 	"\x05Hello\x12)\n" +
 	"\x10protocol_version\x18\x01 \x01(\rR\x0fprotocolVersion\x12'\n" +
@@ -4837,7 +5048,16 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"message_id\x18\x02 \x01(\tR\tmessageId\"5\n" +
 	"\vSimsUpdated\x12&\n" +
 	"\x04sims\x18\x01 \x03(\v2\x12.ertext.v1.SimCardR\x04sims\"\x0e\n" +
-	"\fResyncNeeded\"\x92\x01\n" +
+	"\fResyncNeeded\";\n" +
+	"\n" +
+	"PhoneAlert\x12-\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x19.ertext.v1.PhoneAlertKindR\x04kind\"\xcc\x01\n" +
+	"\vRcsSettings\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12,\n" +
+	"\x12send_read_receipts\x18\x02 \x01(\bR\x10sendReadReceipts\x124\n" +
+	"\x16show_typing_indicators\x18\x03 \x01(\bR\x14showTypingIndicators\x12+\n" +
+	"\x0fdefault_sms_app\x18\x04 \x01(\bH\x00R\rdefaultSmsApp\x88\x01\x01B\x12\n" +
+	"\x10_default_sms_app\"\x92\x01\n" +
 	"\x10StartGoogleLogin\x12B\n" +
 	"\acookies\x18\x01 \x03(\v2(.ertext.v1.StartGoogleLogin.CookiesEntryR\acookies\x1a:\n" +
 	"\fCookiesEntry\x12\x10\n" +
@@ -4903,7 +5123,14 @@ const file_ertext_v1_ertext_proto_rawDesc = "" +
 	"\x1aCONN_STATE_TAKEN_ELSEWHERE\x10\x04\x12\x17\n" +
 	"\x13CONN_STATE_UNPAIRED\x10\x05\x12\x1b\n" +
 	"\x17CONN_STATE_NETWORK_DOWN\x10\x06\x12\x14\n" +
-	"\x10CONN_STATE_ERROR\x10\aB;Z9github.com/TKIPisalegacycipher/ertext-sidecar/internal/pbb\x06proto3"
+	"\x10CONN_STATE_ERROR\x10\a*\xdc\x01\n" +
+	"\x0ePhoneAlertKind\x12 \n" +
+	"\x1cPHONE_ALERT_KIND_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cPHONE_ALERT_KIND_BATTERY_LOW\x10\x01\x12%\n" +
+	"!PHONE_ALERT_KIND_BATTERY_RESTORED\x10\x02\x12\x19\n" +
+	"\x15PHONE_ALERT_KIND_WIFI\x10\x03\x12 \n" +
+	"\x1cPHONE_ALERT_KIND_MOBILE_DATA\x10\x04\x12\"\n" +
+	"\x1ePHONE_ALERT_KIND_RCS_CONNECTED\x10\x05B;Z9github.com/TKIPisalegacycipher/ertext-sidecar/internal/pbb\x06proto3"
 
 var (
 	file_ertext_v1_ertext_proto_rawDescOnce sync.Once
@@ -4917,8 +5144,8 @@ func file_ertext_v1_ertext_proto_rawDescGZIP() []byte {
 	return file_ertext_v1_ertext_proto_rawDescData
 }
 
-var file_ertext_v1_ertext_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_ertext_v1_ertext_proto_msgTypes = make([]protoimpl.MessageInfo, 60)
+var file_ertext_v1_ertext_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
+var file_ertext_v1_ertext_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_ertext_v1_ertext_proto_goTypes = []any{
 	(Folder)(0),                     // 0: ertext.v1.Folder
 	(ReactionAction)(0),             // 1: ertext.v1.ReactionAction
@@ -4928,148 +5155,154 @@ var file_ertext_v1_ertext_proto_goTypes = []any{
 	(MessageKind)(0),                // 5: ertext.v1.MessageKind
 	(MessageStatus)(0),              // 6: ertext.v1.MessageStatus
 	(ConnState)(0),                  // 7: ertext.v1.ConnState
-	(*Envelope)(nil),                // 8: ertext.v1.Envelope
-	(*Request)(nil),                 // 9: ertext.v1.Request
-	(*Ping)(nil),                    // 10: ertext.v1.Ping
-	(*StartPairing)(nil),            // 11: ertext.v1.StartPairing
-	(*RefreshPairing)(nil),          // 12: ertext.v1.RefreshPairing
-	(*Connect)(nil),                 // 13: ertext.v1.Connect
-	(*Disconnect)(nil),              // 14: ertext.v1.Disconnect
-	(*Unpair)(nil),                  // 15: ertext.v1.Unpair
-	(*SetActive)(nil),               // 16: ertext.v1.SetActive
-	(*Cursor)(nil),                  // 17: ertext.v1.Cursor
-	(*ListConversations)(nil),       // 18: ertext.v1.ListConversations
-	(*FetchMessages)(nil),           // 19: ertext.v1.FetchMessages
-	(*Sim)(nil),                     // 20: ertext.v1.Sim
-	(*SendMessage)(nil),             // 21: ertext.v1.SendMessage
-	(*UploadMedia)(nil),             // 22: ertext.v1.UploadMedia
-	(*SendReaction)(nil),            // 23: ertext.v1.SendReaction
-	(*MarkRead)(nil),                // 24: ertext.v1.MarkRead
-	(*DownloadMedia)(nil),           // 25: ertext.v1.DownloadMedia
-	(*RequestFullMedia)(nil),        // 26: ertext.v1.RequestFullMedia
-	(*ArchiveConversation)(nil),     // 27: ertext.v1.ArchiveConversation
-	(*DeleteConversation)(nil),      // 28: ertext.v1.DeleteConversation
-	(*GetOrCreateConversation)(nil), // 29: ertext.v1.GetOrCreateConversation
-	(*ListContacts)(nil),            // 30: ertext.v1.ListContacts
-	(*CheckRcs)(nil),                // 31: ertext.v1.CheckRcs
-	(*GetThumbnails)(nil),           // 32: ertext.v1.GetThumbnails
-	(*GetContactThumbnails)(nil),    // 33: ertext.v1.GetContactThumbnails
-	(*Response)(nil),                // 34: ertext.v1.Response
-	(*RpcError)(nil),                // 35: ertext.v1.RpcError
-	(*Ack)(nil),                     // 36: ertext.v1.Ack
-	(*Pong)(nil),                    // 37: ertext.v1.Pong
-	(*ConversationPage)(nil),        // 38: ertext.v1.ConversationPage
-	(*MessagePage)(nil),             // 39: ertext.v1.MessagePage
-	(*Thumbnail)(nil),               // 40: ertext.v1.Thumbnail
-	(*Thumbnails)(nil),              // 41: ertext.v1.Thumbnails
-	(*ConversationCreated)(nil),     // 42: ertext.v1.ConversationCreated
-	(*Contact)(nil),                 // 43: ertext.v1.Contact
-	(*Contacts)(nil),                // 44: ertext.v1.Contacts
-	(*RcsCapability)(nil),           // 45: ertext.v1.RcsCapability
-	(*RcsStatus)(nil),               // 46: ertext.v1.RcsStatus
-	(*MediaUploaded)(nil),           // 47: ertext.v1.MediaUploaded
-	(*Participant)(nil),             // 48: ertext.v1.Participant
-	(*Conversation)(nil),            // 49: ertext.v1.Conversation
-	(*Reaction)(nil),                // 50: ertext.v1.Reaction
-	(*Media)(nil),                   // 51: ertext.v1.Media
-	(*Message)(nil),                 // 52: ertext.v1.Message
-	(*SimCard)(nil),                 // 53: ertext.v1.SimCard
-	(*Event)(nil),                   // 54: ertext.v1.Event
-	(*Hello)(nil),                   // 55: ertext.v1.Hello
-	(*SessionUpdated)(nil),          // 56: ertext.v1.SessionUpdated
-	(*ConnectionState)(nil),         // 57: ertext.v1.ConnectionState
-	(*PairQr)(nil),                  // 58: ertext.v1.PairQr
-	(*PairSuccess)(nil),             // 59: ertext.v1.PairSuccess
-	(*ConversationUpserted)(nil),    // 60: ertext.v1.ConversationUpserted
-	(*MessageUpserted)(nil),         // 61: ertext.v1.MessageUpserted
-	(*MessageDeleted)(nil),          // 62: ertext.v1.MessageDeleted
-	(*SimsUpdated)(nil),             // 63: ertext.v1.SimsUpdated
-	(*ResyncNeeded)(nil),            // 64: ertext.v1.ResyncNeeded
-	(*StartGoogleLogin)(nil),        // 65: ertext.v1.StartGoogleLogin
-	(*PairEmoji)(nil),               // 66: ertext.v1.PairEmoji
-	nil,                             // 67: ertext.v1.StartGoogleLogin.CookiesEntry
+	(PhoneAlertKind)(0),             // 8: ertext.v1.PhoneAlertKind
+	(*Envelope)(nil),                // 9: ertext.v1.Envelope
+	(*Request)(nil),                 // 10: ertext.v1.Request
+	(*Ping)(nil),                    // 11: ertext.v1.Ping
+	(*StartPairing)(nil),            // 12: ertext.v1.StartPairing
+	(*RefreshPairing)(nil),          // 13: ertext.v1.RefreshPairing
+	(*Connect)(nil),                 // 14: ertext.v1.Connect
+	(*Disconnect)(nil),              // 15: ertext.v1.Disconnect
+	(*Unpair)(nil),                  // 16: ertext.v1.Unpair
+	(*SetActive)(nil),               // 17: ertext.v1.SetActive
+	(*Cursor)(nil),                  // 18: ertext.v1.Cursor
+	(*ListConversations)(nil),       // 19: ertext.v1.ListConversations
+	(*FetchMessages)(nil),           // 20: ertext.v1.FetchMessages
+	(*Sim)(nil),                     // 21: ertext.v1.Sim
+	(*SendMessage)(nil),             // 22: ertext.v1.SendMessage
+	(*UploadMedia)(nil),             // 23: ertext.v1.UploadMedia
+	(*SendReaction)(nil),            // 24: ertext.v1.SendReaction
+	(*MarkRead)(nil),                // 25: ertext.v1.MarkRead
+	(*DownloadMedia)(nil),           // 26: ertext.v1.DownloadMedia
+	(*RequestFullMedia)(nil),        // 27: ertext.v1.RequestFullMedia
+	(*ArchiveConversation)(nil),     // 28: ertext.v1.ArchiveConversation
+	(*DeleteConversation)(nil),      // 29: ertext.v1.DeleteConversation
+	(*GetOrCreateConversation)(nil), // 30: ertext.v1.GetOrCreateConversation
+	(*ListContacts)(nil),            // 31: ertext.v1.ListContacts
+	(*CheckRcs)(nil),                // 32: ertext.v1.CheckRcs
+	(*GetThumbnails)(nil),           // 33: ertext.v1.GetThumbnails
+	(*GetContactThumbnails)(nil),    // 34: ertext.v1.GetContactThumbnails
+	(*Response)(nil),                // 35: ertext.v1.Response
+	(*RpcError)(nil),                // 36: ertext.v1.RpcError
+	(*Ack)(nil),                     // 37: ertext.v1.Ack
+	(*Pong)(nil),                    // 38: ertext.v1.Pong
+	(*ConversationPage)(nil),        // 39: ertext.v1.ConversationPage
+	(*MessagePage)(nil),             // 40: ertext.v1.MessagePage
+	(*Thumbnail)(nil),               // 41: ertext.v1.Thumbnail
+	(*Thumbnails)(nil),              // 42: ertext.v1.Thumbnails
+	(*ConversationCreated)(nil),     // 43: ertext.v1.ConversationCreated
+	(*Contact)(nil),                 // 44: ertext.v1.Contact
+	(*Contacts)(nil),                // 45: ertext.v1.Contacts
+	(*RcsCapability)(nil),           // 46: ertext.v1.RcsCapability
+	(*RcsStatus)(nil),               // 47: ertext.v1.RcsStatus
+	(*MediaUploaded)(nil),           // 48: ertext.v1.MediaUploaded
+	(*Participant)(nil),             // 49: ertext.v1.Participant
+	(*Conversation)(nil),            // 50: ertext.v1.Conversation
+	(*Reaction)(nil),                // 51: ertext.v1.Reaction
+	(*Media)(nil),                   // 52: ertext.v1.Media
+	(*Message)(nil),                 // 53: ertext.v1.Message
+	(*SimCard)(nil),                 // 54: ertext.v1.SimCard
+	(*Event)(nil),                   // 55: ertext.v1.Event
+	(*Hello)(nil),                   // 56: ertext.v1.Hello
+	(*SessionUpdated)(nil),          // 57: ertext.v1.SessionUpdated
+	(*ConnectionState)(nil),         // 58: ertext.v1.ConnectionState
+	(*PairQr)(nil),                  // 59: ertext.v1.PairQr
+	(*PairSuccess)(nil),             // 60: ertext.v1.PairSuccess
+	(*ConversationUpserted)(nil),    // 61: ertext.v1.ConversationUpserted
+	(*MessageUpserted)(nil),         // 62: ertext.v1.MessageUpserted
+	(*MessageDeleted)(nil),          // 63: ertext.v1.MessageDeleted
+	(*SimsUpdated)(nil),             // 64: ertext.v1.SimsUpdated
+	(*ResyncNeeded)(nil),            // 65: ertext.v1.ResyncNeeded
+	(*PhoneAlert)(nil),              // 66: ertext.v1.PhoneAlert
+	(*RcsSettings)(nil),             // 67: ertext.v1.RcsSettings
+	(*StartGoogleLogin)(nil),        // 68: ertext.v1.StartGoogleLogin
+	(*PairEmoji)(nil),               // 69: ertext.v1.PairEmoji
+	nil,                             // 70: ertext.v1.StartGoogleLogin.CookiesEntry
 }
 var file_ertext_v1_ertext_proto_depIdxs = []int32{
-	9,  // 0: ertext.v1.Envelope.request:type_name -> ertext.v1.Request
-	34, // 1: ertext.v1.Envelope.response:type_name -> ertext.v1.Response
-	54, // 2: ertext.v1.Envelope.event:type_name -> ertext.v1.Event
-	10, // 3: ertext.v1.Request.ping:type_name -> ertext.v1.Ping
-	11, // 4: ertext.v1.Request.start_pairing:type_name -> ertext.v1.StartPairing
-	12, // 5: ertext.v1.Request.refresh_pairing:type_name -> ertext.v1.RefreshPairing
-	13, // 6: ertext.v1.Request.connect:type_name -> ertext.v1.Connect
-	14, // 7: ertext.v1.Request.disconnect:type_name -> ertext.v1.Disconnect
-	15, // 8: ertext.v1.Request.unpair:type_name -> ertext.v1.Unpair
-	16, // 9: ertext.v1.Request.set_active:type_name -> ertext.v1.SetActive
-	18, // 10: ertext.v1.Request.list_conversations:type_name -> ertext.v1.ListConversations
-	19, // 11: ertext.v1.Request.fetch_messages:type_name -> ertext.v1.FetchMessages
-	21, // 12: ertext.v1.Request.send_message:type_name -> ertext.v1.SendMessage
-	23, // 13: ertext.v1.Request.send_reaction:type_name -> ertext.v1.SendReaction
-	24, // 14: ertext.v1.Request.mark_read:type_name -> ertext.v1.MarkRead
-	25, // 15: ertext.v1.Request.download_media:type_name -> ertext.v1.DownloadMedia
-	32, // 16: ertext.v1.Request.get_thumbnails:type_name -> ertext.v1.GetThumbnails
-	65, // 17: ertext.v1.Request.start_google_login:type_name -> ertext.v1.StartGoogleLogin
-	26, // 18: ertext.v1.Request.request_full_media:type_name -> ertext.v1.RequestFullMedia
-	27, // 19: ertext.v1.Request.archive_conversation:type_name -> ertext.v1.ArchiveConversation
-	28, // 20: ertext.v1.Request.delete_conversation:type_name -> ertext.v1.DeleteConversation
-	29, // 21: ertext.v1.Request.get_or_create_conversation:type_name -> ertext.v1.GetOrCreateConversation
-	30, // 22: ertext.v1.Request.list_contacts:type_name -> ertext.v1.ListContacts
-	31, // 23: ertext.v1.Request.check_rcs:type_name -> ertext.v1.CheckRcs
-	33, // 24: ertext.v1.Request.get_contact_thumbnails:type_name -> ertext.v1.GetContactThumbnails
-	22, // 25: ertext.v1.Request.upload_media:type_name -> ertext.v1.UploadMedia
+	10, // 0: ertext.v1.Envelope.request:type_name -> ertext.v1.Request
+	35, // 1: ertext.v1.Envelope.response:type_name -> ertext.v1.Response
+	55, // 2: ertext.v1.Envelope.event:type_name -> ertext.v1.Event
+	11, // 3: ertext.v1.Request.ping:type_name -> ertext.v1.Ping
+	12, // 4: ertext.v1.Request.start_pairing:type_name -> ertext.v1.StartPairing
+	13, // 5: ertext.v1.Request.refresh_pairing:type_name -> ertext.v1.RefreshPairing
+	14, // 6: ertext.v1.Request.connect:type_name -> ertext.v1.Connect
+	15, // 7: ertext.v1.Request.disconnect:type_name -> ertext.v1.Disconnect
+	16, // 8: ertext.v1.Request.unpair:type_name -> ertext.v1.Unpair
+	17, // 9: ertext.v1.Request.set_active:type_name -> ertext.v1.SetActive
+	19, // 10: ertext.v1.Request.list_conversations:type_name -> ertext.v1.ListConversations
+	20, // 11: ertext.v1.Request.fetch_messages:type_name -> ertext.v1.FetchMessages
+	22, // 12: ertext.v1.Request.send_message:type_name -> ertext.v1.SendMessage
+	24, // 13: ertext.v1.Request.send_reaction:type_name -> ertext.v1.SendReaction
+	25, // 14: ertext.v1.Request.mark_read:type_name -> ertext.v1.MarkRead
+	26, // 15: ertext.v1.Request.download_media:type_name -> ertext.v1.DownloadMedia
+	33, // 16: ertext.v1.Request.get_thumbnails:type_name -> ertext.v1.GetThumbnails
+	68, // 17: ertext.v1.Request.start_google_login:type_name -> ertext.v1.StartGoogleLogin
+	27, // 18: ertext.v1.Request.request_full_media:type_name -> ertext.v1.RequestFullMedia
+	28, // 19: ertext.v1.Request.archive_conversation:type_name -> ertext.v1.ArchiveConversation
+	29, // 20: ertext.v1.Request.delete_conversation:type_name -> ertext.v1.DeleteConversation
+	30, // 21: ertext.v1.Request.get_or_create_conversation:type_name -> ertext.v1.GetOrCreateConversation
+	31, // 22: ertext.v1.Request.list_contacts:type_name -> ertext.v1.ListContacts
+	32, // 23: ertext.v1.Request.check_rcs:type_name -> ertext.v1.CheckRcs
+	34, // 24: ertext.v1.Request.get_contact_thumbnails:type_name -> ertext.v1.GetContactThumbnails
+	23, // 25: ertext.v1.Request.upload_media:type_name -> ertext.v1.UploadMedia
 	0,  // 26: ertext.v1.ListConversations.folder:type_name -> ertext.v1.Folder
-	17, // 27: ertext.v1.ListConversations.cursor:type_name -> ertext.v1.Cursor
-	17, // 28: ertext.v1.FetchMessages.cursor:type_name -> ertext.v1.Cursor
-	20, // 29: ertext.v1.SendMessage.sim:type_name -> ertext.v1.Sim
+	18, // 27: ertext.v1.ListConversations.cursor:type_name -> ertext.v1.Cursor
+	18, // 28: ertext.v1.FetchMessages.cursor:type_name -> ertext.v1.Cursor
+	21, // 29: ertext.v1.SendMessage.sim:type_name -> ertext.v1.Sim
 	1,  // 30: ertext.v1.SendReaction.action:type_name -> ertext.v1.ReactionAction
-	20, // 31: ertext.v1.SendReaction.sim:type_name -> ertext.v1.Sim
-	35, // 32: ertext.v1.Response.error:type_name -> ertext.v1.RpcError
-	36, // 33: ertext.v1.Response.ack:type_name -> ertext.v1.Ack
-	37, // 34: ertext.v1.Response.pong:type_name -> ertext.v1.Pong
-	38, // 35: ertext.v1.Response.conversation_page:type_name -> ertext.v1.ConversationPage
-	39, // 36: ertext.v1.Response.message_page:type_name -> ertext.v1.MessagePage
-	41, // 37: ertext.v1.Response.thumbnails:type_name -> ertext.v1.Thumbnails
-	42, // 38: ertext.v1.Response.conversation_created:type_name -> ertext.v1.ConversationCreated
-	44, // 39: ertext.v1.Response.contacts:type_name -> ertext.v1.Contacts
-	46, // 40: ertext.v1.Response.rcs_status:type_name -> ertext.v1.RcsStatus
-	47, // 41: ertext.v1.Response.media_uploaded:type_name -> ertext.v1.MediaUploaded
+	21, // 31: ertext.v1.SendReaction.sim:type_name -> ertext.v1.Sim
+	36, // 32: ertext.v1.Response.error:type_name -> ertext.v1.RpcError
+	37, // 33: ertext.v1.Response.ack:type_name -> ertext.v1.Ack
+	38, // 34: ertext.v1.Response.pong:type_name -> ertext.v1.Pong
+	39, // 35: ertext.v1.Response.conversation_page:type_name -> ertext.v1.ConversationPage
+	40, // 36: ertext.v1.Response.message_page:type_name -> ertext.v1.MessagePage
+	42, // 37: ertext.v1.Response.thumbnails:type_name -> ertext.v1.Thumbnails
+	43, // 38: ertext.v1.Response.conversation_created:type_name -> ertext.v1.ConversationCreated
+	45, // 39: ertext.v1.Response.contacts:type_name -> ertext.v1.Contacts
+	47, // 40: ertext.v1.Response.rcs_status:type_name -> ertext.v1.RcsStatus
+	48, // 41: ertext.v1.Response.media_uploaded:type_name -> ertext.v1.MediaUploaded
 	2,  // 42: ertext.v1.RpcError.code:type_name -> ertext.v1.ErrorCode
-	49, // 43: ertext.v1.ConversationPage.conversations:type_name -> ertext.v1.Conversation
-	17, // 44: ertext.v1.ConversationPage.next:type_name -> ertext.v1.Cursor
-	52, // 45: ertext.v1.MessagePage.messages:type_name -> ertext.v1.Message
-	17, // 46: ertext.v1.MessagePage.next:type_name -> ertext.v1.Cursor
-	40, // 47: ertext.v1.Thumbnails.thumbnails:type_name -> ertext.v1.Thumbnail
-	49, // 48: ertext.v1.ConversationCreated.conversation:type_name -> ertext.v1.Conversation
-	43, // 49: ertext.v1.Contacts.contacts:type_name -> ertext.v1.Contact
-	45, // 50: ertext.v1.RcsStatus.results:type_name -> ertext.v1.RcsCapability
+	50, // 43: ertext.v1.ConversationPage.conversations:type_name -> ertext.v1.Conversation
+	18, // 44: ertext.v1.ConversationPage.next:type_name -> ertext.v1.Cursor
+	53, // 45: ertext.v1.MessagePage.messages:type_name -> ertext.v1.Message
+	18, // 46: ertext.v1.MessagePage.next:type_name -> ertext.v1.Cursor
+	41, // 47: ertext.v1.Thumbnails.thumbnails:type_name -> ertext.v1.Thumbnail
+	50, // 48: ertext.v1.ConversationCreated.conversation:type_name -> ertext.v1.Conversation
+	44, // 49: ertext.v1.Contacts.contacts:type_name -> ertext.v1.Contact
+	46, // 50: ertext.v1.RcsStatus.results:type_name -> ertext.v1.RcsCapability
 	3,  // 51: ertext.v1.Conversation.type:type_name -> ertext.v1.ConversationType
 	4,  // 52: ertext.v1.Conversation.status:type_name -> ertext.v1.ConversationStatus
-	48, // 53: ertext.v1.Conversation.participants:type_name -> ertext.v1.Participant
+	49, // 53: ertext.v1.Conversation.participants:type_name -> ertext.v1.Participant
 	5,  // 54: ertext.v1.Message.kind:type_name -> ertext.v1.MessageKind
 	6,  // 55: ertext.v1.Message.status:type_name -> ertext.v1.MessageStatus
-	51, // 56: ertext.v1.Message.media:type_name -> ertext.v1.Media
-	50, // 57: ertext.v1.Message.reactions:type_name -> ertext.v1.Reaction
-	20, // 58: ertext.v1.SimCard.sim:type_name -> ertext.v1.Sim
-	55, // 59: ertext.v1.Event.hello:type_name -> ertext.v1.Hello
-	56, // 60: ertext.v1.Event.session_updated:type_name -> ertext.v1.SessionUpdated
-	57, // 61: ertext.v1.Event.connection_state:type_name -> ertext.v1.ConnectionState
-	58, // 62: ertext.v1.Event.pair_qr:type_name -> ertext.v1.PairQr
-	59, // 63: ertext.v1.Event.pair_success:type_name -> ertext.v1.PairSuccess
-	60, // 64: ertext.v1.Event.conversation_upserted:type_name -> ertext.v1.ConversationUpserted
-	61, // 65: ertext.v1.Event.message_upserted:type_name -> ertext.v1.MessageUpserted
-	62, // 66: ertext.v1.Event.message_deleted:type_name -> ertext.v1.MessageDeleted
-	63, // 67: ertext.v1.Event.sims_updated:type_name -> ertext.v1.SimsUpdated
-	64, // 68: ertext.v1.Event.resync_needed:type_name -> ertext.v1.ResyncNeeded
-	66, // 69: ertext.v1.Event.pair_emoji:type_name -> ertext.v1.PairEmoji
-	7,  // 70: ertext.v1.ConnectionState.state:type_name -> ertext.v1.ConnState
-	49, // 71: ertext.v1.ConversationUpserted.conversation:type_name -> ertext.v1.Conversation
-	52, // 72: ertext.v1.MessageUpserted.message:type_name -> ertext.v1.Message
-	53, // 73: ertext.v1.SimsUpdated.sims:type_name -> ertext.v1.SimCard
-	67, // 74: ertext.v1.StartGoogleLogin.cookies:type_name -> ertext.v1.StartGoogleLogin.CookiesEntry
-	75, // [75:75] is the sub-list for method output_type
-	75, // [75:75] is the sub-list for method input_type
-	75, // [75:75] is the sub-list for extension type_name
-	75, // [75:75] is the sub-list for extension extendee
-	0,  // [0:75] is the sub-list for field type_name
+	52, // 56: ertext.v1.Message.media:type_name -> ertext.v1.Media
+	51, // 57: ertext.v1.Message.reactions:type_name -> ertext.v1.Reaction
+	21, // 58: ertext.v1.SimCard.sim:type_name -> ertext.v1.Sim
+	56, // 59: ertext.v1.Event.hello:type_name -> ertext.v1.Hello
+	57, // 60: ertext.v1.Event.session_updated:type_name -> ertext.v1.SessionUpdated
+	58, // 61: ertext.v1.Event.connection_state:type_name -> ertext.v1.ConnectionState
+	59, // 62: ertext.v1.Event.pair_qr:type_name -> ertext.v1.PairQr
+	60, // 63: ertext.v1.Event.pair_success:type_name -> ertext.v1.PairSuccess
+	61, // 64: ertext.v1.Event.conversation_upserted:type_name -> ertext.v1.ConversationUpserted
+	62, // 65: ertext.v1.Event.message_upserted:type_name -> ertext.v1.MessageUpserted
+	63, // 66: ertext.v1.Event.message_deleted:type_name -> ertext.v1.MessageDeleted
+	64, // 67: ertext.v1.Event.sims_updated:type_name -> ertext.v1.SimsUpdated
+	65, // 68: ertext.v1.Event.resync_needed:type_name -> ertext.v1.ResyncNeeded
+	69, // 69: ertext.v1.Event.pair_emoji:type_name -> ertext.v1.PairEmoji
+	66, // 70: ertext.v1.Event.phone_alert:type_name -> ertext.v1.PhoneAlert
+	67, // 71: ertext.v1.Event.rcs_settings:type_name -> ertext.v1.RcsSettings
+	7,  // 72: ertext.v1.ConnectionState.state:type_name -> ertext.v1.ConnState
+	50, // 73: ertext.v1.ConversationUpserted.conversation:type_name -> ertext.v1.Conversation
+	53, // 74: ertext.v1.MessageUpserted.message:type_name -> ertext.v1.Message
+	54, // 75: ertext.v1.SimsUpdated.sims:type_name -> ertext.v1.SimCard
+	8,  // 76: ertext.v1.PhoneAlert.kind:type_name -> ertext.v1.PhoneAlertKind
+	70, // 77: ertext.v1.StartGoogleLogin.cookies:type_name -> ertext.v1.StartGoogleLogin.CookiesEntry
+	78, // [78:78] is the sub-list for method output_type
+	78, // [78:78] is the sub-list for method input_type
+	78, // [78:78] is the sub-list for extension type_name
+	78, // [78:78] is the sub-list for extension extendee
+	0,  // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_ertext_v1_ertext_proto_init() }
@@ -5131,14 +5364,17 @@ func file_ertext_v1_ertext_proto_init() {
 		(*Event_SimsUpdated)(nil),
 		(*Event_ResyncNeeded)(nil),
 		(*Event_PairEmoji)(nil),
+		(*Event_PhoneAlert)(nil),
+		(*Event_RcsSettings)(nil),
 	}
+	file_ertext_v1_ertext_proto_msgTypes[58].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ertext_v1_ertext_proto_rawDesc), len(file_ertext_v1_ertext_proto_rawDesc)),
-			NumEnums:      8,
-			NumMessages:   60,
+			NumEnums:      9,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

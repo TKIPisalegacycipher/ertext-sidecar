@@ -114,3 +114,14 @@ func Sims(s *gmproto.Settings) *pb.SimsUpdated {
 	}
 	return out
 }
+
+// RcsSettings converts the phone's RCS settings. DefaultSmsApp stays unset when the phone left it
+// out: that means not said, not false.
+func RcsSettings(r *gmproto.RCSSettings) *pb.RcsSettings {
+	return &pb.RcsSettings{
+		Enabled:              r.GetIsEnabled(),
+		SendReadReceipts:     r.GetSendReadReceipts(),
+		ShowTypingIndicators: r.GetShowTypingIndicators(),
+		DefaultSmsApp:        r.IsDefaultSMSApp,
+	}
+}

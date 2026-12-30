@@ -66,12 +66,16 @@ func state(s pb.ConnState, detail string) []*pb.Event {
 	return []*pb.Event{{Body: &pb.Event_ConnectionState{ConnectionState: &pb.ConnectionState{State: s, Detail: detail}}}}
 }
 
+func phoneAlert(k pb.PhoneAlertKind) []*pb.Event {
+	return []*pb.Event{{Body: &pb.Event_PhoneAlert{PhoneAlert: &pb.PhoneAlert{Kind: k}}}}
+}
+
 func convUpserted(c *gmproto.Conversation) *pb.Event {
 	return &pb.Event{Body: &pb.Event_ConversationUpserted{ConversationUpserted: &pb.ConversationUpserted{Conversation: Conversation(c)}}}
 }
 
 // Event converts one libgm event into zero or more protocol events. Anything Ertext doesn't use
-// (typing, battery and other alerts, account changes...) returns nil.
+// (typing, other alerts, account changes...) returns nil.
 func Event(evt any) []*pb.Event {
 	switch e := evt.(type) {
 	case *events.ClientReady:
@@ -95,7 +99,11 @@ func Event(evt any) []*pb.Event {
 			Message: Message(e.Message), IsOld: e.IsOld,
 		}}}}
 	case *gmproto.Settings:
-		return []*pb.Event{{Body: &pb.Event_SimsUpdated{SimsUpdated: Sims(e)}}}
+		out := []*pb.Event{{Body: &pb.Event_SimsUpdated{SimsUpdated: Sims(e)}}}
+		if r := e.GetRCSSettings(); r != nil {
+			out = append(out, &pb.Event{Body: &pb.Event_RcsSettings{RcsSettings: RcsSettings(r)}})
+		}
+		return out
 	case *gmproto.UserAlertEvent:
 		switch e.GetAlertType() {
 		case gmproto.AlertType_BROWSER_ACTIVE:
@@ -106,6 +114,16 @@ func Event(evt any) []*pb.Event {
 			return state(pb.ConnState_CONN_STATE_TAKEN_ELSEWHERE, e.GetAlertType().String())
 		case gmproto.AlertType_MOBILE_DATABASE_SYNC_COMPLETE:
 			return resyncNeeded() // mautrix-gmessages runs a minimal conversation sync here
+		case gmproto.AlertType_MOBILE_BATTERY_LOW:
+			return phoneAlert(pb.PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_LOW)
+		case gmproto.AlertType_MOBILE_BATTERY_RESTORED:
+			return phoneAlert(pb.PhoneAlertKind_PHONE_ALERT_KIND_BATTERY_RESTORED)
+		case gmproto.AlertType_MOBILE_WIFI_CONNECTION:
+			return phoneAlert(pb.PhoneAlertKind_PHONE_ALERT_KIND_WIFI)
+		case gmproto.AlertType_MOBILE_DATA_CONNECTION:
+			return phoneAlert(pb.PhoneAlertKind_PHONE_ALERT_KIND_MOBILE_DATA)
+		case gmproto.AlertType_RCS_CONNECTION:
+			return phoneAlert(pb.PhoneAlertKind_PHONE_ALERT_KIND_RCS_CONNECTED)
 		}
 		return nil
 	case *events.PhoneNotResponding:

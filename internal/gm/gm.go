@@ -47,6 +47,11 @@ type Client interface {
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
 	DeleteMessage(ctx context.Context, messageID string) (*gmproto.DeleteMessageResponse, error)
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
+	// GetConversation can answer nil without an error.
+	GetConversation(ctx context.Context, conversationID string) (*gmproto.Conversation, error)
+	LeaveRCSGroup(ctx context.Context, req *gmproto.LeaveRCSGroupRequest) (*gmproto.LeaveRCSGroupResponse, error)
+	AddParticipantToRCSGroup(ctx context.Context, req *gmproto.AddParticipantToRCSGroupRequest) (*gmproto.AddParticipantToRCSGroupResponse, error)
+	RemoveParticipantFromRCSGroup(ctx context.Context, req *gmproto.RemoveParticipantFromRCSGroupRequest) (*gmproto.RemoveParticipantFromRCSGroupResponse, error)
 	// ListContacts answers one page; an empty pageToken asks for the first.
 	ListContacts(ctx context.Context, pageToken string) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)
@@ -61,6 +66,9 @@ type Client interface {
 	GetFullSizeImage(ctx context.Context, messageID, actionMessageID string) (*gmproto.Message, error)
 	GetParticipantThumbnail(ctx context.Context, participantIDs ...string) (*gmproto.GetThumbnailResponse, error)
 	GetContactThumbnail(ctx context.Context, contactIDs ...string) (*gmproto.GetThumbnailResponse, error)
+	// ListStickerPacks and DownloadSticker ask Google's sticker service, not the phone.
+	ListStickerPacks(ctx context.Context) ([]*gmproto.StickerPack, error)
+	DownloadSticker(ctx context.Context, url string) ([]byte, error)
 }
 
 // Factory builds a client from a session blob (libgm AuthData JSON), or from fresh pairing keys
@@ -69,7 +77,8 @@ type Factory func(session []byte) (Client, error)
 
 type libgmClient struct {
 	*libgm.Client
-	up *libgm.Client // media uploads only (see uploadSettings); shares Client's AuthData
+	up       *libgm.Client // media uploads only (see uploadSettings); shares Client's AuthData
+	stickers *libgm.Client // sticker pictures only (see httpsOnly)
 }
 
 // DownloadMedia is libgm's without the decrypted size.
@@ -143,8 +152,9 @@ func NewFactory(log zerolog.Logger) Factory {
 			}
 		}
 		return &libgmClient{
-			Client: libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
-			up:     libgm.NewClient(ad, nil, libLog, uploadSettings()),
+			Client:   libgm.NewClient(ad, nil, libLog, mainClientSettings()),
+			up:       libgm.NewClient(ad, nil, libLog, uploadSettings()),
+			stickers: libgm.NewClient(ad, nil, libLog, httpsOnly(exhttp.SensibleClientSettings)),
 		}, nil
 	}
 }

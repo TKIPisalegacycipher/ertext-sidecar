@@ -62,6 +62,14 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.deleteMessage(b.DeleteMessage)
 	case *pb.Request_GetOrCreateConversation:
 		return s.getOrCreateConversation(b.GetOrCreateConversation)
+	case *pb.Request_RenameGroup:
+		return s.renameGroup(b.RenameGroup)
+	case *pb.Request_LeaveGroup:
+		return s.leaveGroup(b.LeaveGroup)
+	case *pb.Request_AddGroupMember:
+		return s.addGroupMember(b.AddGroupMember)
+	case *pb.Request_RemoveGroupMember:
+		return s.removeGroupMember(b.RemoveGroupMember)
 	case *pb.Request_ListContacts:
 		return s.listContacts(b.ListContacts)
 	case *pb.Request_CheckRcs:
@@ -70,6 +78,10 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.listBlockedContacts()
 	case *pb.Request_DownloadMedia:
 		return s.downloadMedia(b.DownloadMedia)
+	case *pb.Request_ListStickerPacks:
+		return s.listStickerPacks()
+	case *pb.Request_DownloadSticker:
+		return s.downloadSticker(b.DownloadSticker)
 	case *pb.Request_UploadMedia:
 		return s.uploadMedia(b.UploadMedia)
 	case *pb.Request_RequestFullMedia:

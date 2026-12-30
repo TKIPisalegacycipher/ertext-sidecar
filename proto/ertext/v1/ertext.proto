@@ -46,6 +46,12 @@ message Request {
     MarkUnread mark_unread = 34;
     DeleteMessage delete_message = 35;
     SetTyping set_typing = 36;
+    RenameGroup rename_group = 37;
+    LeaveGroup leave_group = 38;
+    AddGroupMember add_group_member = 39;
+    RemoveGroupMember remove_group_member = 40;
+    ListStickerPacks list_sticker_packs = 42;
+    DownloadSticker download_sticker = 43;
     ListBlockedContacts list_blocked_contacts = 44;
   }
 }
@@ -180,6 +186,7 @@ message DeleteMessage {
 message GetOrCreateConversation {
   repeated string numbers = 1;
   bool allow_rcs_group = 2;
+  string rcs_group_name = 3; // used only when an RCS group is created; empty = no name
 }
 
 // The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
@@ -211,6 +218,43 @@ message GetContactThumbnails {
   repeated string contact_ids = 1;
 }
 
+// RCS groups only. Everyone in the group sees the change. Each answers GroupChanged when the
+// phone answered, or an RpcError when it didn't: the change may still have happened then.
+// Reverse-engineered and unverified on a real phone. A blank id, name or number is BAD_REQUEST.
+message RenameGroup {
+  string conversation_id = 1;
+  string name = 2; // not blank
+}
+
+message LeaveGroup {
+  string conversation_id = 1;
+  Sim sim = 2;
+}
+
+message AddGroupMember {
+  string conversation_id = 1;
+  string number = 2;
+  Sim sim = 3;
+}
+
+// Reads the conversation first. A participant who is no longer in it is DONE without asking the
+// phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
+// yourself is BAD_REQUEST (leave with LeaveGroup). When that first read fails, the remove was never
+// sent: the RpcError has the read's code and a message that starts with "nothing was changed: ".
+message RemoveGroupMember {
+  string conversation_id = 1;
+  string participant_id = 2;
+}
+
+// Google Messages' sticker packs. Asked of Google, not of the phone.
+message ListStickerPacks {}
+
+// Downloads a sticker's picture. Google's sticker service, not the phone, answers.
+message DownloadSticker {
+  string url = 1; // https, as StickerPacks gave it
+  string dest_path = 2; // absolute; written via dest_path + ".part" then renamed
+}
+
 // ---------- responses (sidecar -> Ertext) ----------
 
 message Response {
@@ -226,6 +270,8 @@ message Response {
     Contacts contacts = 16;
     RcsStatus rcs_status = 17;
     MediaUploaded media_uploaded = 18;
+    GroupChanged group_changed = 19;
+    StickerPacks sticker_packs = 20;
     BlockedContacts blocked_contacts = 22;
   }
 }
@@ -315,6 +361,40 @@ message MediaUploaded {
   // Opaque: hand it back as SendMessage.media_content. It holds the file's decryption key, so
   // never log it.
   bytes media_content = 1;
+}
+
+enum GroupOutcome {
+  GROUP_OUTCOME_UNSPECIFIED = 0;
+  GROUP_OUTCOME_DONE = 1;
+  GROUP_OUTCOME_REFUSED = 2;
+}
+
+// The phone's answer to RenameGroup, LeaveGroup, AddGroupMember or RemoveGroupMember.
+message GroupChanged {
+  GroupOutcome outcome = 1;
+  int32 raw_status = 2; // the phone's status number, for diagnostics only
+  // The conversation as read from the phone: after an add, when it could be read again, and for a
+  // remove whose participant was already gone. Unset otherwise.
+  Conversation conversation = 3;
+}
+
+message Sticker {
+  string id = 1;
+  string url = 2;
+  int32 width = 3;
+  int32 height = 4;
+  string description = 5;
+}
+
+message StickerPack {
+  string id = 1;
+  string title = 2;
+  string artist = 3;
+  repeated Sticker stickers = 4;
+}
+
+message StickerPacks {
+  repeated StickerPack packs = 1;
 }
 
 // ---------- domain types ----------

@@ -60,6 +60,15 @@ func golden() map[string]*pb.Envelope {
 		"send_media": {Kind: &pb.Envelope_Request{Request: &pb.Request{Id: 11, Body: &pb.Request_SendMessage{SendMessage: &pb.SendMessage{
 			ConversationId: "c1", OutgoingParticipantId: "p-me", TmpId: "tmp_2", MediaContent: []byte{1, 2, 3},
 		}}}}},
+		"list_sticker_packs": {Kind: &pb.Envelope_Request{Request: &pb.Request{Id: 12, Body: &pb.Request_ListStickerPacks{ListStickerPacks: &pb.ListStickerPacks{}}}}},
+		"sticker_packs": {Kind: &pb.Envelope_Response{Response: &pb.Response{Id: 12, Result: &pb.Response_StickerPacks{StickerPacks: &pb.StickerPacks{
+			Packs: []*pb.StickerPack{{Id: "packs/1", Title: "Cats", Artist: "Ann", Stickers: []*pb.Sticker{{
+				Id: "s/1", Url: "https://example.com/1.webp", Width: 512, Height: 400, Description: "a cat",
+			}}}},
+		}}}}},
+		"download_sticker": {Kind: &pb.Envelope_Request{Request: &pb.Request{Id: 13, Body: &pb.Request_DownloadSticker{DownloadSticker: &pb.DownloadSticker{
+			Url: "https://example.com/1.webp", DestPath: `C:\stickers\1.bin`,
+		}}}}},
 		"error_response": {Kind: &pb.Envelope_Response{Response: &pb.Response{Id: 9, Result: &pb.Response_Error{Error: &pb.RpcError{
 			Code: pb.ErrorCode_ERROR_CODE_UNAUTHORIZED, Message: "session invalid",
 		}}}}},

@@ -26,6 +26,9 @@ const (
 	requestTimeout  = 2 * time.Minute
 	downloadTimeout = 10 * time.Minute
 	uploadTimeout   = 10 * time.Minute
+	// reReadTimeout bounds reading a group again after an add: the add has already happened, so its
+	// answer mustn't wait out requestTimeout on a read that hangs.
+	reReadTimeout = 10 * time.Second
 )
 
 type Server struct {
@@ -37,6 +40,8 @@ type Server struct {
 	// PairSettle is how long to wait after pairing before reporting success, so the phone saves
 	// the pairing first (mautrix-gmessages waits 2 s for the same reason).
 	PairSettle time.Duration
+	// ReReadTimeout is reReadTimeout; tests shorten it.
+	ReReadTimeout time.Duration
 
 	ctx        context.Context // work context: canceled at shutdown; libgm long-poll lives on it
 	out        chan *pb.Envelope
@@ -56,7 +61,8 @@ type Server struct {
 }
 
 func New(f gm.Factory, log zerolog.Logger, sidecarVersion, libgmVersion string) *Server {
-	return &Server{newClient: f, log: log, sidecarVersion: sidecarVersion, libgmVersion: libgmVersion, PairSettle: 2 * time.Second}
+	return &Server{newClient: f, log: log, sidecarVersion: sidecarVersion, libgmVersion: libgmVersion, PairSettle: 2 * time.Second,
+		ReReadTimeout: reReadTimeout}
 }
 
 // Run serves until r reaches EOF (nil), ctx is canceled (nil), a frame can't be decoded, or w
@@ -152,10 +158,24 @@ func (s *Server) readLoop(r io.Reader) error {
 		go func() {
 			defer s.handlers.Done()
 			res := s.safeHandle(req)
-			res.Id = req.GetId()
-			s.send(&pb.Envelope{Kind: &pb.Envelope_Response{Response: res}})
+			s.respond(req, res)
 		}()
 	}
+}
+
+// respond queues res as req's answer, or an error when no frame can hold it: the writer would fail
+// on it, which ends Run.
+func (s *Server) respond(req *pb.Request, res *pb.Response) {
+	res.Id = req.GetId()
+	env := &pb.Envelope{Kind: &pb.Envelope_Response{Response: res}}
+	if size := proto.Size(env); size > frame.MaxSize {
+		s.log.Error().Int("size", size).Uint64("request_id", req.GetId()).
+			Str("request", fmt.Sprintf("%T", req.GetBody())).Msg("response too large for a frame")
+		res = errResp(errTooLarge)
+		res.Id = req.GetId()
+		env = &pb.Envelope{Kind: &pb.Envelope_Response{Response: res}}
+	}
+	s.send(env)
 }
 
 // safeHandle runs handle, turning a panic into an INTERNAL error for this request. Only the panic

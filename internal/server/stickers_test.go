@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -14,6 +15,7 @@ import (
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/events"
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
 
+	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/frame"
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/pb"
 )
 
@@ -144,5 +146,27 @@ func TestStickerErrorsAreNeverUnauthorized(t *testing.T) {
 			require.NotContains(t, got.GetMessage(), "secret")
 		}
 	}
+	require.NoError(t, h.close())
+}
+
+// An answer that no frame can hold is an error for its request, and the sidecar keeps running.
+func TestStickerPacksTooLargeForAFrame(t *testing.T) {
+	h, f := connected(t)
+	f.mu.Lock()
+	f.packs = []*gmproto.StickerPack{{Name: "packs/1", Stickers: []*gmproto.Sticker{{
+		Name: "s/1", Description: strings.Repeat("secret", frame.MaxSize/6+1),
+		Image: &gmproto.StickerImage{Url: "https://example.com/1.webp"},
+	}}}}
+	f.mu.Unlock()
+	h.send(req(2, &pb.ListStickerPacks{}))
+	got := h.response(2).GetError()
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_INTERNAL, got.GetCode())
+	require.Equal(t, "the answer is too large to send", got.GetMessage())
+
+	f.mu.Lock()
+	f.packs = nil
+	f.mu.Unlock()
+	h.send(req(3, &pb.ListStickerPacks{}))
+	require.NotNil(t, h.response(3).GetStickerPacks())
 	require.NoError(t, h.close())
 }

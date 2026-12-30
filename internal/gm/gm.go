@@ -70,7 +70,8 @@ type Factory func(session []byte) (Client, error)
 
 type libgmClient struct {
 	*libgm.Client
-	up *libgm.Client // media uploads only (see uploadSettings); shares Client's AuthData
+	up       *libgm.Client // media uploads only (see uploadSettings); shares Client's AuthData
+	stickers *libgm.Client // sticker pictures only (see httpsOnly)
 }
 
 // DownloadMedia is libgm's without the decrypted size.
@@ -144,8 +145,9 @@ func NewFactory(log zerolog.Logger) Factory {
 			}
 		}
 		return &libgmClient{
-			Client: libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
-			up:     libgm.NewClient(ad, nil, libLog, uploadSettings()),
+			Client:   libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
+			up:       libgm.NewClient(ad, nil, libLog, uploadSettings()),
+			stickers: libgm.NewClient(ad, nil, libLog, httpsOnly(exhttp.SensibleClientSettings)),
 		}, nil
 	}
 }

@@ -41,11 +41,19 @@ func Conversation(c *gmproto.Conversation) *pb.Conversation {
 		SnippetSender:     c.GetLatestMessage().GetDisplayName(),
 		AvatarHexColor:    c.GetAvatarHexColor(),
 		GroupAvatarUrl:    c.GetGroupAvatarURL(),
+		MarkedUnread:      markedUnread(c),
 	}
 	for _, p := range c.GetParticipants() {
 		out.Participants = append(out.Participants, Participant(p))
 	}
 	return out
+}
+
+// markedUnread reports whether the conversation was marked unread by hand since its last message.
+// The phone sets the timestamp just past the last message's, and a newer message overtakes it.
+func markedUnread(c *gmproto.Conversation) bool {
+	ts := c.GetMarkedUnreadTimestamp()
+	return c.GetUnread() && ts != 0 && ts >= c.GetLastMessageTimestamp()
 }
 
 func ConversationPage(resp *gmproto.ListConversationsResponse) *pb.ConversationPage {

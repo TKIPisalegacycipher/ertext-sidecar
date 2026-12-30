@@ -50,6 +50,26 @@ func TestConversation(t *testing.T) {
 	}, got)
 }
 
+func TestConversationMarkedUnread(t *testing.T) {
+	cases := []struct {
+		name         string
+		unread, want bool
+		marked, last int64
+	}{
+		{"marked after the last message", true, true, 2000, 1000},
+		{"a newer message since", true, false, 2000, 3000},
+		{"unread, never marked", true, false, 0, 0},
+		{"read since", false, false, 2000, 1000},
+	}
+	for _, c := range cases {
+		got := translate.Conversation(&gmproto.Conversation{
+			Unread: c.unread, MarkedUnreadTimestamp: c.marked, LastMessageTimestamp: c.last,
+		})
+		require.Equal(t, c.want, got.GetMarkedUnread(), c.name)
+		require.Equal(t, c.unread, got.GetUnread(), c.name)
+	}
+}
+
 func TestConversationStatuses(t *testing.T) {
 	cases := map[gmproto.ConversationStatus]pb.ConversationStatus{
 		gmproto.ConversationStatus_ACTIVE:                      pb.ConversationStatus_CONVERSATION_STATUS_ACTIVE,

@@ -120,6 +120,25 @@ func TestSetTypingErrors(t *testing.T) {
 	require.NoError(t, h.close())
 }
 
+func TestMarkUnread(t *testing.T) {
+	h, f := connected(t)
+	h.send(req(2, &pb.MarkUnread{ConversationId: "c1"}))
+	require.NotNil(t, h.response(2).GetAck())
+	got := f.gotUpdate()
+	require.Equal(t, gmproto.ConversationActionStatus(14), got.GetAction())
+	require.Equal(t, "c1", got.GetConversationID())
+	require.Equal(t, "c1", got.GetDeleteData().GetConversationID())
+	require.Nil(t, got.GetUpdateData())
+
+	h.send(req(3, &pb.MarkUnread{}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_BAD_REQUEST, h.response(3).GetError().GetCode())
+
+	f.setUpdate(&gmproto.UpdateConversationResponse{Success: false})
+	h.send(req(4, &pb.MarkUnread{ConversationId: "c1"}))
+	require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(4).GetError().GetCode())
+	require.NoError(t, h.close())
+}
+
 func TestArchiveConversation(t *testing.T) {
 	h, f := connected(t)
 	h.send(req(2, &pb.ArchiveConversation{ConversationId: "c1", Archived: true}))

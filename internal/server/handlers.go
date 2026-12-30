@@ -52,6 +52,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.markRead(b.MarkRead)
 	case *pb.Request_SetTyping:
 		return s.setTyping(b.SetTyping)
+	case *pb.Request_MarkUnread:
+		return s.markUnread(b.MarkUnread)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_DeleteConversation:

@@ -49,6 +49,7 @@ func Message(m *gmproto.Message) *pb.Message {
 			ParticipantIds: r.GetParticipantIDs(),
 		})
 	}
+	out.Failure = failure(out)
 	return out
 }
 

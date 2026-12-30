@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: MIT
+// Messages for Web's RESEND_MESSAGE (ActionType 25), which libgm names but has no method or
+// message for. The shape was read from the public Messages for Web script (field numbers exact,
+// names ours) and hasn't been checked against a real phone. This is the phone's wire format, not
+// Ertext's protocol: ertext-proto doesn't compile it.
+syntax = "proto3";
+
+package gmext.v1;
+
+import "gmext/v1/rcs.proto";
+
+option go_package = "github.com/TKIPisalegacycipher/ertext-sidecar/internal/gmext";
+
+message ResendMessageRequest {
+  string message_id = 2;
+  bool as_text = 3; // the web's "switch to text (SMS/MMS)"
+  bool without_encryption = 4; // the web's "Send without end-to-end encryption"; never set
+  ConversationRef conversation = 5;
+}

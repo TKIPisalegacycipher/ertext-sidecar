@@ -21,6 +21,10 @@ func TestLinknamesReachLibgm(t *testing.T) {
 		Action: gmproto.ActionType_GET_CONTACT_RCS_GROUP_STATUS,
 	})
 	require.ErrorIs(t, err, libgm.ErrClientIsNil)
+	err = sendNoResponse(nil, context.Background(), libgm.SendMessageParams{
+		Action: gmproto.ActionType_RESEND_MESSAGE,
+	})
+	require.ErrorIs(t, err, libgm.ErrClientIsNil)
 }
 
 // The libgm version rcs.go's linkname signatures were checked against. TestLinknamesReachLibgm
@@ -40,7 +44,8 @@ func TestLibgmIsTheVersionTheLinknamesWereCheckedAgainst(t *testing.T) {
 		}
 		require.Equal(t, linknameLibgmVersion, got,
 			"libgm changed: re-check the //go:linkname signatures in internal/gm/rcs.go "+
-				"(getSessionHandler, sendMessageWithParams) against the new libgm source, "+
+				"(getSessionHandler, sendMessageWithParams, sendMessageNoResponse) against the new "+
+				"libgm source, "+
 				"then update linknameLibgmVersion")
 		return
 	}

@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    ResendMessage resend_message = 45;
   }
 }
 
@@ -92,6 +93,14 @@ message SendMessage {
   string reply_to_id = 5; // empty = not a reply; only meaningful for RCS targets
   string tmp_id = 6; // required; echoed back on MessageUpserted
   bytes media_content = 7; // what MediaUploaded gave: sends that file, without a caption
+}
+
+// Asks the phone to try a message it failed to send again. The Ack means Google took the request;
+// the outcome is the message's next status. Not idempotent: never repeat it automatically.
+message ResendMessage {
+  string message_id = 1; // the phone's id
+  string conversation_id = 2;
+  bool as_text = 3; // send by SMS or MMS instead of RCS
 }
 
 // Uploads a file (at most 100 MiB) for a later SendMessage. Nothing reaches the conversation until

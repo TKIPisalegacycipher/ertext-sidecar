@@ -49,6 +49,8 @@ type Client interface {
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
 	ListContacts(ctx context.Context) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)
+	// ResendMessage is ActionType 25, sent through libgm's internals (resend.go).
+	ResendMessage(ctx context.Context, req *gmext.ResendMessageRequest) error
 	// GetContactRCSGroupStatus is ActionType 26, sent through libgm's internals (rcs.go).
 	GetContactRCSGroupStatus(ctx context.Context, req *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error)
 	DownloadMedia(ctx context.Context, mediaID string, key []byte) (io.ReadCloser, error)

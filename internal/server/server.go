@@ -158,10 +158,24 @@ func (s *Server) readLoop(r io.Reader) error {
 		go func() {
 			defer s.handlers.Done()
 			res := s.safeHandle(req)
-			res.Id = req.GetId()
-			s.send(&pb.Envelope{Kind: &pb.Envelope_Response{Response: res}})
+			s.respond(req, res)
 		}()
 	}
+}
+
+// respond queues res as req's answer, or an error when no frame can hold it: the writer would fail
+// on it, which ends Run.
+func (s *Server) respond(req *pb.Request, res *pb.Response) {
+	res.Id = req.GetId()
+	env := &pb.Envelope{Kind: &pb.Envelope_Response{Response: res}}
+	if size := proto.Size(env); size > frame.MaxSize {
+		s.log.Error().Int("size", size).Uint64("request_id", req.GetId()).
+			Str("request", fmt.Sprintf("%T", req.GetBody())).Msg("response too large for a frame")
+		res = errResp(errTooLarge)
+		res.Id = req.GetId()
+		env = &pb.Envelope{Kind: &pb.Envelope_Response{Response: res}}
+	}
+	s.send(env)
 }
 
 // safeHandle runs handle, turning a panic into an INTERNAL error for this request. Only the panic

@@ -56,6 +56,10 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_CheckRcs{CheckRcs: b}
 	case *pb.DownloadMedia:
 		r.Body = &pb.Request_DownloadMedia{DownloadMedia: b}
+	case *pb.ListStickerPacks:
+		r.Body = &pb.Request_ListStickerPacks{ListStickerPacks: b}
+	case *pb.DownloadSticker:
+		r.Body = &pb.Request_DownloadSticker{DownloadSticker: b}
 	case *pb.UploadMedia:
 		r.Body = &pb.Request_UploadMedia{UploadMedia: b}
 	case *pb.RequestFullMedia:

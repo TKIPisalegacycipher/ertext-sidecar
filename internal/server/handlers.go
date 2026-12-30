@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -49,6 +50,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.sendReaction(b.SendReaction)
 	case *pb.Request_MarkRead:
 		return s.markRead(b.MarkRead)
+	case *pb.Request_SetTyping:
+		return s.setTyping(b.SetTyping)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_DeleteConversation:
@@ -82,16 +85,22 @@ func (s *Server) connect(r *pb.Connect) *pb.Response {
 	if err != nil {
 		return errResp(err)
 	}
-	c.SetEventHandler(s.handlerFor(c))
-	s.replace(c)
+	saver := &sessionSaver{s: s, c: c, last: r.GetSessionBlob()}
+	c.SetEventHandler(s.handlerFor(c, saver))
+	s.replaceWith(c, saver)
 	ctx, cancel := context.WithTimeout(s.ctx, requestTimeout)
 	defer cancel()
 	if err := c.FetchConfig(ctx); err != nil {
 		s.log.Warn().Err(err).Msg("fetch config failed; connecting anyway") // as mautrix-gmessages does
 	}
 	if err := c.Connect(s.ctx); err != nil { // long polling lives on the server context
+		saver.flush() // before c goes: Rust connects again with the session it has saved
 		s.abandon(c)
-		return errResp(authRejected(err))
+		rejected := authRejected(err)
+		if rejected == errLinkRefused {
+			s.log.Warn().Int("status", http.StatusForbidden).Msg("google refused the token refresh on connect")
+		}
+		return errResp(rejected)
 	}
 	if s.current() != c { // a later Connect/StartPairing replaced c while it was connecting
 		c.Disconnect()
@@ -108,19 +117,15 @@ func (s *Server) abandon(c gm.Client) {
 	c.Disconnect()
 }
 
-// handlerFor forwards c's libgm events while c is the current client. AuthTokenRefreshed becomes
-// SessionUpdated, so Rust always holds the latest blob. Like mautrix-gmessages, MESSAGE_DELETED is
-// ignored while the phone's database syncs (the flag is per client); when the sync completes,
-// translate emits ResyncNeeded. A panic is logged (value type only) and the event dropped.
-func (s *Server) handlerFor(c gm.Client) func(evt any) {
+// handlerFor forwards c's libgm events while c is the current client. AuthTokenRefreshed and
+// CookiesUpdated become SessionUpdated through saver, cookie changes at most once a minute. Like
+// mautrix-gmessages, MESSAGE_DELETED is ignored while the phone's database syncs (the flag is per
+// client); when the sync completes, translate emits ResyncNeeded. A panic is logged (value type
+// only) and the event dropped.
+func (s *Server) handlerFor(c gm.Client, saver *sessionSaver) func(evt any) {
 	var dbSyncing atomic.Bool
 	return func(evt any) {
-		defer func() {
-			if p := recover(); p != nil {
-				s.log.Error().Str("panic_type", fmt.Sprintf("%T", p)).Str("event", fmt.Sprintf("%T", evt)).
-					Msg("event handler panicked; event dropped")
-			}
-		}()
+		defer s.logPanic(fmt.Sprintf("%T", evt))
 		if s.current() != c {
 			return
 		}
@@ -130,14 +135,15 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 			s.log.Debug().Msg("ignoring MESSAGE_DELETED during mobile database sync")
 			return
 		}
-		if _, ok := evt.(*events.AuthTokenRefreshed); ok {
-			blob, err := c.SessionBlob()
-			if err != nil {
-				s.log.Error().Err(err).Msg("marshal refreshed session")
-				return
-			}
-			s.emit(&pb.Event{Body: &pb.Event_SessionUpdated{SessionUpdated: &pb.SessionUpdated{SessionBlob: blob}}})
+		switch evt.(type) {
+		case *events.AuthTokenRefreshed:
+			saver.save()
 			return
+		case *events.CookiesUpdated:
+			saver.cookiesChanged()
+			return
+		case *events.ListenFatalError:
+			saver.flush() // before the state: Rust connects again with the session it has saved
 		}
 		if wm, ok := evt.(*libgm.WrappedMessage); ok && wm != nil && wm.Message != nil {
 			s.logMedia(wm.Message)
@@ -145,6 +151,14 @@ func (s *Server) handlerFor(c gm.Client) func(evt any) {
 		for _, e := range translate.Event(evt) {
 			s.emit(e)
 		}
+	}
+}
+
+// logPanic, deferred, logs a panic while handling event by its value's type only, and ends it.
+func (s *Server) logPanic(event string) {
+	if p := recover(); p != nil {
+		s.log.Error().Str("panic_type", fmt.Sprintf("%T", p)).Str("event", event).
+			Msg("event handler panicked; event dropped")
 	}
 }
 
@@ -386,6 +400,16 @@ func (s *Server) markRead(r *pb.MarkRead) *pb.Response {
 	})
 }
 
+// setTyping tells the conversation we started or stopped typing. libgm doesn't wait for the phone.
+func (s *Server) setTyping(r *pb.SetTyping) *pb.Response {
+	if r.GetConversationId() == "" {
+		return errResp(badRequest("conversation_id required"))
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		return ackOr(c.SetTyping(ctx, r.GetConversationId(), r.GetTyping(), translate.SIMPayload(r.GetSim())))
+	})
+}
+
 // libgm doesn't name these ConversationActionStatus values; they come from Messages for Web's
 // archive and unarchive actions.
 const (
@@ -433,15 +457,23 @@ func (s *Server) deleteConversation(r *pb.DeleteConversation) *pb.Response {
 	})
 }
 
-// requestFullMedia asks the phone to upload the original; it answers later with a message update
-// whose media has a media_id, so this only acks that the request was made.
+// requestFullMedia asks the phone to upload the original and acks that it was asked. The phone
+// follows with a message update whose media has a media_id. When its answer already holds that
+// message, it is sent on as the update, marked old: it's a message the user already has.
 func (s *Server) requestFullMedia(r *pb.RequestFullMedia) *pb.Response {
 	if r.GetMessageId() == "" || r.GetActionMessageId() == "" {
 		return errResp(badRequest("message_id and action_message_id required"))
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
-		_, err := c.GetFullSizeImage(ctx, r.GetMessageId(), r.GetActionMessageId())
-		s.log.Info().Str("message_id", r.GetMessageId()).Bool("ok", err == nil).Msg("requested full-size media")
+		msg, err := c.GetFullSizeImage(ctx, r.GetMessageId(), r.GetActionMessageId())
+		answered := err == nil && translate.HasOriginal(msg, r.GetMessageId(), r.GetActionMessageId())
+		s.log.Info().Str("message_id", r.GetMessageId()).Bool("ok", err == nil).Bool("answered", answered).
+			Msg("requested full-size media")
+		if answered && s.current() == c {
+			for _, e := range translate.Event(&libgm.WrappedMessage{Message: msg, IsOld: true}) {
+				s.emit(e)
+			}
+		}
 		return ackOr(err)
 	})
 }

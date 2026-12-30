@@ -40,6 +40,8 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_MarkRead{MarkRead: b}
 	case *pb.ArchiveConversation:
 		r.Body = &pb.Request_ArchiveConversation{ArchiveConversation: b}
+	case *pb.SetTyping:
+		r.Body = &pb.Request_SetTyping{SetTyping: b}
 	case *pb.DeleteConversation:
 		r.Body = &pb.Request_DeleteConversation{DeleteConversation: b}
 	case *pb.GetOrCreateConversation:

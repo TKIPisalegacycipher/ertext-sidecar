@@ -30,6 +30,7 @@ type fakeClient struct {
 	pairCB    func(*gmproto.PairedData)
 	session   []byte
 	blob      []byte
+	blobGate  chan struct{} // if set, the next SessionBlob takes its blob, then blocks until it is closed
 	qr        string
 	refreshQR string
 	err       map[string]error
@@ -51,10 +52,12 @@ type fakeClient struct {
 	reactReq   *gmproto.SendReactionRequest
 	reactResp  *gmproto.SendReactionResponse
 	readArgs   [2]string
+	typingArgs []any // conversation id, typing, SIM payload
 	updateReq  *gmproto.UpdateConversationRequest
 	updateResp *gmproto.UpdateConversationResponse
 	deleteArgs [2]string
 	fullArgs   [2]string
+	fullResp   *gmproto.Message
 	media      []byte
 	upload     *gmproto.MediaContent
 	uploadArgs []string // data, name, mime
@@ -66,6 +69,8 @@ type fakeClient struct {
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
 	contacts    *gmproto.ListContactsResponse
+	pages       func(token string) (*gmproto.ListContactsResponse, error) // when set, instead of contacts
+	pageTokens  []string                                                  // the tokens asked for
 	topContacts *gmproto.ListTopContactsResponse
 
 	rcsReqs []*gmext.GetContactRcsGroupStatusRequest
@@ -124,9 +129,14 @@ func (f *fakeClient) SetPairCallback(cb func(*gmproto.PairedData)) {
 }
 func (f *fakeClient) SessionBlob() ([]byte, error) {
 	f.mu.Lock()
-	b := f.blob
+	b, gate := f.blob, f.blobGate
+	f.blobGate = nil
 	f.mu.Unlock()
-	return b, f.record("blob")
+	err := f.record("blob")
+	if gate != nil {
+		<-gate
+	}
+	return b, err
 }
 func (f *fakeClient) FetchConfig(context.Context) error { return f.record("config") }
 func (f *fakeClient) SetCookies(c map[string]string) {
@@ -225,6 +235,12 @@ func (f *fakeClient) MarkRead(_ context.Context, c, m string) error {
 	f.mu.Unlock()
 	return f.record("markread")
 }
+func (f *fakeClient) SetTyping(_ context.Context, id string, typing bool, sim *gmproto.SIMPayload) error {
+	f.mu.Lock()
+	f.typingArgs = []any{id, typing, sim}
+	f.mu.Unlock()
+	return f.record("typing")
+}
 func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error) {
 	f.mu.Lock()
 	// A copy: the handler changes the request before asking again.
@@ -239,10 +255,14 @@ func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOr
 	f.mu.Unlock()
 	return resp, f.record("create")
 }
-func (f *fakeClient) ListContacts(context.Context) (*gmproto.ListContactsResponse, error) {
+func (f *fakeClient) ListContacts(_ context.Context, token string) (*gmproto.ListContactsResponse, error) {
 	f.mu.Lock()
-	resp := f.contacts
+	resp, pages := f.contacts, f.pages
+	f.pageTokens = append(f.pageTokens, token)
 	f.mu.Unlock()
+	if pages != nil {
+		return pages(token)
+	}
 	return resp, f.record("contacts")
 }
 func (f *fakeClient) ListTopContacts(context.Context) (*gmproto.ListTopContactsResponse, error) {
@@ -317,11 +337,12 @@ func (f *fakeClient) gotDelete() [2]string {
 	defer f.mu.Unlock()
 	return f.deleteArgs
 }
-func (f *fakeClient) GetFullSizeImage(_ context.Context, m, a string) (*gmproto.GetFullSizeImageResponse, error) {
+func (f *fakeClient) GetFullSizeImage(_ context.Context, m, a string) (*gmproto.Message, error) {
 	f.mu.Lock()
 	f.fullArgs = [2]string{m, a}
+	resp := f.fullResp
 	f.mu.Unlock()
-	return &gmproto.GetFullSizeImageResponse{}, f.record("fullsize")
+	return resp, f.record("fullsize")
 }
 func (f *fakeClient) DownloadMedia(context.Context, string, []byte) (io.ReadCloser, error) {
 	f.mu.Lock()
@@ -529,6 +550,11 @@ func (f *fakeClient) gotRead() [2]string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.readArgs
+}
+func (f *fakeClient) gotTyping() []any {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]any(nil), f.typingArgs...)
 }
 func (f *fakeClient) gotThumbIDs() []string {
 	f.mu.Lock()

@@ -43,6 +43,7 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    SetTyping set_typing = 36;
   }
 }
 
@@ -117,6 +118,7 @@ message SendReaction {
   Sim sim = 4;
 }
 
+// Acks once Google accepted it for the phone, not when the phone has acted on it.
 message MarkRead {
   string conversation_id = 1;
   string message_id = 2;
@@ -142,6 +144,15 @@ message ArchiveConversation {
   bool archived = 2;
 }
 
+// Tells the conversation that we started (typing = true) or stopped typing. RCS only: the caller
+// decides whether to ask. Acks once Google took it; the phone never answers, so an Ack says nothing
+// about the link to it.
+message SetTyping {
+  string conversation_id = 1;
+  bool typing = 2;
+  Sim sim = 3;
+}
+
 // Deletes a conversation (and its messages) on the phone. Acks once the phone accepted it.
 message DeleteConversation {
   string conversation_id = 1;
@@ -156,8 +167,8 @@ message GetOrCreateConversation {
   bool allow_rcs_group = 2;
 }
 
-// The phone's contacts: all of them (libgm asks for up to 350) or, with top, its few
-// most-contacted. Answers Contacts.
+// The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
+// top, its few most-contacted. Answers Contacts.
 message ListContacts {
   bool top = 1;
 }
@@ -402,6 +413,7 @@ message Event {
     SimsUpdated sims_updated = 9;
     ResyncNeeded resync_needed = 10;
     PairEmoji pair_emoji = 11;
+    Typing typing = 12;
     PhoneAlert phone_alert = 13;
     RcsSettings rcs_settings = 14;
   }
@@ -455,6 +467,14 @@ message MessageDeleted {
   string message_id = 2;
 }
 
+// Someone started (typing = true) or stopped typing. The phone names them by number, not by
+// participant id. "Stopped" may never come, so let it expire. Never log the number.
+message Typing {
+  string conversation_id = 1;
+  string number = 2;
+  bool typing = 3;
+}
+
 message SimsUpdated {
   repeated SimCard sims = 1;
 }
@@ -477,7 +497,8 @@ enum PhoneAlertKind {
 }
 
 // The phone's RCS settings in Google Messages, sent with SimsUpdated whenever the phone's settings
-// event has them. Read-only: they can only be changed on the phone.
+// event has both them and SIM cards (without SIMs the event is partial). Read-only: they can only
+// be changed on the phone.
 message RcsSettings {
   bool enabled = 1; // RCS chats are on
   bool send_read_receipts = 2;

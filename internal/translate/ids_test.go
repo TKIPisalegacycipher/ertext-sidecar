@@ -94,3 +94,20 @@ func TestLiveConversationEventsFallBackToNestedIDs(t *testing.T) {
 	require.Len(t, up, 1)
 	require.Equal(t, "c-nested", up[0].GetConversationUpserted().GetConversation().GetId())
 }
+
+func TestTypingConversationIDFallsBackToNested(t *testing.T) {
+	nested := &gmproto.SomeKindOfGroupID{ConversationID: "c-nested"}
+	for _, tc := range []struct {
+		name string
+		in   *gmproto.TypingData
+		want string
+	}{
+		{"nested only", &gmproto.TypingData{SomeKindOfGroupID: nested}, "c-nested"},
+		{"top level wins", &gmproto.TypingData{ConversationID: "c-top", SomeKindOfGroupID: nested}, "c-top"},
+	} {
+		out := translate.Event(tc.in)
+		require.Len(t, out, 1, tc.name)
+		require.Equal(t, tc.want, out[0].GetTyping().GetConversationId(), tc.name)
+	}
+	require.Nil(t, translate.Event(&gmproto.TypingData{SomeKindOfGroupID: &gmproto.SomeKindOfGroupID{}}))
+}

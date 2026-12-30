@@ -72,6 +72,8 @@ func TestGoogleLoginErrors(t *testing.T) {
 		{"pairing timeout", "gaia", fmt.Errorf("%w (code: 1/2)", libgm.ErrPairingTimeout), pb.ErrorCode_ERROR_CODE_TIMEOUT},
 		{"init timeout", "gaia", libgm.ErrPairingInitTimeout, pb.ErrorCode_ERROR_CODE_TIMEOUT},
 		{"multiple devices", "gaia", multi, pb.ErrorCode_ERROR_CODE_INTERNAL},
+		{"superseded pairing", "gaia", fmt.Errorf("%w (code: 1/2)", libgm.ErrPairingSuperseded), pb.ErrorCode_ERROR_CODE_INTERNAL},
+		{"error 49", "gaia", fmt.Errorf("prepare: %w", events.ErrAttestationRequired), pb.ErrorCode_ERROR_CODE_INTERNAL},
 		{"other", "gaia", errors.New("boom"), pb.ErrorCode_ERROR_CODE_INTERNAL},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -2,9 +2,11 @@ package gm
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"sync/atomic"
 	"testing"
 
@@ -63,4 +65,37 @@ func TestResendMessagePostsOnceWhenTheServerFails(t *testing.T) {
 
 func TestMainClientHasTheOnePostGuard(t *testing.T) {
 	require.IsType(t, onePostTransport{}, mainClientSettings().Compile().Transport)
+}
+
+// The client NewFactory builds has the guard: mainClientSettings alone doesn't show that it is used.
+// Every connection goes to a local server, whatever the URL's host, so this never reaches Google.
+func TestFactoryClientPostsAResendOnce(t *testing.T) {
+	var posts atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		posts.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	c, err := NewFactory(zerolog.Nop())(nil)
+	require.NoError(t, err)
+
+	// libgm keeps its HTTP client unexported.
+	field := reflect.ValueOf(c.(*libgmClient).Client).Elem().FieldByName("http")
+	require.Equal(t, reflect.TypeFor[*http.Client](), field.Type())
+	hc := (*http.Client)(field.UnsafePointer())
+	inner := hc.Transport
+	if guard, ok := inner.(onePostTransport); ok {
+		inner = guard.next
+	}
+	transport, ok := inner.(*http.Transport)
+	require.True(t, ok, "can't redirect the client to the local server")
+	toLocal := func(ctx context.Context, _, _ string) (net.Conn, error) {
+		return (&net.Dialer{}).DialContext(ctx, "tcp", srv.Listener.Addr().String())
+	}
+	transport.Proxy, transport.DialContext, transport.DialTLSContext = nil, toLocal, toLocal
+	defer hc.CloseIdleConnections()
+
+	err = c.ResendMessage(context.Background(), &gmext.ResendMessageRequest{MessageId: "m"})
+	require.EqualValues(t, 1, posts.Load(), "posts of one resend")
+	require.ErrorIs(t, err, ErrRepeatBlocked)
 }

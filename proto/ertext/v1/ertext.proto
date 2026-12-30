@@ -43,6 +43,10 @@ message Request {
     CheckRcs check_rcs = 30;
     GetContactThumbnails get_contact_thumbnails = 31;
     UploadMedia upload_media = 32;
+    RenameGroup rename_group = 37;
+    LeaveGroup leave_group = 38;
+    AddGroupMember add_group_member = 39;
+    RemoveGroupMember remove_group_member = 40;
   }
 }
 
@@ -155,6 +159,7 @@ message DeleteConversation {
 message GetOrCreateConversation {
   repeated string numbers = 1;
   bool allow_rcs_group = 2;
+  string rcs_group_name = 3; // used only when an RCS group is created; empty = no name
 }
 
 // The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
@@ -181,6 +186,32 @@ message GetContactThumbnails {
   repeated string contact_ids = 1;
 }
 
+// RCS groups only. Everyone in the group sees the change. Each answers GroupChanged when the
+// phone answered, or an RpcError when it didn't: the change may still have happened then.
+// Reverse-engineered and unverified on a real phone. A blank id, name or number is BAD_REQUEST.
+message RenameGroup {
+  string conversation_id = 1;
+  string name = 2; // not blank
+}
+
+message LeaveGroup {
+  string conversation_id = 1;
+  Sim sim = 2;
+}
+
+message AddGroupMember {
+  string conversation_id = 1;
+  string number = 2;
+  Sim sim = 3;
+}
+
+// Reads the conversation first. A participant who is no longer in it is DONE without asking the
+// phone to remove anyone; naming yourself is BAD_REQUEST (leave with LeaveGroup).
+message RemoveGroupMember {
+  string conversation_id = 1;
+  string participant_id = 2;
+}
+
 // ---------- responses (sidecar -> Ertext) ----------
 
 message Response {
@@ -196,6 +227,7 @@ message Response {
     Contacts contacts = 16;
     RcsStatus rcs_status = 17;
     MediaUploaded media_uploaded = 18;
+    GroupChanged group_changed = 19;
   }
 }
 
@@ -272,6 +304,19 @@ message MediaUploaded {
   // Opaque: hand it back as SendMessage.media_content. It holds the file's decryption key, so
   // never log it.
   bytes media_content = 1;
+}
+
+enum GroupOutcome {
+  GROUP_OUTCOME_UNSPECIFIED = 0;
+  GROUP_OUTCOME_DONE = 1;
+  GROUP_OUTCOME_REFUSED = 2;
+}
+
+// The phone's answer to RenameGroup, LeaveGroup, AddGroupMember or RemoveGroupMember.
+message GroupChanged {
+  GroupOutcome outcome = 1;
+  int32 raw_status = 2; // the phone's status number, for diagnostics only
+  Conversation conversation = 3; // after an add, when it could be read again
 }
 
 // ---------- domain types ----------

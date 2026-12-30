@@ -32,7 +32,8 @@ func Folder(f pb.Folder) gmproto.ListConversationsRequest_Folder {
 	return gmproto.ListConversationsRequest_INBOX
 }
 
-func simPayload(s *pb.Sim) *gmproto.SIMPayload {
+// SIMPayload is the SIM a request is made with; nil when s is.
+func SIMPayload(s *pb.Sim) *gmproto.SIMPayload {
 	if s == nil {
 		return nil
 	}
@@ -68,7 +69,7 @@ func SendMessageRequest(m *pb.SendMessage) (*gmproto.SendMessageRequest, error) 
 			TmpID2:         m.GetTmpId(),
 			MessageInfo:    []*gmproto.MessageInfo{info},
 		},
-		SIMPayload: simPayload(m.GetSim()),
+		SIMPayload: SIMPayload(m.GetSim()),
 		TmpID:      m.GetTmpId(),
 	}
 	if m.GetReplyToId() != "" {
@@ -96,7 +97,7 @@ func SendReactionRequest(r *pb.SendReaction) (*gmproto.SendReactionRequest, erro
 		MessageID:    r.GetMessageId(),
 		ReactionData: gmproto.MakeReactionData(r.GetEmoji()),
 		Action:       action,
-		SIMPayload:   simPayload(r.GetSim()),
+		SIMPayload:   SIMPayload(r.GetSim()),
 	}, nil
 }
 

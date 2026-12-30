@@ -58,6 +58,14 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_GetThumbnails{GetThumbnails: b}
 	case *pb.GetContactThumbnails:
 		r.Body = &pb.Request_GetContactThumbnails{GetContactThumbnails: b}
+	case *pb.RenameGroup:
+		r.Body = &pb.Request_RenameGroup{RenameGroup: b}
+	case *pb.LeaveGroup:
+		r.Body = &pb.Request_LeaveGroup{LeaveGroup: b}
+	case *pb.AddGroupMember:
+		r.Body = &pb.Request_AddGroupMember{AddGroupMember: b}
+	case *pb.RemoveGroupMember:
+		r.Body = &pb.Request_RemoveGroupMember{RemoveGroupMember: b}
 	default:
 		panic(fmt.Sprintf("req: unhandled %T", body))
 	}

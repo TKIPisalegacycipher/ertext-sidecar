@@ -45,6 +45,11 @@ type Client interface {
 	UpdateConversation(ctx context.Context, req *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error)
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
+	// GetConversation can answer nil without an error.
+	GetConversation(ctx context.Context, conversationID string) (*gmproto.Conversation, error)
+	LeaveRCSGroup(ctx context.Context, req *gmproto.LeaveRCSGroupRequest) (*gmproto.LeaveRCSGroupResponse, error)
+	AddParticipantToRCSGroup(ctx context.Context, req *gmproto.AddParticipantToRCSGroupRequest) (*gmproto.AddParticipantToRCSGroupResponse, error)
+	RemoveParticipantFromRCSGroup(ctx context.Context, req *gmproto.RemoveParticipantFromRCSGroupRequest) (*gmproto.RemoveParticipantFromRCSGroupResponse, error)
 	// ListContacts answers one page; an empty pageToken asks for the first.
 	ListContacts(ctx context.Context, pageToken string) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)

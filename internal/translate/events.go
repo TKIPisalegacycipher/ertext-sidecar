@@ -110,11 +110,12 @@ func Event(evt any) []*pb.Event {
 			Message: Message(e.Message), IsOld: e.IsOld,
 		}}}}
 	case *gmproto.TypingData:
-		if e.GetConversationID() == "" {
+		id := typingConversationID(e)
+		if id == "" {
 			return nil
 		}
 		return []*pb.Event{{Body: &pb.Event_Typing{Typing: &pb.Typing{
-			ConversationId: e.GetConversationID(), Number: e.GetUser().GetNumber(),
+			ConversationId: id, Number: e.GetUser().GetNumber(),
 			Typing: e.GetType() == gmproto.TypingTypes_STARTED_TYPING,
 		}}}}
 	case *gmproto.Settings:

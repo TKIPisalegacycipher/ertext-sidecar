@@ -26,6 +26,13 @@ func required(message string, fields ...string) error {
 	return nil
 }
 
+// nothingChanged marks an error from the read before a change: the change was never sent, so the
+// group is as it was. The code stays the cause's, so only the message says so; ertext.proto
+// promises its start to clients.
+func nothingChanged(err error) error {
+	return fmt.Errorf("nothing was changed: couldn't read the group first: %w", err)
+}
+
 // groupChanged logs the phone's answer and builds the response. conv may be nil.
 func (s *Server) groupChanged(kind, convID string, done bool, rawStatus int32, conv *pb.Conversation) *pb.Response {
 	outcome := pb.GroupOutcome_GROUP_OUTCOME_REFUSED
@@ -120,12 +127,12 @@ func (s *Server) removeGroupMember(r *pb.RemoveGroupMember) *pb.Response {
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		conv, err := c.GetConversation(ctx, id)
 		if err != nil {
-			return errResp(err)
+			return errResp(nothingChanged(err))
 		}
 		// Every group has me in it, so no participants means the read didn't work, not that this
 		// one is gone.
 		if len(conv.GetParticipants()) == 0 {
-			return errResp(fmt.Errorf("%w: no conversation or no participants", errSendFailed))
+			return errResp(nothingChanged(fmt.Errorf("%w: no conversation or no participants", errSendFailed)))
 		}
 		var target *gmproto.Participant
 		for _, p := range conv.GetParticipants() {

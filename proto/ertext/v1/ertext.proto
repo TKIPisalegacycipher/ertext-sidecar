@@ -233,7 +233,8 @@ message AddGroupMember {
 
 // Reads the conversation first. A participant who is no longer in it is DONE without asking the
 // phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
-// yourself is BAD_REQUEST (leave with LeaveGroup).
+// yourself is BAD_REQUEST (leave with LeaveGroup). When that first read fails, the remove was never
+// sent: the RpcError has the read's code and a message that starts with "nothing was changed: ".
 message RemoveGroupMember {
   string conversation_id = 1;
   string participant_id = 2;

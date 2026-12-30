@@ -1,11 +1,14 @@
 package server
 
 import (
+	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"go.mau.fi/mautrix-gmessages/pkg/libgm"
 	"go.mau.fi/mautrix-gmessages/pkg/libgm/gmproto"
 	"google.golang.org/protobuf/proto"
 
@@ -204,10 +207,46 @@ func TestRemoveGroupMemberWithoutTheConversation(t *testing.T) {
 		h, f := connected(t)
 		f.setGroup(nil, nil, nil, conv)
 		h.send(req(2, &pb.RemoveGroupMember{ConversationId: "g1", ParticipantId: "p2"}))
-		require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, h.response(2).GetError().GetCode())
+		e := h.response(2).GetError()
+		require.Equal(t, pb.ErrorCode_ERROR_CODE_SEND_FAILED, e.GetCode())
+		require.True(t, strings.HasPrefix(e.GetMessage(), "nothing was changed: "), e.GetMessage())
 		require.NotContains(t, f.Calls(), "remove")
 		require.NoError(t, h.close())
 	}
+}
+
+// The code stays the cause's: SEND_FAILED would claim that the phone answered, and NOT_CONNECTED
+// that there is no client. The message says that the group is as it was.
+func TestRemoveGroupMemberWhenTheReadFails(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		code pb.ErrorCode
+	}{
+		{errors.New("lost"), pb.ErrorCode_ERROR_CODE_INTERNAL},
+		{context.DeadlineExceeded, pb.ErrorCode_ERROR_CODE_TIMEOUT},
+		{libgm.ErrPhoneNotResponding, pb.ErrorCode_ERROR_CODE_PHONE_NOT_RESPONDING},
+		{libgm.ErrResponseWasAccountChange, pb.ErrorCode_ERROR_CODE_UNAUTHORIZED},
+	} {
+		h, f := connected(t)
+		f.setErr("getconversation", tc.err)
+		h.send(req(2, &pb.RemoveGroupMember{ConversationId: "g1", ParticipantId: "p2"}))
+		e := h.response(2).GetError()
+		require.Equal(t, tc.code, e.GetCode())
+		require.True(t, strings.HasPrefix(e.GetMessage(), "nothing was changed: "), e.GetMessage())
+		require.Contains(t, e.GetMessage(), tc.err.Error(), "the cause")
+		require.NotContains(t, f.Calls(), "remove")
+		require.NoError(t, h.close())
+	}
+}
+
+// Once the remove itself has been sent, the message must not promise that nothing happened.
+func TestRemoveGroupMemberWithoutAnAnswerPromisesNothing(t *testing.T) {
+	h, f := connected(t)
+	f.setGroup(nil, nil, nil, group(nil))
+	f.setErr("remove", errors.New("lost"))
+	h.send(req(2, &pb.RemoveGroupMember{ConversationId: "g1", ParticipantId: "p2"}))
+	require.NotContains(t, h.response(2).GetError().GetMessage(), "nothing was changed")
+	require.NoError(t, h.close())
 }
 
 func TestGroupChangesRefuseBlankFields(t *testing.T) {

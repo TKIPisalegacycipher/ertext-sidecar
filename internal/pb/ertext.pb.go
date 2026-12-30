@@ -2924,7 +2924,8 @@ func (x *AddGroupMember) GetSim() *Sim {
 
 // Reads the conversation first. A participant who is no longer in it is DONE without asking the
 // phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
-// yourself is BAD_REQUEST (leave with LeaveGroup).
+// yourself is BAD_REQUEST (leave with LeaveGroup). When that first read fails, the remove was never
+// sent: the RpcError has the read's code and a message that starts with "nothing was changed: ".
 type RemoveGroupMember struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`

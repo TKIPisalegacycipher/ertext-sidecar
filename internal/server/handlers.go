@@ -52,12 +52,16 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.markRead(b.MarkRead)
 	case *pb.Request_SetTyping:
 		return s.setTyping(b.SetTyping)
+	case *pb.Request_MarkUnread:
+		return s.markUnread(b.MarkUnread)
 	case *pb.Request_ArchiveConversation:
 		return s.archiveConversation(b.ArchiveConversation)
 	case *pb.Request_SetConversationBlocked:
 		return s.setConversationBlocked(b.SetConversationBlocked)
 	case *pb.Request_DeleteConversation:
 		return s.deleteConversation(b.DeleteConversation)
+	case *pb.Request_DeleteMessage:
+		return s.deleteMessage(b.DeleteMessage)
 	case *pb.Request_GetOrCreateConversation:
 		return s.getOrCreateConversation(b.GetOrCreateConversation)
 	case *pb.Request_ListContacts:
@@ -149,8 +153,15 @@ func (s *Server) handlerFor(c gm.Client, saver *sessionSaver) func(evt any) {
 		}
 		if wm, ok := evt.(*libgm.WrappedMessage); ok && wm != nil && wm.Message != nil {
 			s.logMedia(wm.Message)
+			s.logFailure(wm.Message)
+		}
+		if settings, ok := evt.(*gmproto.Settings); ok && settings != nil {
+			s.updatePhone(c, settings)
 		}
 		for _, e := range translate.Event(evt) {
+			if up := e.GetMessageUpserted(); up != nil && !up.GetIsOld() {
+				s.phoneState().Explain(up.GetMessage())
+			}
 			s.emit(e)
 		}
 	}
@@ -359,6 +370,19 @@ func (s *Server) logMedia(msgs ...*gmproto.Message) {
 	}
 }
 
+// logFailure writes a line for a message that failed: its status, libgm's unexplained codes, and
+// whether the phone sent a text for it. Never the texts: they can hold names and numbers.
+func (s *Server) logFailure(m *gmproto.Message) {
+	st := m.GetMessageStatus()
+	if !translate.IsFailure(st.GetStatus()) {
+		return
+	}
+	s.log.Info().Str("message_id", m.GetMessageID()).Stringer("status", st.GetStatus()).
+		Int64("sub_code", st.GetSubCode()).Int64("third_code", st.GetThirdCode()).
+		Bool("has_err_msg", st.GetErrMsg() != "").Bool("has_status_text", st.GetStatusText() != "").
+		Msg("message failed")
+}
+
 func (s *Server) sendMessage(r *pb.SendMessage) *pb.Response {
 	gmReq, err := translate.SendMessageRequest(r)
 	if err != nil {
@@ -370,7 +394,11 @@ func (s *Server) sendMessage(r *pb.SendMessage) *pb.Response {
 			return errResp(err)
 		}
 		if resp.GetStatus() != gmproto.SendMessageResponse_SUCCESS {
-			return errResp(fmt.Errorf("%w: %s", errSendFailed, resp.GetStatus()))
+			s.log.Warn().Str("tmp_id", gmReq.GetTmpID()).Stringer("status", resp.GetStatus()).
+				Bool("account_switch", resp.GetGoogleAccountSwitch() != nil).Msg("phone refused a message")
+			res := errResp(fmt.Errorf("%w: %s", errSendFailed, resp.GetStatus()))
+			res.GetError().Failure = s.phoneState().Refusal(resp.GetStatus())
+			return res
 		}
 		return ack()
 	})
@@ -507,6 +535,24 @@ func (s *Server) deleteConversation(r *pb.DeleteConversation) *pb.Response {
 	}
 	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
 		return ackOr(c.DeleteConversation(ctx, r.GetConversationId(), ""))
+	})
+}
+
+// deleteMessage deletes one message on the phone. The phone answers with a success flag; a refusal
+// is SEND_FAILED.
+func (s *Server) deleteMessage(r *pb.DeleteMessage) *pb.Response {
+	if r.GetMessageId() == "" {
+		return errResp(badRequest("message_id required"))
+	}
+	return s.withClient(requestTimeout, func(ctx context.Context, c gm.Client) *pb.Response {
+		resp, err := c.DeleteMessage(ctx, r.GetMessageId())
+		if err != nil {
+			return errResp(err)
+		}
+		if !resp.GetSuccess() {
+			return errResp(fmt.Errorf("%w: delete rejected", errSendFailed))
+		}
+		return ack()
 	})
 }
 

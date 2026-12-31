@@ -89,6 +89,7 @@ type fakeClient struct {
 	getConvID  string
 	conv       *gmproto.Conversation
 	convHangs  bool // GetConversation blocks until its context ends
+	resendReqs []*gmext.ResendMessageRequest
 
 	rcsReqs []*gmext.GetContactRcsGroupStatusRequest
 	rcs     map[string]*gmext.GetContactRcsGroupStatusResponse // by number; missing: an error
@@ -295,6 +296,22 @@ func (f *fakeClient) ListTopContacts(context.Context) (*gmproto.ListTopContactsR
 	f.mu.Unlock()
 	return resp, f.record("topcontacts")
 }
+func (f *fakeClient) ResendMessage(_ context.Context, r *gmext.ResendMessageRequest) error {
+	f.mu.Lock()
+	f.resendReqs = append(f.resendReqs, r)
+	f.mu.Unlock()
+	return f.record("resend")
+}
+func (f *fakeClient) gotResend() []*gmext.ResendMessageRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]*gmext.ResendMessageRequest(nil), f.resendReqs...)
+}
+func (f *fakeClient) setErr(name string, err error) {
+	f.mu.Lock()
+	f.err[name] = err
+	f.mu.Unlock()
+}
 func (f *fakeClient) GetContactRCSGroupStatus(_ context.Context, r *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error) {
 	f.mu.Lock()
 	f.rcsReqs = append(f.rcsReqs, r)
@@ -390,11 +407,6 @@ func (f *fakeClient) setGroup(leave *gmproto.LeaveRCSGroupResponse, add *gmproto
 	remove *gmproto.RemoveParticipantFromRCSGroupResponse, conv *gmproto.Conversation) {
 	f.mu.Lock()
 	f.leaveResp, f.addResp, f.removeResp, f.conv = leave, add, remove, conv
-	f.mu.Unlock()
-}
-func (f *fakeClient) setErr(call string, err error) {
-	f.mu.Lock()
-	f.err[call] = err
 	f.mu.Unlock()
 }
 func (f *fakeClient) gotLeave() *gmproto.LeaveRCSGroupRequest {

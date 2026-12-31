@@ -12,8 +12,8 @@ import (
 	"github.com/TKIPisalegacycipher/ertext-sidecar/internal/gmext"
 )
 
-// libgm only sends the actions it has a method for, and its sender is unexported. These two
-// pull-linknames reach it without editing libgm. They are tied to libgm's internals at the
+// libgm only sends the actions it has a method for, and its senders are unexported. These
+// pull-linknames reach them without editing libgm. They are tied to libgm's internals at the
 // version in go.mod: TestLinknamesReachLibgm fails if a bump renames them.
 
 //go:linkname sessionHandlerOf go.mau.fi/mautrix-gmessages/pkg/libgm.(*Client).getSessionHandler
@@ -21,6 +21,9 @@ func sessionHandlerOf(c *libgm.Client) *libgm.SessionHandler
 
 //go:linkname sendWithParams go.mau.fi/mautrix-gmessages/pkg/libgm.(*SessionHandler).sendMessageWithParams
 func sendWithParams(s *libgm.SessionHandler, ctx context.Context, params libgm.SendMessageParams) (*libgm.IncomingRPCMessage, error)
+
+//go:linkname sendNoResponse go.mau.fi/mautrix-gmessages/pkg/libgm.(*SessionHandler).sendMessageNoResponse
+func sendNoResponse(s *libgm.SessionHandler, ctx context.Context, params libgm.SendMessageParams) error
 
 // GetContactRCSGroupStatus asks the phone whether a number can be in an RCS group (ActionType 26,
 // a read-only query in Messages for Web). Reverse-engineered and unverified on a real phone.

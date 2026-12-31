@@ -46,6 +46,8 @@ func (s *Server) handle(req *pb.Request) *pb.Response {
 		return s.fetchMessages(b.FetchMessages)
 	case *pb.Request_SendMessage:
 		return s.sendMessage(b.SendMessage)
+	case *pb.Request_ResendMessage:
+		return s.resendMessage(b.ResendMessage)
 	case *pb.Request_SendReaction:
 		return s.sendReaction(b.SendReaction)
 	case *pb.Request_MarkRead:

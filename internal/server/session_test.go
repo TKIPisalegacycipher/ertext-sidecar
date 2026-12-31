@@ -16,6 +16,8 @@ func req(id uint64, body any) *pb.Request {
 	switch b := body.(type) {
 	case *pb.StartGoogleLogin:
 		r.Body = &pb.Request_StartGoogleLogin{StartGoogleLogin: b}
+	case *pb.ResendMessage:
+		r.Body = &pb.Request_ResendMessage{ResendMessage: b}
 	case *pb.StartPairing:
 		r.Body = &pb.Request_StartPairing{StartPairing: b}
 	case *pb.RefreshPairing:

@@ -55,6 +55,8 @@ type Client interface {
 	// ListContacts answers one page; an empty pageToken asks for the first.
 	ListContacts(ctx context.Context, pageToken string) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)
+	// ResendMessage is ActionType 25, sent through libgm's internals (resend.go).
+	ResendMessage(ctx context.Context, req *gmext.ResendMessageRequest) error
 	// GetContactRCSGroupStatus is ActionType 26, sent through libgm's internals (rcs.go).
 	GetContactRCSGroupStatus(ctx context.Context, req *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error)
 	// FetchBlockedContacts is ActionType 53, sent the same way (blocked.go).

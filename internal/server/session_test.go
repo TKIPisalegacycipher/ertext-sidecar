@@ -40,6 +40,8 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_SendReaction{SendReaction: b}
 	case *pb.MarkRead:
 		r.Body = &pb.Request_MarkRead{MarkRead: b}
+	case *pb.SetConversationBlocked:
+		r.Body = &pb.Request_SetConversationBlocked{SetConversationBlocked: b}
 	case *pb.MarkUnread:
 		r.Body = &pb.Request_MarkUnread{MarkUnread: b}
 	case *pb.ArchiveConversation:

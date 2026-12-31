@@ -166,6 +166,63 @@ func TestArchiveConversation(t *testing.T) {
 	require.NoError(t, h.close())
 }
 
+func TestSetConversationBlocked(t *testing.T) {
+	h, f := connected(t)
+	person := func(number string, me, visible bool) *gmproto.Participant {
+		return &gmproto.Participant{ID: &gmproto.SmallInfo{Number: number}, FormattedNumber: "formatted", IsMe: me, IsVisible: visible}
+	}
+	known := &gmproto.Conversation{ConversationID: "c1", Participants: []*gmproto.Participant{
+		person("+15550199", true, true), person("+15550198", false, false), person("+15550100", false, true),
+	}}
+	unknown := &gmproto.Conversation{ConversationID: "c1"}
+	cases := []struct {
+		conv   *gmproto.Conversation
+		req    *pb.SetConversationBlocked
+		action gmproto.ConversationActionStatus
+		number string
+	}{
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, 7, "+15550100"},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true, ReportSpam: true}, 8, "+15550100"},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1"}, 2, "+15550100"},
+		{unknown, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, 7, ""},
+	}
+	id := uint64(2)
+	for _, c := range cases {
+		f.setConversation(c.conv)
+		h.send(req(id, c.req))
+		require.NotNil(t, h.response(id).GetAck())
+		id++
+		got := f.gotUpdate()
+		require.Equal(t, c.action, got.GetAction())
+		require.Equal(t, "c1", got.GetConversationID())
+		require.Equal(t, "c1", got.GetDeleteData().GetConversationID())
+		require.Equal(t, c.number, got.GetDeleteData().GetPhone())
+		require.Equal(t, c.number != "", got.GetDeleteData().Phone != nil)
+		require.Equal(t, c.req.GetBlocked(), got.GetAction5() != nil)
+		require.Equal(t, c.req.GetBlocked(), got.GetAction5().GetField2())
+	}
+
+	f.setUpdate(&gmproto.UpdateConversationResponse{Success: false})
+	refused := []struct {
+		conv *gmproto.Conversation
+		req  *pb.SetConversationBlocked
+		code pb.ErrorCode
+	}{
+		{known, &pb.SetConversationBlocked{Blocked: true}, pb.ErrorCode_ERROR_CODE_BAD_REQUEST},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", ReportSpam: true}, pb.ErrorCode_ERROR_CODE_BAD_REQUEST},
+		{&gmproto.Conversation{IsGroupChat: true}, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, pb.ErrorCode_ERROR_CODE_BAD_REQUEST},
+		{nil, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, pb.ErrorCode_ERROR_CODE_SEND_FAILED},
+		{known, &pb.SetConversationBlocked{ConversationId: "c1", Blocked: true}, pb.ErrorCode_ERROR_CODE_SEND_FAILED},
+	}
+	for _, c := range refused {
+		f.setConversation(c.conv)
+		h.send(req(id, c.req))
+		require.Equal(t, c.code, h.response(id).GetError().GetCode())
+		id++
+	}
+	require.NoError(t, h.close())
+}
+
 func TestDeleteConversation(t *testing.T) {
 	h, f := connected(t)
 	h.send(req(2, &pb.DeleteConversation{ConversationId: "c1"}))

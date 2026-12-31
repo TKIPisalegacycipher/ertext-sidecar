@@ -26,10 +26,14 @@ func GMCursor(c *pb.Cursor) *gmproto.Cursor {
 }
 
 func Folder(f pb.Folder) gmproto.ListConversationsRequest_Folder {
-	if f == pb.Folder_FOLDER_ARCHIVE {
+	switch f {
+	case pb.Folder_FOLDER_ARCHIVE:
 		return gmproto.ListConversationsRequest_ARCHIVE
+	case pb.Folder_FOLDER_SPAM_BLOCKED:
+		return gmproto.ListConversationsRequest_SPAM_BLOCKED
+	default:
+		return gmproto.ListConversationsRequest_INBOX
 	}
-	return gmproto.ListConversationsRequest_INBOX
 }
 
 // SIMPayload is libgm's SIM selector for s, or nil when the request names no SIM.

@@ -65,7 +65,7 @@ func create(rcsGroup *bool) func(context.Context, *libgmClient) error {
 }
 
 // synctest's clock skips libgm's waits between posts.
-func TestOnlyGroupChangesArePostedOnce(t *testing.T) {
+func TestOnlyGroupChangesAndReportsArePostedOnce(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		call func(context.Context, *libgmClient) error
@@ -82,6 +82,9 @@ func TestOnlyGroupChangesArePostedOnce(t *testing.T) {
 			return err
 		}, true},
 		{"create an RCS group", create(ptr.Ptr(true)), true},
+		{"block and report", update(gmproto.ConversationActionStatus_BLOCK_AND_REPORT), true},
+		{"block", update(gmproto.ConversationActionStatus_BLOCK), false},
+		{"unblock", update(gmproto.ConversationActionStatus_UNBLOCK), false},
 		{"find or create without one", create(nil), false},
 		{"mark unread", update(gmproto.ConversationActionStatus_MARK_UNREAD), false},
 		{"read", readGroup, false},

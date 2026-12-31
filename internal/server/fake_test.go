@@ -364,6 +364,11 @@ func (f *fakeClient) setContacts(all *gmproto.ListContactsResponse, top *gmproto
 	f.contacts, f.topContacts = all, top
 	f.mu.Unlock()
 }
+func (f *fakeClient) setConversation(c *gmproto.Conversation) {
+	f.mu.Lock()
+	f.conv = c
+	f.mu.Unlock()
+}
 func (f *fakeClient) UpdateConversation(_ context.Context, r *gmproto.UpdateConversationRequest) (*gmproto.UpdateConversationResponse, error) {
 	f.mu.Lock()
 	f.updateReq = r

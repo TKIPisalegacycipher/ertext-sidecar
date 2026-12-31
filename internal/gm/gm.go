@@ -38,7 +38,6 @@ type Client interface {
 	Unpair(ctx context.Context) error
 	SetActiveSession(ctx context.Context) error
 	ListConversations(ctx context.Context, req *gmproto.ListConversationsRequest) (*gmproto.ListConversationsResponse, error)
-	GetConversation(ctx context.Context, conversationID string) (*gmproto.Conversation, error)
 	FetchMessages(ctx context.Context, conversationID string, count int64, cursor *gmproto.Cursor) (*gmproto.ListMessagesResponse, error)
 	SendMessage(ctx context.Context, req *gmproto.SendMessageRequest) (*gmproto.SendMessageResponse, error)
 	SendReaction(ctx context.Context, req *gmproto.SendReactionRequest) (*gmproto.SendReactionResponse, error)
@@ -48,11 +47,20 @@ type Client interface {
 	DeleteConversation(ctx context.Context, conversationID, phone string) error
 	DeleteMessage(ctx context.Context, messageID string) (*gmproto.DeleteMessageResponse, error)
 	GetOrCreateConversation(ctx context.Context, req *gmproto.GetOrCreateConversationRequest) (*gmproto.GetOrCreateConversationResponse, error)
+	// GetConversation can answer nil without an error.
+	GetConversation(ctx context.Context, conversationID string) (*gmproto.Conversation, error)
+	LeaveRCSGroup(ctx context.Context, req *gmproto.LeaveRCSGroupRequest) (*gmproto.LeaveRCSGroupResponse, error)
+	AddParticipantToRCSGroup(ctx context.Context, req *gmproto.AddParticipantToRCSGroupRequest) (*gmproto.AddParticipantToRCSGroupResponse, error)
+	RemoveParticipantFromRCSGroup(ctx context.Context, req *gmproto.RemoveParticipantFromRCSGroupRequest) (*gmproto.RemoveParticipantFromRCSGroupResponse, error)
 	// ListContacts answers one page; an empty pageToken asks for the first.
 	ListContacts(ctx context.Context, pageToken string) (*gmproto.ListContactsResponse, error)
 	ListTopContacts(ctx context.Context) (*gmproto.ListTopContactsResponse, error)
+	// ResendMessage is ActionType 25, sent through libgm's internals (resend.go).
+	ResendMessage(ctx context.Context, req *gmext.ResendMessageRequest) error
 	// GetContactRCSGroupStatus is ActionType 26, sent through libgm's internals (rcs.go).
 	GetContactRCSGroupStatus(ctx context.Context, req *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error)
+	// FetchBlockedContacts is ActionType 53, sent the same way (blocked.go).
+	FetchBlockedContacts(ctx context.Context) (*gmext.FetchBlockedContactsResponse, error)
 	DownloadMedia(ctx context.Context, mediaID string, key []byte) (io.ReadCloser, error)
 	UploadMedia(ctx context.Context, data []byte, fileName, mime string) (*gmproto.MediaContent, error)
 	// GetFullSizeImage asks the phone to upload the original. The message is nil unless the phone
@@ -146,7 +154,7 @@ func NewFactory(log zerolog.Logger) Factory {
 			}
 		}
 		return &libgmClient{
-			Client:   libgm.NewClient(ad, nil, libLog, exhttp.SensibleClientSettings),
+			Client:   libgm.NewClient(ad, nil, libLog, mainClientSettings()),
 			up:       libgm.NewClient(ad, nil, libLog, uploadSettings()),
 			stickers: libgm.NewClient(ad, nil, libLog, httpsOnly(exhttp.SensibleClientSettings)),
 		}, nil

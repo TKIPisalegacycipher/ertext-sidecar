@@ -16,6 +16,8 @@ func req(id uint64, body any) *pb.Request {
 	switch b := body.(type) {
 	case *pb.StartGoogleLogin:
 		r.Body = &pb.Request_StartGoogleLogin{StartGoogleLogin: b}
+	case *pb.ResendMessage:
+		r.Body = &pb.Request_ResendMessage{ResendMessage: b}
 	case *pb.StartPairing:
 		r.Body = &pb.Request_StartPairing{StartPairing: b}
 	case *pb.RefreshPairing:
@@ -54,6 +56,8 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_GetOrCreateConversation{GetOrCreateConversation: b}
 	case *pb.ListContacts:
 		r.Body = &pb.Request_ListContacts{ListContacts: b}
+	case *pb.ListBlockedContacts:
+		r.Body = &pb.Request_ListBlockedContacts{ListBlockedContacts: b}
 	case *pb.CheckRcs:
 		r.Body = &pb.Request_CheckRcs{CheckRcs: b}
 	case *pb.DownloadMedia:
@@ -70,6 +74,14 @@ func req(id uint64, body any) *pb.Request {
 		r.Body = &pb.Request_GetThumbnails{GetThumbnails: b}
 	case *pb.GetContactThumbnails:
 		r.Body = &pb.Request_GetContactThumbnails{GetContactThumbnails: b}
+	case *pb.RenameGroup:
+		r.Body = &pb.Request_RenameGroup{RenameGroup: b}
+	case *pb.LeaveGroup:
+		r.Body = &pb.Request_LeaveGroup{LeaveGroup: b}
+	case *pb.AddGroupMember:
+		r.Body = &pb.Request_AddGroupMember{AddGroupMember: b}
+	case *pb.RemoveGroupMember:
+		r.Body = &pb.Request_RemoveGroupMember{RemoveGroupMember: b}
 	default:
 		panic(fmt.Sprintf("req: unhandled %T", body))
 	}

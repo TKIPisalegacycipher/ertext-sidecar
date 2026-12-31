@@ -53,7 +53,6 @@ type fakeClient struct {
 	reactResp  *gmproto.SendReactionResponse
 	readArgs   [2]string
 	typingArgs []any // conversation id, typing, SIM payload
-	conv       *gmproto.Conversation
 	updateReq  *gmproto.UpdateConversationRequest
 	updateResp *gmproto.UpdateConversationResponse
 	deleteArgs [2]string
@@ -75,13 +74,27 @@ type fakeClient struct {
 
 	createReqs  []*gmproto.GetOrCreateConversationRequest
 	createResps []*gmproto.GetOrCreateConversationResponse // answered in order; the last one repeats
+	rcsErr      error                                      // for a request to create an RCS group
 	contacts    *gmproto.ListContactsResponse
 	pages       func(token string) (*gmproto.ListContactsResponse, error) // when set, instead of contacts
 	pageTokens  []string                                                  // the tokens asked for
 	topContacts *gmproto.ListTopContactsResponse
 
+	leaveReq   *gmproto.LeaveRCSGroupRequest
+	leaveResp  *gmproto.LeaveRCSGroupResponse
+	addReq     *gmproto.AddParticipantToRCSGroupRequest
+	addResp    *gmproto.AddParticipantToRCSGroupResponse
+	removeReq  *gmproto.RemoveParticipantFromRCSGroupRequest
+	removeResp *gmproto.RemoveParticipantFromRCSGroupResponse
+	getConvID  string
+	conv       *gmproto.Conversation
+	convHangs  bool // GetConversation blocks until its context ends
+	resendReqs []*gmext.ResendMessageRequest
+
 	rcsReqs []*gmext.GetContactRcsGroupStatusRequest
 	rcs     map[string]*gmext.GetContactRcsGroupStatusResponse // by number; missing: an error
+
+	blocked *gmext.FetchBlockedContactsResponse
 }
 
 func newFake() *fakeClient {
@@ -260,8 +273,12 @@ func (f *fakeClient) GetOrCreateConversation(_ context.Context, r *gmproto.GetOr
 			f.createResps = f.createResps[1:]
 		}
 	}
+	rcsErr := f.rcsErr
 	f.mu.Unlock()
-	return resp, f.record("create")
+	if err := f.record("create"); err != nil || !r.GetCreateRCSGroup() {
+		return resp, err
+	}
+	return resp, rcsErr
 }
 func (f *fakeClient) ListContacts(_ context.Context, token string) (*gmproto.ListContactsResponse, error) {
 	f.mu.Lock()
@@ -278,6 +295,22 @@ func (f *fakeClient) ListTopContacts(context.Context) (*gmproto.ListTopContactsR
 	resp := f.topContacts
 	f.mu.Unlock()
 	return resp, f.record("topcontacts")
+}
+func (f *fakeClient) ResendMessage(_ context.Context, r *gmext.ResendMessageRequest) error {
+	f.mu.Lock()
+	f.resendReqs = append(f.resendReqs, r)
+	f.mu.Unlock()
+	return f.record("resend")
+}
+func (f *fakeClient) gotResend() []*gmext.ResendMessageRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]*gmext.ResendMessageRequest(nil), f.resendReqs...)
+}
+func (f *fakeClient) setErr(name string, err error) {
+	f.mu.Lock()
+	f.err[name] = err
+	f.mu.Unlock()
 }
 func (f *fakeClient) GetContactRCSGroupStatus(_ context.Context, r *gmext.GetContactRcsGroupStatusRequest) (*gmext.GetContactRcsGroupStatusResponse, error) {
 	f.mu.Lock()
@@ -302,6 +335,20 @@ func (f *fakeClient) gotRCS() []*gmext.GetContactRcsGroupStatusRequest {
 	defer f.mu.Unlock()
 	return append([]*gmext.GetContactRcsGroupStatusRequest(nil), f.rcsReqs...)
 }
+func (f *fakeClient) FetchBlockedContacts(context.Context) (*gmext.FetchBlockedContactsResponse, error) {
+	f.mu.Lock()
+	resp := f.blocked
+	f.mu.Unlock()
+	if err := f.record("blocked"); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+func (f *fakeClient) setBlocked(r *gmext.FetchBlockedContactsResponse) {
+	f.mu.Lock()
+	f.blocked = r
+	f.mu.Unlock()
+}
 func (f *fakeClient) setCreate(rs ...*gmproto.GetOrCreateConversationResponse) {
 	f.mu.Lock()
 	f.createResps = rs
@@ -317,11 +364,6 @@ func (f *fakeClient) setContacts(all *gmproto.ListContactsResponse, top *gmproto
 	f.contacts, f.topContacts = all, top
 	f.mu.Unlock()
 }
-func (f *fakeClient) GetConversation(context.Context, string) (*gmproto.Conversation, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return f.conv, nil
-}
 func (f *fakeClient) setConversation(c *gmproto.Conversation) {
 	f.mu.Lock()
 	f.conv = c
@@ -333,6 +375,64 @@ func (f *fakeClient) UpdateConversation(_ context.Context, r *gmproto.UpdateConv
 	resp := f.updateResp
 	f.mu.Unlock()
 	return resp, f.record("update")
+}
+func (f *fakeClient) LeaveRCSGroup(_ context.Context, r *gmproto.LeaveRCSGroupRequest) (*gmproto.LeaveRCSGroupResponse, error) {
+	f.mu.Lock()
+	f.leaveReq = r
+	resp := f.leaveResp
+	f.mu.Unlock()
+	return resp, f.record("leave")
+}
+func (f *fakeClient) AddParticipantToRCSGroup(_ context.Context, r *gmproto.AddParticipantToRCSGroupRequest) (*gmproto.AddParticipantToRCSGroupResponse, error) {
+	f.mu.Lock()
+	f.addReq = r
+	resp := f.addResp
+	f.mu.Unlock()
+	return resp, f.record("add")
+}
+func (f *fakeClient) RemoveParticipantFromRCSGroup(_ context.Context, r *gmproto.RemoveParticipantFromRCSGroupRequest) (*gmproto.RemoveParticipantFromRCSGroupResponse, error) {
+	f.mu.Lock()
+	f.removeReq = r
+	resp := f.removeResp
+	f.mu.Unlock()
+	return resp, f.record("remove")
+}
+func (f *fakeClient) GetConversation(ctx context.Context, id string) (*gmproto.Conversation, error) {
+	f.mu.Lock()
+	f.getConvID = id
+	resp, hangs := f.conv, f.convHangs
+	f.mu.Unlock()
+	if hangs {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	return resp, f.record("getconversation")
+}
+func (f *fakeClient) setGroup(leave *gmproto.LeaveRCSGroupResponse, add *gmproto.AddParticipantToRCSGroupResponse,
+	remove *gmproto.RemoveParticipantFromRCSGroupResponse, conv *gmproto.Conversation) {
+	f.mu.Lock()
+	f.leaveResp, f.addResp, f.removeResp, f.conv = leave, add, remove, conv
+	f.mu.Unlock()
+}
+func (f *fakeClient) gotLeave() *gmproto.LeaveRCSGroupRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.leaveReq
+}
+func (f *fakeClient) gotAdd() *gmproto.AddParticipantToRCSGroupRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.addReq
+}
+func (f *fakeClient) gotRemove() *gmproto.RemoveParticipantFromRCSGroupRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.removeReq
+}
+func (f *fakeClient) gotConversationID() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.getConvID
 }
 func (f *fakeClient) DeleteConversation(_ context.Context, c, phone string) error {
 	f.mu.Lock()
@@ -438,12 +538,15 @@ type harness struct {
 	events []*pb.Event
 }
 
-func start(t *testing.T, f gm.Factory) *harness {
+func start(t *testing.T, f gm.Factory, opts ...func(*Server)) *harness {
 	t.Helper()
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
 	srv := New(f, zerolog.Nop(), "test", "libgm-test")
 	srv.PairSettle = 0
+	for _, o := range opts {
+		o(srv)
+	}
 	h := &harness{t: t, in: inW, envs: make(chan *pb.Envelope, 64), done: make(chan error, 1)}
 	go func() {
 		err := srv.Run(context.Background(), inR, outW)

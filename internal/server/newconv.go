@@ -42,8 +42,9 @@ func cleanNumbers(in []string) ([]string, error) {
 
 // getOrCreateConversation finds or creates the conversation with r's numbers. For a group, when
 // the phone answers CREATE_RCS (it offers an RCS group) and allow_rcs_group is set, it asks again
-// with createRCSGroup, as mautrix-gmessages' CreateGroup does. Logs counts, the status and the id
-// only, never a number or the conversation (its proto carries names and numbers).
+// with createRCSGroup and r's rcs_group_name, as mautrix-gmessages' CreateGroup does. Logs counts,
+// the status and the id only, never a number or the conversation (its proto carries names and
+// numbers).
 func (s *Server) getOrCreateConversation(r *pb.GetOrCreateConversation) *pb.Response {
 	numbers, err := cleanNumbers(r.GetNumbers())
 	if err != nil {
@@ -61,7 +62,7 @@ func (s *Server) getOrCreateConversation(r *pb.GetOrCreateConversation) *pb.Resp
 		rcsGroup := false
 		if resp.GetStatus() == gmproto.GetOrCreateConversationResponse_CREATE_RCS && len(numbers) > 1 && r.GetAllowRcsGroup() {
 			rcsGroup = true
-			req.RCSGroupName = ptr.Ptr("")
+			req.RCSGroupName = ptr.Ptr(strings.TrimSpace(r.GetRcsGroupName()))
 			req.CreateRCSGroup = ptr.Ptr(true)
 			resp, err = c.GetOrCreateConversation(ctx, req)
 			if err != nil {

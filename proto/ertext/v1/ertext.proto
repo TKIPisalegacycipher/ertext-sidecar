@@ -47,8 +47,14 @@ message Request {
     MarkUnread mark_unread = 34;
     DeleteMessage delete_message = 35;
     SetTyping set_typing = 36;
+    RenameGroup rename_group = 37;
+    LeaveGroup leave_group = 38;
+    AddGroupMember add_group_member = 39;
+    RemoveGroupMember remove_group_member = 40;
     ListStickerPacks list_sticker_packs = 42;
     DownloadSticker download_sticker = 43;
+    ListBlockedContacts list_blocked_contacts = 44;
+    ResendMessage resend_message = 45;
   }
 }
 
@@ -99,6 +105,14 @@ message SendMessage {
   string reply_to_id = 5; // empty = not a reply; only meaningful for RCS targets
   string tmp_id = 6; // required; echoed back on MessageUpserted
   bytes media_content = 7; // what MediaUploaded gave: sends that file, without a caption
+}
+
+// Asks the phone to try a message it failed to send again. The Ack means Google took the request;
+// the outcome is the message's next status. Not idempotent: never repeat it automatically.
+message ResendMessage {
+  string message_id = 1; // the phone's id
+  string conversation_id = 2;
+  bool as_text = 3; // send by SMS or MMS instead of RCS
 }
 
 // Uploads a file (at most 100 MiB) for a later SendMessage. Nothing reaches the conversation until
@@ -192,6 +206,7 @@ message DeleteMessage {
 message GetOrCreateConversation {
   repeated string numbers = 1;
   bool allow_rcs_group = 2;
+  string rcs_group_name = 3; // used only when an RCS group is created; empty = no name
 }
 
 // The phone's contacts: all of them (the sidecar pages through the phone's list) or, with
@@ -207,6 +222,11 @@ message CheckRcs {
   repeated string numbers = 1; // 1 to 20, as GetOrCreateConversation's
 }
 
+// People blocked on the phone (read-only), whether or not they have a conversation (Messages for
+// Web's FETCH_BLOCKED_CONTACTS, ActionType 53). Reverse-engineered and unverified on a real phone.
+// Answers BlockedContacts.
+message ListBlockedContacts {}
+
 message GetThumbnails {
   repeated string participant_ids = 1;
 }
@@ -216,6 +236,34 @@ message GetThumbnails {
 // without a photo is missing or has an empty image.
 message GetContactThumbnails {
   repeated string contact_ids = 1;
+}
+
+// RCS groups only. Everyone in the group sees the change. Each answers GroupChanged when the
+// phone answered, or an RpcError when it didn't: the change may still have happened then.
+// Reverse-engineered and unverified on a real phone. A blank id, name or number is BAD_REQUEST.
+message RenameGroup {
+  string conversation_id = 1;
+  string name = 2; // not blank
+}
+
+message LeaveGroup {
+  string conversation_id = 1;
+  Sim sim = 2;
+}
+
+message AddGroupMember {
+  string conversation_id = 1;
+  string number = 2;
+  Sim sim = 3;
+}
+
+// Reads the conversation first. A participant who is no longer in it is DONE without asking the
+// phone to remove anyone, with the conversation just read in GroupChanged.conversation; naming
+// yourself is BAD_REQUEST (leave with LeaveGroup). When that first read fails, the remove was never
+// sent: the RpcError has the read's code and a message that starts with "nothing was changed: ".
+message RemoveGroupMember {
+  string conversation_id = 1;
+  string participant_id = 2;
 }
 
 // Google Messages' sticker packs. Asked of Google, not of the phone.
@@ -242,7 +290,9 @@ message Response {
     Contacts contacts = 16;
     RcsStatus rcs_status = 17;
     MediaUploaded media_uploaded = 18;
+    GroupChanged group_changed = 19;
     StickerPacks sticker_packs = 20;
+    BlockedContacts blocked_contacts = 22;
   }
 }
 
@@ -307,6 +357,16 @@ message Contacts {
   repeated Contact contacts = 1; // only contacts with a number, in the phone's order
 }
 
+// The list may be cut to the first part of the phone's answer.
+message BlockedContacts {
+  repeated BlockedContact contacts = 1;
+}
+// A contact can have no name, no numbers, or neither.
+message BlockedContact {
+  string name = 1; // may be empty
+  repeated string numbers = 2; // as the phone gives them: neither deduplicated nor normalised
+}
+
 message RcsCapability {
   bool checked = 1; // false: the phone didn't answer for this number
   bool rcs_group = 2; // can be in an RCS group (the phone's field 1)
@@ -321,6 +381,21 @@ message MediaUploaded {
   // Opaque: hand it back as SendMessage.media_content. It holds the file's decryption key, so
   // never log it.
   bytes media_content = 1;
+}
+
+enum GroupOutcome {
+  GROUP_OUTCOME_UNSPECIFIED = 0;
+  GROUP_OUTCOME_DONE = 1;
+  GROUP_OUTCOME_REFUSED = 2;
+}
+
+// The phone's answer to RenameGroup, LeaveGroup, AddGroupMember or RemoveGroupMember.
+message GroupChanged {
+  GroupOutcome outcome = 1;
+  int32 raw_status = 2; // the phone's status number, for diagnostics only
+  // The conversation as read from the phone: after an add, when it could be read again, and for a
+  // remove whose participant was already gone. Unset otherwise.
+  Conversation conversation = 3;
 }
 
 message Sticker {

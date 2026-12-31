@@ -52,6 +52,7 @@ message Request {
     RemoveGroupMember remove_group_member = 40;
     ListStickerPacks list_sticker_packs = 42;
     DownloadSticker download_sticker = 43;
+    ListBlockedContacts list_blocked_contacts = 44;
   }
 }
 
@@ -201,6 +202,11 @@ message CheckRcs {
   repeated string numbers = 1; // 1 to 20, as GetOrCreateConversation's
 }
 
+// People blocked on the phone (read-only), whether or not they have a conversation (Messages for
+// Web's FETCH_BLOCKED_CONTACTS, ActionType 53). Reverse-engineered and unverified on a real phone.
+// Answers BlockedContacts.
+message ListBlockedContacts {}
+
 message GetThumbnails {
   repeated string participant_ids = 1;
 }
@@ -266,6 +272,7 @@ message Response {
     MediaUploaded media_uploaded = 18;
     GroupChanged group_changed = 19;
     StickerPacks sticker_packs = 20;
+    BlockedContacts blocked_contacts = 22;
   }
 }
 
@@ -328,6 +335,16 @@ message Contact {
 
 message Contacts {
   repeated Contact contacts = 1; // only contacts with a number, in the phone's order
+}
+
+// The list may be cut to the first part of the phone's answer.
+message BlockedContacts {
+  repeated BlockedContact contacts = 1;
+}
+// A contact can have no name, no numbers, or neither.
+message BlockedContact {
+  string name = 1; // may be empty
+  repeated string numbers = 2; // as the phone gives them: neither deduplicated nor normalised
 }
 
 message RcsCapability {

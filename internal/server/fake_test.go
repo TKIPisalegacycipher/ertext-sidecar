@@ -92,6 +92,8 @@ type fakeClient struct {
 
 	rcsReqs []*gmext.GetContactRcsGroupStatusRequest
 	rcs     map[string]*gmext.GetContactRcsGroupStatusResponse // by number; missing: an error
+
+	blocked *gmext.FetchBlockedContactsResponse
 }
 
 func newFake() *fakeClient {
@@ -315,6 +317,20 @@ func (f *fakeClient) gotRCS() []*gmext.GetContactRcsGroupStatusRequest {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return append([]*gmext.GetContactRcsGroupStatusRequest(nil), f.rcsReqs...)
+}
+func (f *fakeClient) FetchBlockedContacts(context.Context) (*gmext.FetchBlockedContactsResponse, error) {
+	f.mu.Lock()
+	resp := f.blocked
+	f.mu.Unlock()
+	if err := f.record("blocked"); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+func (f *fakeClient) setBlocked(r *gmext.FetchBlockedContactsResponse) {
+	f.mu.Lock()
+	f.blocked = r
+	f.mu.Unlock()
 }
 func (f *fakeClient) setCreate(rs ...*gmproto.GetOrCreateConversationResponse) {
 	f.mu.Lock()

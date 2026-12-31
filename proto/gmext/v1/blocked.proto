@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MIT
+// Messages for Web's FETCH_BLOCKED_CONTACTS (ActionType 53), whose request libgm doesn't define.
+// Read from Messages for Web's static JavaScript: field numbers exact, names ours. Not tried on a
+// phone. This is the phone's wire format, not Ertext's protocol: ertext-proto doesn't compile it.
+syntax = "proto3";
+
+package gmext.v1;
+
+import "gmext/v1/rcs.proto";
+
+option go_package = "github.com/TKIPisalegacycipher/ertext-sidecar/internal/gmext";
+
+message FetchBlockedContactsRequest {
+  int32 limit = 2; // the web client leaves it unset
+}
+
+message FetchBlockedContactsResponse {
+  repeated BlockedContact contacts = 2;
+}
+
+// libgm's conversations.Contact, but its numbers are repeated on the wire and libgm keeps one.
+message BlockedContact {
+  string name = 2;
+  repeated ContactNumber numbers = 3; // from rcs.proto
+}
